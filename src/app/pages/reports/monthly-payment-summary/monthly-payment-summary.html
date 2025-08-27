@@ -1,0 +1,235 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-xl-12">
+      <div class="card shadow-lg border-0 report-card">
+        <!-- Header -->
+        <div class="card-header bg-gradient-primary text-white border-0 py-4">
+          <div class="d-flex align-items-center">
+            <div class="icon-wrapper me-3">
+              <i class="bi bi-journal-check fs-3"></i>
+            </div>
+            <div>
+              <h3 class="card-title mb-1 fw-bold">Monthly Payment Summary</h3>
+              <p class="mb-0 opacity-75 small">Bank Monthly Payment Summary</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body p-4">
+          <!-- ============== PARAMETERS FORM ================= -->
+          <form
+            class="row g-3 align-items-end justify-content-center mb-4 p-3 bg-light rounded"
+            [formGroup]="reportForm"
+            (ngSubmit)="onShow()"
+          >
+            <div class="col-md-3">
+              <label for="bank" class="form-label fw-semibold">Bank :</label>
+              <select id="bank" class="form-select" formControlName="bank">
+                <option *ngFor="let bank of filterOptions.banks" [value]="bank">
+                  {{ bank }}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label for="branch" class="form-label fw-semibold"
+                >Branch :</label
+              >
+              <input
+                type="text"
+                id="branch"
+                class="form-control"
+                formControlName="branch"
+                placeholder="e.g., Kathmandu"
+              />
+            </div>
+            <div class="col-md-2">
+              <label for="year" class="form-label fw-semibold">Year :</label>
+              <input
+                type="number"
+                id="year"
+                class="form-control"
+                formControlName="year"
+                placeholder="e.g., 2082"
+              />
+            </div>
+            <div class="col-md-2">
+              <label for="month" class="form-label fw-semibold">Month :</label>
+              <input
+                type="number"
+                id="month"
+                class="form-control"
+                formControlName="month"
+                placeholder="e.g., 04"
+              />
+            </div>
+            <div class="col-md-3 d-flex align-items-center">
+              <div class="form-check form-check-inline">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  id="viewSummary"
+                  value="Summary"
+                  formControlName="viewType"
+                />
+                <label class="form-check-label" for="viewSummary"
+                  >Summary</label
+                >
+              </div>
+              <div class="form-check form-check-inline">
+                <input
+                  class="form-check-input"
+                  type="radio"
+                  id="viewDetail"
+                  value="Detail"
+                  formControlName="viewType"
+                />
+                <label class="form-check-label" for="viewDetail">Detail</label>
+              </div>
+            </div>
+            <div class="col-md-12 text-center mt-4">
+              <button
+                type="submit"
+                class="btn btn-primary me-2"
+                [disabled]="reportForm.invalid || isLoading"
+              >
+                <span
+                  *ngIf="isLoading"
+                  class="spinner-border spinner-border-sm me-2"
+                ></span>
+                Show
+              </button>
+              <button
+                type="button"
+                class="btn btn-success"
+                (click)="onDownload()"
+                [disabled]="!reportGenerated"
+              >
+                <i class="bi bi-download me-1"></i>
+                Download
+              </button>
+            </div>
+          </form>
+
+          <!-- Divider -->
+          <hr [hidden]="!reportGenerated" />
+
+          <!-- ============== REPORT DISPLAY AREA ================== -->
+          <div [hidden]="!reportGenerated" @fadeInOut>
+            <div class="text-center my-4">
+              <h4 class="text-primary">
+                {{ reportForm.get("viewType")?.value }} Report
+              </h4>
+            </div>
+
+            <!-- Summary Table View -->
+            <div
+              *ngIf="reportForm.get('viewType')?.value === 'Summary'"
+              class="table-responsive"
+            >
+              <table class="table table-bordered table-hover table-sm">
+                <thead class="bg-light text-center">
+                  <tr>
+                    <th>Bank Name</th>
+                    <th>Branch</th>
+                    <th>Pensioner Count</th>
+                    <th>Total Gross Amount</th>
+                    <th>Total Tax</th>
+                    <th>Total Net Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of reportData">
+                    <td>{{ row.bankName }}</td>
+                    <td>{{ row.branch }}</td>
+                    <td class="text-center fw-bold">
+                      {{ row.pensionerCount }}
+                    </td>
+                    <td class="text-end">
+                      {{ row.totalAmount | currency : "NPR " }}
+                    </td>
+                    <td class="text-end">
+                      {{ row.totalTax | currency : "NPR " }}
+                    </td>
+                    <td class="text-end fw-bold">
+                      {{ row.netAmount | currency : "NPR " }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Detail Table View -->
+            <div
+              *ngIf="reportForm.get('viewType')?.value === 'Detail'"
+              class="table-responsive"
+            >
+              <table class="table table-bordered table-hover table-sm">
+                <thead class="bg-light text-center">
+                  <tr>
+                    <th>Pensioner ID</th>
+                    <th>Name</th>
+                    <th>Account No</th>
+                    <th>Paid Amount</th>
+                    <th>Tax</th>
+                    <th>Net Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of reportData">
+                    <td>{{ row.pensionerId }}</td>
+                    <td>{{ row.pensionerName }}</td>
+                    <td>{{ row.accountNo }}</td>
+                    <td class="text-end">
+                      {{ row.paidAmount | currency : "NPR " }}
+                    </td>
+                    <td class="text-end">{{ row.tax | currency : "NPR " }}</td>
+                    <td class="text-end fw-bold">
+                      {{ row.netAmount | currency : "NPR " }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div
+              *ngIf="reportData.length === 0 && reportGenerated"
+              class="text-center text-muted py-4"
+            >
+              No payment records found for the selected criteria.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STYLES -->
+<style>
+  .report-card {
+    border-radius: 15px;
+    overflow: hidden;
+  }
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+  }
+  .form-control,
+  .form-select {
+    border-radius: 8px;
+    font-size: 14px;
+    border: 2px solid #e9ecef;
+  }
+  .btn {
+    font-weight: 500;
+  }
+</style>

@@ -1,0 +1,449 @@
+.
+├── angular.json
+├── frontend_structure.txt
+├── package-lock.json
+├── package.json
+├── proxy.conf.json
+├── public
+│   └── favicon.ico
+├── README.md
+├── src
+│   ├── app
+│   │   ├── app.config.ts
+│   │   ├── app.css
+│   │   ├── app.html
+│   │   ├── app.routes.ts
+│   │   ├── app.spec.ts
+│   │   ├── app.ts
+│   │   ├── auth
+│   │   │   ├── login
+│   │   │   │   ├── login.css
+│   │   │   │   ├── login.html
+│   │   │   │   ├── login.spec.ts
+│   │   │   │   └── login.ts
+│   │   │   └── registration
+│   │   │       ├── registration.css
+│   │   │       ├── registration.html
+│   │   │       ├── registration.spec.ts
+│   │   │       └── registration.ts
+│   │   ├── dashboard
+│   │   │   ├── dashboard.css
+│   │   │   ├── dashboard.html
+│   │   │   ├── dashboard.spec.ts
+│   │   │   └── dashboard.ts
+│   │   ├── guards
+│   │   │   └── auth.guard.ts
+│   │   ├── interceptors
+│   │   │   └── auth.interceptor.ts
+│   │   ├── interfaces
+│   │   │   └── user-roles.interface.ts
+│   │   ├── layout
+│   │   │   ├── navbar
+│   │   │   │   ├── navbar.css
+│   │   │   │   ├── navbar.html
+│   │   │   │   ├── navbar.spec.ts
+│   │   │   │   └── navbar.ts
+│   │   │   └── sidebar
+│   │   │       ├── sidebar.css
+│   │   │       ├── sidebar.html
+│   │   │       ├── sidebar.spec.ts
+│   │   │       └── sidebar.ts
+│   │   ├── pages
+│   │   │   ├── dashboard-home
+│   │   │   │   ├── dashboard-home.css
+│   │   │   │   ├── dashboard-home.html
+│   │   │   │   ├── dashboard-home.spec.ts
+│   │   │   │   └── dashboard-home.ts
+│   │   │   ├── document
+│   │   │   │   ├── data-verify
+│   │   │   │   │   ├── data-verify.css
+│   │   │   │   │   ├── data-verify.html
+│   │   │   │   │   ├── data-verify.spec.ts
+│   │   │   │   │   └── data-verify.ts
+│   │   │   │   ├── document.css
+│   │   │   │   ├── document.html
+│   │   │   │   ├── document.spec.ts
+│   │   │   │   ├── document.ts
+│   │   │   │   ├── documents-upload
+│   │   │   │   │   ├── documents-upload.css
+│   │   │   │   │   ├── documents-upload.html
+│   │   │   │   │   ├── documents-upload.spec.ts
+│   │   │   │   │   └── documents-upload.ts
+│   │   │   │   ├── documents-view
+│   │   │   │   │   ├── documents-view.css
+│   │   │   │   │   ├── documents-view.html
+│   │   │   │   │   ├── documents-view.spec.ts
+│   │   │   │   │   └── documents-view.ts
+│   │   │   │   ├── enquiry
+│   │   │   │   │   ├── enquiry.css
+│   │   │   │   │   ├── enquiry.html
+│   │   │   │   │   ├── enquiry.spec.ts
+│   │   │   │   │   └── enquiry.ts
+│   │   │   │   ├── panno-citizenship-national-id
+│   │   │   │   │   ├── panno-citizenship-national-id.css
+│   │   │   │   │   ├── panno-citizenship-national-id.html
+│   │   │   │   │   ├── panno-citizenship-national-id.spec.ts
+│   │   │   │   │   └── panno-citizenship-national-id.ts
+│   │   │   │   ├── pension-calculator
+│   │   │   │   │   ├── pension-calculator.css
+│   │   │   │   │   ├── pension-calculator.html
+│   │   │   │   │   ├── pension-calculator.spec.ts
+│   │   │   │   │   └── pension-calculator.ts
+│   │   │   │   ├── pensioner-document-view
+│   │   │   │   │   ├── pensioner-document-view.css
+│   │   │   │   │   ├── pensioner-document-view.html
+│   │   │   │   │   ├── pensioner-document-view.spec.ts
+│   │   │   │   │   └── pensioner-document-view.ts
+│   │   │   │   ├── pensioner-file-upload
+│   │   │   │   │   ├── pensioner-file-upload.css
+│   │   │   │   │   ├── pensioner-file-upload.html
+│   │   │   │   │   ├── pensioner-file-upload.spec.ts
+│   │   │   │   │   └── pensioner-file-upload.ts
+│   │   │   │   ├── pensioner-info
+│   │   │   │   │   ├── pensioner-info.css
+│   │   │   │   │   ├── pensioner-info.html
+│   │   │   │   │   ├── pensioner-info.spec.ts
+│   │   │   │   │   └── pensioner-info.ts
+│   │   │   │   └── search
+│   │   │   │       ├── search.css
+│   │   │   │       ├── search.html
+│   │   │   │       ├── search.spec.ts
+│   │   │   │       └── search.ts
+│   │   │   ├── dtco
+│   │   │   │   ├── daily-transaction-list
+│   │   │   │   │   ├── daily-transaction-list.css
+│   │   │   │   │   ├── daily-transaction-list.html
+│   │   │   │   │   ├── daily-transaction-list.spec.ts
+│   │   │   │   │   └── daily-transaction-list.ts
+│   │   │   │   ├── district-trans-edit
+│   │   │   │   │   ├── district-trans-edit.css
+│   │   │   │   │   ├── district-trans-edit.html
+│   │   │   │   │   ├── district-trans-edit.spec.ts
+│   │   │   │   │   └── district-trans-edit.ts
+│   │   │   │   ├── dtco.css
+│   │   │   │   ├── dtco.html
+│   │   │   │   ├── dtco.spec.ts
+│   │   │   │   ├── dtco.ts
+│   │   │   │   ├── letter-print
+│   │   │   │   │   ├── letter-print.css
+│   │   │   │   │   ├── letter-print.html
+│   │   │   │   │   ├── letter-print.spec.ts
+│   │   │   │   │   └── letter-print.ts
+│   │   │   │   ├── pensioner-data-edit
+│   │   │   │   │   ├── pensioner-data-edit.css
+│   │   │   │   │   ├── pensioner-data-edit.html
+│   │   │   │   │   ├── pensioner-data-edit.spec.ts
+│   │   │   │   │   └── pensioner-data-edit.ts
+│   │   │   │   ├── sub-pensioner-registration
+│   │   │   │   │   ├── sub-pensioner-registration.css
+│   │   │   │   │   ├── sub-pensioner-registration.html
+│   │   │   │   │   ├── sub-pensioner-registration.spec.ts
+│   │   │   │   │   └── sub-pensioner-registration.ts
+│   │   │   │   ├── transaction-approve
+│   │   │   │   │   ├── transaction-approve.css
+│   │   │   │   │   ├── transaction-approve.html
+│   │   │   │   │   ├── transaction-approve.spec.ts
+│   │   │   │   │   └── transaction-approve.ts
+│   │   │   │   └── voucher-calculation
+│   │   │   │       ├── voucher-calculation.css
+│   │   │   │       ├── voucher-calculation.html
+│   │   │   │       ├── voucher-calculation.spec.ts
+│   │   │   │       └── voucher-calculation.ts
+│   │   │   ├── government-pension
+│   │   │   │   ├── account-no-approved
+│   │   │   │   │   ├── account-no-approved.css
+│   │   │   │   │   ├── account-no-approved.html
+│   │   │   │   │   ├── account-no-approved.spec.ts
+│   │   │   │   │   └── account-no-approved.ts
+│   │   │   │   ├── account-no-update
+│   │   │   │   │   ├── account-no-update.css
+│   │   │   │   │   ├── account-no-update.html
+│   │   │   │   │   ├── account-no-update.spec.ts
+│   │   │   │   │   └── account-no-update.ts
+│   │   │   │   ├── bank-account-close
+│   │   │   │   │   ├── bank-account-close.css
+│   │   │   │   │   ├── bank-account-close.html
+│   │   │   │   │   ├── bank-account-close.spec.ts
+│   │   │   │   │   └── bank-account-close.ts
+│   │   │   │   ├── government-pension.css
+│   │   │   │   ├── government-pension.html
+│   │   │   │   ├── government-pension.spec.ts
+│   │   │   │   ├── government-pension.ts
+│   │   │   │   ├── pension-payment
+│   │   │   │   │   ├── pension-payment.css
+│   │   │   │   │   ├── pension-payment.html
+│   │   │   │   │   ├── pension-payment.spec.ts
+│   │   │   │   │   └── pension-payment.ts
+│   │   │   │   ├── pension-payment-approved
+│   │   │   │   │   ├── pension-payment-approved.css
+│   │   │   │   │   ├── pension-payment-approved.html
+│   │   │   │   │   ├── pension-payment-approved.spec.ts
+│   │   │   │   │   └── pension-payment-approved.ts
+│   │   │   │   ├── pensioner-account-block
+│   │   │   │   │   ├── pensioner-account-block.css
+│   │   │   │   │   ├── pensioner-account-block.html
+│   │   │   │   │   ├── pensioner-account-block.spec.ts
+│   │   │   │   │   └── pensioner-account-block.ts
+│   │   │   │   └── pensioner-presence
+│   │   │   │       ├── pensioner-presence.css
+│   │   │   │       ├── pensioner-presence.html
+│   │   │   │       ├── pensioner-presence.spec.ts
+│   │   │   │       └── pensioner-presence.ts
+│   │   │   ├── home
+│   │   │   │   ├── branch-user-create
+│   │   │   │   │   ├── branch-user-create.css
+│   │   │   │   │   ├── branch-user-create.html
+│   │   │   │   │   ├── branch-user-create.spec.ts
+│   │   │   │   │   └── branch-user-create.ts
+│   │   │   │   ├── branch-user-transfer
+│   │   │   │   │   ├── branch-user-transfer.css
+│   │   │   │   │   ├── branch-user-transfer.html
+│   │   │   │   │   ├── branch-user-transfer.spec.ts
+│   │   │   │   │   └── branch-user-transfer.ts
+│   │   │   │   ├── change-password
+│   │   │   │   │   ├── change-password.css
+│   │   │   │   │   ├── change-password.html
+│   │   │   │   │   ├── change-password.spec.ts
+│   │   │   │   │   └── change-password.ts
+│   │   │   │   ├── home.css
+│   │   │   │   ├── home.html
+│   │   │   │   ├── home.spec.ts
+│   │   │   │   ├── home.ts
+│   │   │   │   └── user-create
+│   │   │   │       ├── user-create.css
+│   │   │   │       ├── user-create.html
+│   │   │   │       ├── user-create.spec.ts
+│   │   │   │       └── user-create.ts
+│   │   │   ├── pension
+│   │   │   │   ├── daily-pension-payment
+│   │   │   │   │   ├── daily-pension-payment.css
+│   │   │   │   │   ├── daily-pension-payment.html
+│   │   │   │   │   ├── daily-pension-payment.spec.ts
+│   │   │   │   │   └── daily-pension-payment.ts
+│   │   │   │   ├── main-pensioner-registration
+│   │   │   │   │   ├── main-pensioner-registration.css
+│   │   │   │   │   ├── main-pensioner-registration.html
+│   │   │   │   │   ├── main-pensioner-registration.spec.ts
+│   │   │   │   │   └── main-pensioner-registration.ts
+│   │   │   │   ├── pension-transaction-deletion
+│   │   │   │   │   ├── pension-transaction-deletion.css
+│   │   │   │   │   ├── pension-transaction-deletion.html
+│   │   │   │   │   ├── pension-transaction-deletion.spec.ts
+│   │   │   │   │   └── pension-transaction-deletion.ts
+│   │   │   │   ├── pension.css
+│   │   │   │   ├── pension.html
+│   │   │   │   ├── pension.spec.ts
+│   │   │   │   ├── pension.ts
+│   │   │   │   ├── pensioner-adjustment-transaction
+│   │   │   │   │   ├── pensioner-adjustment-transaction.css
+│   │   │   │   │   ├── pensioner-adjustment-transaction.html
+│   │   │   │   │   ├── pensioner-adjustment-transaction.spec.ts
+│   │   │   │   │   └── pensioner-adjustment-transaction.ts
+│   │   │   │   ├── pensioner-bank-change
+│   │   │   │   │   ├── pensioner-bank-change.css
+│   │   │   │   │   ├── pensioner-bank-change.html
+│   │   │   │   │   ├── pensioner-bank-change.spec.ts
+│   │   │   │   │   └── pensioner-bank-change.ts
+│   │   │   │   └── remaining-approved-list
+│   │   │   │       ├── remaining-approved-list.css
+│   │   │   │       ├── remaining-approved-list.html
+│   │   │   │       ├── remaining-approved-list.spec.ts
+│   │   │   │       └── remaining-approved-list.ts
+│   │   │   ├── reimbursement
+│   │   │   │   ├── reimbursement.css
+│   │   │   │   ├── reimbursement.html
+│   │   │   │   ├── reimbursement.spec.ts
+│   │   │   │   └── reimbursement.ts
+│   │   │   ├── reports
+│   │   │   │   ├── bank-additional-payment-list
+│   │   │   │   │   ├── bank-additional-payment-list.css
+│   │   │   │   │   ├── bank-additional-payment-list.html
+│   │   │   │   │   ├── bank-additional-payment-list.spec.ts
+│   │   │   │   │   └── bank-additional-payment-list.ts
+│   │   │   │   ├── bankwise-pensioner
+│   │   │   │   │   ├── bankwise-pensioner.css
+│   │   │   │   │   ├── bankwise-pensioner.html
+│   │   │   │   │   ├── bankwise-pensioner.spec.ts
+│   │   │   │   │   └── bankwise-pensioner.ts
+│   │   │   │   ├── categorywise-pensioner
+│   │   │   │   │   ├── categorywise-pensioner.css
+│   │   │   │   │   ├── categorywise-pensioner.html
+│   │   │   │   │   ├── categorywise-pensioner.spec.ts
+│   │   │   │   │   └── categorywise-pensioner.ts
+│   │   │   │   ├── custom-report
+│   │   │   │   │   ├── custom-report.css
+│   │   │   │   │   ├── custom-report.html
+│   │   │   │   │   ├── custom-report.spec.ts
+│   │   │   │   │   └── custom-report.ts
+│   │   │   │   ├── genderwise-pensioner
+│   │   │   │   │   ├── genderwise-pensioner.css
+│   │   │   │   │   ├── genderwise-pensioner.html
+│   │   │   │   │   ├── genderwise-pensioner.spec.ts
+│   │   │   │   │   └── genderwise-pensioner.ts
+│   │   │   │   ├── individual-pensioner-statement
+│   │   │   │   │   ├── individual-pensioner-statement.css
+│   │   │   │   │   ├── individual-pensioner-statement.html
+│   │   │   │   │   ├── individual-pensioner-statement.spec.ts
+│   │   │   │   │   └── individual-pensioner-statement.ts
+│   │   │   │   ├── monthly-payment
+│   │   │   │   │   ├── monthly-payment.css
+│   │   │   │   │   ├── monthly-payment.html
+│   │   │   │   │   ├── monthly-payment.spec.ts
+│   │   │   │   │   └── monthly-payment.ts
+│   │   │   │   ├── monthly-payment-summary
+│   │   │   │   │   ├── monthly-payment-summary.css
+│   │   │   │   │   ├── monthly-payment-summary.html
+│   │   │   │   │   ├── monthly-payment-summary.spec.ts
+│   │   │   │   │   └── monthly-payment-summary.ts
+│   │   │   │   ├── more-reports
+│   │   │   │   │   ├── more-reports.css
+│   │   │   │   │   ├── more-reports.html
+│   │   │   │   │   ├── more-reports.spec.ts
+│   │   │   │   │   └── more-reports.ts
+│   │   │   │   ├── reports.css
+│   │   │   │   ├── reports.html
+│   │   │   │   ├── reports.spec.ts
+│   │   │   │   ├── reports.ts
+│   │   │   │   ├── schemewise-pensioner
+│   │   │   │   │   ├── schemewise-pensioner.css
+│   │   │   │   │   ├── schemewise-pensioner.html
+│   │   │   │   │   ├── schemewise-pensioner.spec.ts
+│   │   │   │   │   └── schemewise-pensioner.ts
+│   │   │   │   ├── statuswise-pensioner
+│   │   │   │   │   ├── statuswise-pensioner.css
+│   │   │   │   │   ├── statuswise-pensioner.html
+│   │   │   │   │   ├── statuswise-pensioner.spec.ts
+│   │   │   │   │   └── statuswise-pensioner.ts
+│   │   │   │   ├── tax-report
+│   │   │   │   │   ├── tax-report.css
+│   │   │   │   │   ├── tax-report.html
+│   │   │   │   │   ├── tax-report.spec.ts
+│   │   │   │   │   └── tax-report.ts
+│   │   │   │   ├── typewise-pensioner
+│   │   │   │   │   ├── typewise-pensioner.css
+│   │   │   │   │   ├── typewise-pensioner.html
+│   │   │   │   │   ├── typewise-pensioner.spec.ts
+│   │   │   │   │   └── typewise-pensioner.ts
+│   │   │   │   └── user-list
+│   │   │   │       ├── user-list.css
+│   │   │   │       ├── user-list.html
+│   │   │   │       ├── user-list.spec.ts
+│   │   │   │       └── user-list.ts
+│   │   │   └── system
+│   │   │       ├── bank-branch-define
+│   │   │       │   ├── bank-branch-define.css
+│   │   │       │   ├── bank-branch-define.html
+│   │   │       │   ├── bank-branch-define.spec.ts
+│   │   │       │   └── bank-branch-define.ts
+│   │   │       ├── bank-define
+│   │   │       │   ├── bank-define.css
+│   │   │       │   ├── bank-define.html
+│   │   │       │   ├── bank-define.spec.ts
+│   │   │       │   └── bank-define.ts
+│   │   │       ├── district
+│   │   │       │   ├── district.css
+│   │   │       │   ├── district.html
+│   │   │       │   ├── district.spec.ts
+│   │   │       │   └── district.ts
+│   │   │       ├── monthly-pension-generate
+│   │   │       │   ├── monthly-pension-generate.css
+│   │   │       │   ├── monthly-pension-generate.html
+│   │   │       │   ├── monthly-pension-generate.spec.ts
+│   │   │       │   └── monthly-pension-generate.ts
+│   │   │       ├── pensioner-category-define
+│   │   │       │   ├── pensioner-category-define.css
+│   │   │       │   ├── pensioner-category-define.html
+│   │   │       │   ├── pensioner-category-define.spec.ts
+│   │   │       │   └── pensioner-category-define.ts
+│   │   │       ├── pensioner-increment-define
+│   │   │       │   ├── pensioner-increment-define.css
+│   │   │       │   ├── pensioner-increment-define.html
+│   │   │       │   ├── pensioner-increment-define.spec.ts
+│   │   │       │   └── pensioner-increment-define.ts
+│   │   │       ├── pensioner-level-define
+│   │   │       │   ├── pensioner-level-define.css
+│   │   │       │   ├── pensioner-level-define.html
+│   │   │       │   ├── pensioner-level-define.spec.ts
+│   │   │       │   └── pensioner-level-define.ts
+│   │   │       ├── pensioner-pension-scheme-define
+│   │   │       │   ├── pensioner-pension-scheme-define.css
+│   │   │       │   ├── pensioner-pension-scheme-define.html
+│   │   │       │   ├── pensioner-pension-scheme-define.spec.ts
+│   │   │       │   └── pensioner-pension-scheme-define.ts
+│   │   │       ├── pensioner-post-define
+│   │   │       │   ├── pensioner-post-define.css
+│   │   │       │   ├── pensioner-post-define.html
+│   │   │       │   ├── pensioner-post-define.spec.ts
+│   │   │       │   └── pensioner-post-define.ts
+│   │   │       ├── pensioner-relation-define
+│   │   │       │   ├── pensioner-relation-define.css
+│   │   │       │   ├── pensioner-relation-define.html
+│   │   │       │   ├── pensioner-relation-define.spec.ts
+│   │   │       │   └── pensioner-relation-define.ts
+│   │   │       ├── pensioner-status-define
+│   │   │       │   ├── pensioner-status-define.css
+│   │   │       │   ├── pensioner-status-define.html
+│   │   │       │   ├── pensioner-status-define.spec.ts
+│   │   │       │   └── pensioner-status-define.ts
+│   │   │       ├── pensioner-type-define
+│   │   │       │   ├── pensioner-type-define.css
+│   │   │       │   ├── pensioner-type-define.html
+│   │   │       │   ├── pensioner-type-define.spec.ts
+│   │   │       │   └── pensioner-type-define.ts
+│   │   │       ├── service-charge-define
+│   │   │       │   ├── service-charge-define.css
+│   │   │       │   ├── service-charge-define.html
+│   │   │       │   ├── service-charge-define.spec.ts
+│   │   │       │   └── service-charge-define.ts
+│   │   │       ├── system.css
+│   │   │       ├── system.html
+│   │   │       ├── system.spec.ts
+│   │   │       ├── system.ts
+│   │   │       ├── tax-rate-define
+│   │   │       │   ├── tax-rate-define.css
+│   │   │       │   ├── tax-rate-define.html
+│   │   │       │   ├── tax-rate-define.spec.ts
+│   │   │       │   └── tax-rate-define.ts
+│   │   │       ├── transaction-date
+│   │   │       │   ├── transaction-date.css
+│   │   │       │   ├── transaction-date.html
+│   │   │       │   ├── transaction-date.spec.ts
+│   │   │       │   └── transaction-date.ts
+│   │   │       ├── transaction-edit
+│   │   │       │   ├── transaction-edit.css
+│   │   │       │   ├── transaction-edit.html
+│   │   │       │   ├── transaction-edit.spec.ts
+│   │   │       │   └── transaction-edit.ts
+│   │   │       └── user-define
+│   │   │           ├── user-define.css
+│   │   │           ├── user-define.html
+│   │   │           ├── user-define.spec.ts
+│   │   │           └── user-define.ts
+│   │   ├── payment-slip
+│   │   │   ├── payment-slip.css
+│   │   │   ├── payment-slip.html
+│   │   │   ├── payment-slip.spec.ts
+│   │   │   └── payment-slip.ts
+│   │   ├── services
+│   │   │   ├── auth.service.ts
+│   │   │   ├── branch-user-transfer-service.ts
+│   │   │   ├── device.service.ts
+│   │   │   ├── district.service.ts
+│   │   │   ├── password.service.ts
+│   │   │   └── role.service.ts
+│   │   └── voucher-print
+│   │       ├── voucher-print.css
+│   │       ├── voucher-print.html
+│   │       ├── voucher-print.spec.ts
+│   │       └── voucher-print.ts
+│   ├── environments
+│   │   └── environment.ts
+│   ├── index.html
+│   ├── main.ts
+│   └── styles.css
+├── structure_new.txt
+├── tsconfig.app.json
+├── tsconfig.json
+└── tsconfig.spec.json
+
+93 directories, 354 files

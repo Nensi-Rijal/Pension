@@ -1,0 +1,599 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+      <!-- Main Card -->
+      <div class="card shadow-lg border-0 pension-deletion-card">
+        <!-- Card Header -->
+        <div class="card-header bg-gradient-primary text-white border-0 py-4">
+          <div class="d-flex align-items-center">
+            <div class="icon-wrapper me-3">
+              <i class="bi bi-trash-fill fs-3"></i>
+            </div>
+            <div>
+              <h3 class="card-title mb-1 fw-bold">
+                Pension Transaction Deletion
+              </h3>
+              <p class="mb-0 opacity-75 small">
+                Search and delete pension transactions
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body p-4">
+          <!-- Information Alert -->
+          <div class="alert alert-warning border-0 mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <small
+              ><strong>Warning:</strong> Deleting a transaction is irreversible.
+              Please verify the transaction details carefully before
+              proceeding.</small
+            >
+          </div>
+
+          <!-- Search Form -->
+          <form [formGroup]="searchForm" (ngSubmit)="onSearch()" novalidate>
+            <!-- Transaction ID Input -->
+            <div class="mb-4">
+              <label
+                for="transactionId"
+                class="form-label fw-semibold text-dark"
+              >
+                <i class="bi bi-hashtag me-2 text-primary"></i>Transaction ID
+              </label>
+
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0">
+                  <i class="bi bi-receipt text-muted"></i>
+                </span>
+
+                <input
+                  type="text"
+                  id="transactionId"
+                  formControlName="transactionId"
+                  class="form-control border-start-0 border-end-0 ps-0"
+                  [class.is-invalid]="isFieldInvalid('transactionId')"
+                  placeholder="Enter Transaction ID (e.g., TXN001)"
+                />
+
+                <button
+                  type="submit"
+                  class="btn btn-primary border-start-0 search-button"
+                  [disabled]="searchForm.invalid || isSearching"
+                >
+                  <span
+                    *ngIf="isSearching"
+                    class="spinner-border spinner-border-sm me-2"
+                  ></span>
+                  <i *ngIf="!isSearching" class="bi bi-search me-1"></i>
+                  {{ isSearching ? "Searching..." : "Search" }}
+                </button>
+
+                <!-- Validation Messages -->
+                <div
+                  *ngIf="isFieldInvalid('transactionId')"
+                  class="invalid-feedback"
+                >
+                  <div
+                    *ngIf="searchForm.get('transactionId')?.errors?.['required']"
+                    class="d-flex align-items-center mb-1"
+                  >
+                    <i class="bi bi-exclamation-circle-fill me-1"></i>
+                    Transaction ID is required
+                  </div>
+                  <div
+                    *ngIf="searchForm.get('transactionId')?.errors?.['pattern']"
+                    class="d-flex align-items-center"
+                  >
+                    <i class="bi bi-exclamation-circle-fill me-1"></i>
+                    Transaction ID must be in format: TXN001 (3 letters + 3
+                    digits)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <!-- Search Results Section -->
+          <div *ngIf="searchPerformed">
+            <!-- Transaction Found -->
+            <div
+              *ngIf="transactionFound && foundTransaction"
+              class="transaction-details-card"
+            >
+              <!-- Success Header -->
+              <div class="alert alert-success border-0 mb-4">
+                <div class="d-flex align-items-center">
+                  <i class="bi bi-check-circle-fill me-3 fs-4"></i>
+                  <div>
+                    <h5 class="mb-0 fw-semibold">Transaction Found</h5>
+                    <small>Review the details below before deletion</small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Transaction Details Card -->
+              <div class="card border-0 bg-light mb-4 details-card">
+                <div class="card-body p-4">
+                  <!-- Basic Information -->
+                  <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                      <div class="info-section">
+                        <h6 class="text-primary fw-semibold mb-3">
+                          <i class="bi bi-info-circle-fill me-2"></i>Basic
+                          Information
+                        </h6>
+
+                        <div class="info-item">
+                          <strong>Transaction ID:</strong>
+                          <span class="ms-2 badge bg-primary">{{
+                            foundTransaction.transactionId
+                          }}</span>
+                        </div>
+
+                        <div class="info-item">
+                          <strong>Pensioner ID:</strong>
+                          <span class="ms-2">{{
+                            foundTransaction.pensionerId
+                          }}</span>
+                        </div>
+
+                        <div class="info-item">
+                          <strong>Pensioner Name:</strong>
+                          <span class="ms-2 fw-semibold">{{
+                            foundTransaction.pensionerName
+                          }}</span>
+                        </div>
+
+                        <div class="info-item">
+                          <strong>Status:</strong>
+                          <span
+                            class="ms-2 badge"
+                            [class]="
+                              foundTransaction.status === 'COMPLETED'
+                                ? 'bg-success'
+                                : foundTransaction.status === 'PENDING'
+                                ? 'bg-warning'
+                                : 'bg-secondary'
+                            "
+                          >
+                            {{ foundTransaction.status }}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Transaction Details -->
+                    <div class="col-md-6">
+                      <div class="info-section">
+                        <h6 class="text-primary fw-semibold mb-3">
+                          <i class="bi bi-currency-dollar me-2"></i>Transaction
+                          Details
+                        </h6>
+
+                        <div class="info-item">
+                          <strong>Amount:</strong>
+                          <span class="ms-2 text-success fw-bold fs-5">
+                            {{ formatCurrency(foundTransaction.pensionAmount) }}
+                          </span>
+                        </div>
+
+                        <div class="info-item">
+                          <strong>Transaction Date:</strong>
+                          <span class="ms-2">{{
+                            formatDate(foundTransaction.transactionDate)
+                          }}</span>
+                        </div>
+
+                        <div class="info-item">
+                          <strong>Transaction Type:</strong>
+                          <span class="ms-2">{{
+                            foundTransaction.transactionType
+                          }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Bank Information -->
+                  <div class="bank-info-section">
+                    <h6 class="text-primary fw-semibold mb-3">
+                      <i class="bi bi-bank me-2"></i>Bank Information
+                    </h6>
+
+                    <div class="row g-3">
+                      <div class="col-md-4">
+                        <div class="bank-detail">
+                          <small class="text-muted">Bank Name</small>
+                          <div class="fw-semibold">
+                            {{ foundTransaction.bankName }}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="col-md-4">
+                        <div class="bank-detail">
+                          <small class="text-muted">Branch Name</small>
+                          <div class="fw-semibold">
+                            {{ foundTransaction.branchName }}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="col-md-4">
+                        <div class="bank-detail">
+                          <small class="text-muted">Account Number</small>
+                          <div class="fw-semibold font-monospace">
+                            {{ foundTransaction.accountNumber }}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div
+                class="d-grid gap-3 d-md-flex justify-content-md-center mt-4"
+              >
+                <button
+                  type="button"
+                  class="btn btn-danger btn-lg px-4 me-md-2"
+                  [disabled]="isDeleting"
+                  (click)="onDelete()"
+                >
+                  <i class="bi bi-trash-fill me-2"></i>
+                  Delete Transaction
+                  <span
+                    *ngIf="isDeleting"
+                    class="spinner-border spinner-border-sm ms-2"
+                  ></span>
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary btn-lg px-4"
+                  (click)="resetForm()"
+                  [disabled]="isDeleting"
+                >
+                  <i class="bi bi-arrow-clockwise me-2"></i>
+                  Search Again
+                </button>
+              </div>
+            </div>
+
+            <!-- Transaction Not Found -->
+            <div *ngIf="!transactionFound" class="text-center py-5">
+              <div class="mb-4">
+                <i
+                  class="bi bi-exclamation-triangle text-warning"
+                  style="font-size: 4rem"
+                ></i>
+              </div>
+              <h5 class="text-warning mb-3">Transaction Not Found</h5>
+              <p class="text-muted mb-4">
+                No transaction found with ID:
+                <strong>{{ searchForm.get("transactionId")?.value }}</strong>
+              </p>
+
+              <button
+                type="button"
+                class="btn btn-primary btn-lg px-4"
+                (click)="resetForm()"
+              >
+                <i class="bi bi-search me-2"></i>
+                Try Another Search
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Footer -->
+        <div class="card-footer bg-light border-0 py-3">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center text-muted">
+              <i class="bi bi-shield-fill-check me-2 text-success"></i>
+              <small>All transactions are logged &amp; audited</small>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="onCancel()"
+            >
+              <i class="bi bi-arrow-left me-1"></i>
+              Back to Dashboard
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Enhanced Pension Deletion Form Styles */
+  .pension-deletion-card {
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .pension-deletion-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(220, 53, 69, 0.1) !important;
+  }
+
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%);
+  }
+
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+  }
+
+  /* Enhanced Form Controls */
+  .form-control {
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    border: 2px solid #e9ecef;
+  }
+
+  .form-control:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    transform: translateY(-1px);
+  }
+
+  .input-group-text {
+    border-radius: 8px 0 0 8px;
+    border: 2px solid #e9ecef;
+    border-right: none;
+    background: #f8f9fa;
+    transition: all 0.3s ease;
+  }
+
+  .input-group:focus-within .input-group-text {
+    border-color: #0d6efd;
+    background: rgba(13, 110, 253, 0.05);
+  }
+
+  .input-group:focus-within .input-group-text i {
+    color: #0d6efd !important;
+  }
+
+  /* Enhanced Labels */
+  .form-label {
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #495057;
+  }
+
+  /* Enhanced Buttons */
+  .btn-lg {
+    padding: 12px 24px;
+    font-size: 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(13, 110, 253, 0.4);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+  }
+
+  .btn-danger:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn-outline-secondary {
+    border: 2px solid #6c757d;
+    color: #6c757d;
+    background: transparent;
+  }
+
+  .btn-outline-secondary:hover {
+    background: #6c757d;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+  }
+
+  /* Search Button in Input Group */
+  .search-button {
+    border-left: none !important;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 20px;
+  }
+
+  /* Enhanced Alerts */
+  .alert-warning {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 193, 7, 0.1) 0%,
+      rgba(255, 143, 0, 0.05) 100%
+    );
+    color: #664d03;
+    border-radius: 10px;
+  }
+
+  .alert-success {
+    background: linear-gradient(
+      135deg,
+      rgba(25, 135, 84, 0.1) 0%,
+      rgba(32, 201, 151, 0.05) 100%
+    );
+    color: #0f5132;
+    border-radius: 10px;
+  }
+
+  /* Transaction Details Card */
+  .transaction-details-card {
+    animation: slideInUp 0.5s ease-out;
+  }
+
+  .details-card {
+    border-radius: 12px;
+    transition: all 0.3s ease;
+  }
+
+  .details-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Info Sections */
+  .info-section {
+    padding: 1rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.8);
+    height: 100%;
+  }
+
+  .info-item {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .info-item:last-child {
+    margin-bottom: 0;
+    border-bottom: none;
+  }
+
+  .bank-info-section {
+    padding: 1rem;
+    background: rgba(13, 110, 253, 0.03);
+    border-radius: 8px;
+    border-left: 4px solid #0d6efd;
+  }
+
+  .bank-detail {
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 6px;
+    transition: all 0.3s ease;
+  }
+
+  .bank-detail:hover {
+    background: rgba(255, 255, 255, 1);
+    transform: translateY(-1px);
+  }
+
+  /* Enhanced Invalid Feedback */
+  .invalid-feedback {
+    font-size: 13px;
+    margin-top: 5px;
+  }
+
+  /* Animations */
+  @keyframes slideInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .container-fluid {
+      padding: 1rem;
+    }
+
+    .card-body {
+      padding: 1.5rem !important;
+    }
+
+    .btn-lg {
+      padding: 10px 20px;
+      font-size: 14px;
+    }
+
+    .d-md-flex {
+      flex-direction: column;
+    }
+
+    .me-md-2 {
+      margin-right: 0 !important;
+      margin-bottom: 0.75rem;
+    }
+
+    .info-section {
+      margin-bottom: 1rem;
+    }
+  }
+
+  /* Dark Theme Support */
+  [data-bs-theme="dark"] .pension-deletion-card {
+    background: #212529;
+    border: 1px solid #495057;
+  }
+
+  [data-bs-theme="dark"] .form-control {
+    background: #343a40;
+    border-color: #495057;
+    color: #fff;
+  }
+
+  [data-bs-theme="dark"] .input-group-text {
+    background: #495057;
+    border-color: #495057;
+    color: #adb5bd;
+  }
+
+  [data-bs-theme="dark"] .form-label {
+    color: #adb5bd;
+  }
+
+  [data-bs-theme="dark"] .details-card {
+    background: #343a40 !important;
+    border-color: #495057;
+  }
+
+  [data-bs-theme="dark"] .info-section {
+    background: rgba(52, 58, 64, 0.8) !important;
+  }
+
+  [data-bs-theme="dark"] .bank-detail {
+    background: rgba(52, 58, 64, 0.8) !important;
+  }
+</style>

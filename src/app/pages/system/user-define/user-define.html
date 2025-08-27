@@ -1,0 +1,677 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+      <!-- Main Card -->
+      <div class="card shadow-lg border-0 user-define-card">
+        <!-- Card Header -->
+        <div class="card-header bg-gradient-primary text-white border-0 py-4">
+          <div class="d-flex align-items-center">
+            <div class="icon-wrapper me-3">
+              <i class="bi bi-person-plus fs-3"></i>
+            </div>
+            <div>
+              <h3 class="card-title mb-1 fw-bold">User Define</h3>
+              <p class="mb-0 opacity-75 small">
+                Create and manage system users
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body p-4">
+          <!-- Information Alert -->
+          <div class="alert alert-info border-0 mb-4" role="alert">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <small
+              ><strong>Note:</strong> Enter User ID and click Find to load
+              existing user details or fill the form to create a new
+              user.</small
+            >
+          </div>
+
+          <!-- User Form -->
+          <form [formGroup]="userForm" (ngSubmit)="onSubmit()" novalidate>
+            <!-- Search Form -->
+            <div class="mb-4">
+              <label for="userId" class="form-label fw-semibold text-dark">
+                <i class="bi bi-person-badge me-2 text-primary"></i>User ID
+              </label>
+              <div class="input-group">
+                <input
+                  type="text"
+                  id="userId"
+                  formControlName="userId"
+                  class="form-control"
+                  [class.is-invalid]="isFieldInvalid('userId')"
+                  placeholder="Enter User ID"
+                />
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  (click)="onSearch()"
+                  [disabled]="userForm.get('userId')?.invalid || isSearching"
+                >
+                  <span
+                    *ngIf="isSearching"
+                    class="spinner-border spinner-border-sm me-2"
+                  ></span>
+                  <i *ngIf="!isSearching" class="bi bi-search me-1"></i>
+                  {{ isSearching ? "Searching..." : "Find" }}
+                </button>
+                <div *ngIf="isFieldInvalid('userId')" class="invalid-feedback">
+                  <i class="bi bi-exclamation-circle-fill me-1"></i>
+                  User ID is required
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-4">
+              <!-- Form Column -->
+              <div class="col-lg-6">
+                <div class="card border-0 bg-light form-section">
+                  <div class="card-header bg-transparent border-0 py-3">
+                    <h5 class="mb-0 text-primary fw-semibold">
+                      <i class="bi bi-person-lines-fill me-2"></i>
+                      User Details
+                    </h5>
+                  </div>
+                  <div class="card-body">
+                    <!-- Access Type -->
+                    <div class="mb-3">
+                      <label
+                        for="accessType"
+                        class="form-label fw-semibold text-dark"
+                      >
+                        <i class="bi bi-shield-lock me-2 text-primary"></i
+                        >Access Type
+                      </label>
+                      <select
+                        id="accessType"
+                        formControlName="accessType"
+                        class="form-select"
+                        [class.is-invalid]="isFieldInvalid('accessType')"
+                      >
+                        <option value="">
+                          छनोट गर्नुस् (Select Access Type)
+                        </option>
+                        <option
+                          *ngFor="let type of ACCESS_TYPES"
+                          [value]="type.code"
+                        >
+                          {{ type.code }} - {{ type.name }}
+                        </option>
+                      </select>
+                      <div
+                        *ngIf="isFieldInvalid('accessType')"
+                        class="invalid-feedback"
+                      >
+                        <i class="bi bi-exclamation-circle-fill me-1"></i>
+                        Please select access type
+                      </div>
+                    </div>
+
+                    <!-- User Group -->
+                    <div class="mb-3">
+                      <label
+                        for="userGroup"
+                        class="form-label fw-semibold text-dark"
+                      >
+                        <i class="bi bi-people me-2 text-primary"></i>User Group
+                      </label>
+                      <select
+                        id="userGroup"
+                        formControlName="userGroup"
+                        class="form-select"
+                        [class.is-invalid]="isFieldInvalid('userGroup')"
+                      >
+                        <option value="">
+                          छनोट गर्नुस् (Select User Group)
+                        </option>
+                        <option
+                          *ngFor="let group of USER_GROUPS"
+                          [value]="group"
+                        >
+                          {{ group }}
+                        </option>
+                      </select>
+                      <div
+                        *ngIf="isFieldInvalid('userGroup')"
+                        class="invalid-feedback"
+                      >
+                        <i class="bi bi-exclamation-circle-fill me-1"></i>
+                        Please select user group
+                      </div>
+                    </div>
+
+                    <!-- Name -->
+                    <div class="mb-3">
+                      <label
+                        for="name"
+                        class="form-label fw-semibold text-dark"
+                      >
+                        <i class="bi bi-person me-2 text-primary"></i>Name
+                      </label>
+                      <input
+                        type="text"
+                        id="name"
+                        formControlName="name"
+                        class="form-control"
+                        [class.is-invalid]="isFieldInvalid('name')"
+                        placeholder="Enter full name"
+                      />
+                      <div
+                        *ngIf="isFieldInvalid('name')"
+                        class="invalid-feedback"
+                      >
+                        <i class="bi bi-exclamation-circle-fill me-1"></i>
+                        Name is required
+                      </div>
+                    </div>
+
+                    <!-- Office -->
+                    <div class="mb-3">
+                      <label
+                        for="office"
+                        class="form-label fw-semibold text-dark"
+                      >
+                        <i class="bi bi-building me-2 text-primary"></i>Office
+                      </label>
+                      <input
+                        type="text"
+                        id="office"
+                        formControlName="office"
+                        class="form-control"
+                        [class.is-invalid]="isFieldInvalid('office')"
+                        placeholder="Enter office name"
+                      />
+                      <div
+                        *ngIf="isFieldInvalid('office')"
+                        class="invalid-feedback"
+                      >
+                        <i class="bi bi-exclamation-circle-fill me-1"></i>
+                        Office is required
+                      </div>
+                    </div>
+
+                    <!-- Cell No -->
+                    <div class="mb-3">
+                      <label
+                        for="cellNo"
+                        class="form-label fw-semibold text-dark"
+                      >
+                        <i class="bi bi-telephone me-2 text-primary"></i>Cell
+                        No.
+                      </label>
+                      <input
+                        type="text"
+                        id="cellNo"
+                        formControlName="cellNo"
+                        class="form-control"
+                        [class.is-invalid]="isFieldInvalid('cellNo')"
+                        placeholder="Enter mobile number"
+                      />
+                      <div
+                        *ngIf="isFieldInvalid('cellNo')"
+                        class="invalid-feedback"
+                      >
+                        <i class="bi bi-exclamation-circle-fill me-1"></i>
+                        Cell number is required and must be 10 digits
+                      </div>
+                    </div>
+
+                    <!-- Valid Upto -->
+                    <div class="mb-3">
+                      <label
+                        for="validUpto"
+                        class="form-label fw-semibold text-dark"
+                      >
+                        <i class="bi bi-calendar-check me-2 text-primary"></i
+                        >Valid Upto
+                      </label>
+                      <input
+                        type="date"
+                        id="validUpto"
+                        formControlName="validUpto"
+                        class="form-control"
+                        [class.is-invalid]="isFieldInvalid('validUpto')"
+                      />
+                      <div
+                        *ngIf="isFieldInvalid('validUpto')"
+                        class="invalid-feedback"
+                      >
+                        <i class="bi bi-exclamation-circle-fill me-1"></i>
+                        Valid upto date is required
+                      </div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="mb-3">
+                      <label class="form-label fw-semibold text-dark">
+                        <i class="bi bi-toggle-on me-2 text-primary"></i>Status
+                      </label>
+                      <div class="btn-group w-100" role="group">
+                        <button
+                          *ngFor="let status of STATUSES"
+                          type="button"
+                          class="btn"
+                          [class.btn-outline-primary]="
+                            userForm.get('status')?.value !== status
+                          "
+                          [class.btn-primary]="
+                            userForm.get('status')?.value === status
+                          "
+                          (click)="userForm.get('status')?.setValue(status)"
+                        >
+                          {{ status }}
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Main Bank -->
+                    <div class="mb-3">
+                      <label
+                        for="mainBank"
+                        class="form-label fw-semibold text-dark"
+                      >
+                        <i class="bi bi-bank me-2 text-primary"></i>Main Bank
+                      </label>
+                      <input
+                        type="text"
+                        id="mainBank"
+                        formControlName="mainBank"
+                        class="form-control"
+                        placeholder="Enter main bank code"
+                      />
+                    </div>
+
+                    <!-- Branch -->
+                    <div class="mb-3">
+                      <label
+                        for="branch"
+                        class="form-label fw-semibold text-dark"
+                      >
+                        <i class="bi bi-geo-alt me-2 text-primary"></i>Branch
+                      </label>
+                      <input
+                        type="text"
+                        id="branch"
+                        formControlName="branch"
+                        class="form-control"
+                        placeholder="Enter branch name"
+                      />
+                    </div>
+
+                    <!-- District -->
+                    <div class="mb-3">
+                      <label
+                        for="district"
+                        class="form-label fw-semibold text-dark"
+                      >
+                        <i class="bi bi-map me-2 text-primary"></i>District
+                      </label>
+                      <select
+                        id="district"
+                        formControlName="district"
+                        class="form-select"
+                      >
+                        <option value="">छनोट गर्नुस् (Select District)</option>
+                        <option
+                          *ngFor="let district of DISTRICTS"
+                          [value]="district"
+                        >
+                          {{ district }}
+                        </option>
+                      </select>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                      <label
+                        for="description"
+                        class="form-label fw-semibold text-dark"
+                      >
+                        <i class="bi bi-text-paragraph me-2 text-primary"></i
+                        >Description
+                      </label>
+                      <textarea
+                        id="description"
+                        formControlName="description"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Enter description (optional)"
+                      ></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Menu Selection Column -->
+              <div class="col-lg-6">
+                <div class="card border-0 bg-light details-section">
+                  <div class="card-header bg-transparent border-0 py-3">
+                    <h5 class="mb-0 text-primary fw-semibold">
+                      <i class="bi bi-list-check me-2"></i>Menu Access
+                    </h5>
+                    <small class="text-muted"
+                      >Select menus to grant access</small
+                    >
+                  </div>
+                  <div class="card-body p-0">
+                    <div class="table-responsive">
+                      <table class="table table-hover mb-0">
+                        <thead class="bg-light">
+                          <tr>
+                            <th width="80px">Select</th>
+                            <th>MenuID</th>
+                            <th>MenuName</th>
+                            <th>ParentID</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <!-- Parent and Child Menus -->
+                          <ng-container *ngFor="let menu of menuItems">
+                            <!-- Parent Menu Row -->
+                            <tr
+                              (click)="toggleParentMenu(menu)"
+                              [style.cursor]="
+                                menu.children && menu.children.length > 0
+                                  ? 'pointer'
+                                  : 'default'
+                              "
+                            >
+                              <td>
+                                <div class="form-check">
+                                  <input
+                                    type="checkbox"
+                                    class="form-check-input"
+                                    [checked]="menu.selected"
+                                    (change)="toggleMenuSelection(menu, $event)"
+                                    (click)="$event.stopPropagation()"
+                                  />
+                                </div>
+                              </td>
+                              <td>{{ menu.menuID }}</td>
+                              <td>
+                                <i
+                                  *ngIf="
+                                    menu.children && menu.children.length > 0
+                                  "
+                                  class="bi"
+                                  [ngClass]="{
+                                    'bi-chevron-right': !menu.expanded,
+                                    'bi-chevron-down': menu.expanded
+                                  }"
+                                ></i>
+                                <strong class="ms-2">{{
+                                  menu.menuName
+                                }}</strong>
+                              </td>
+                              <td>{{ menu.parentID }}</td>
+                            </tr>
+
+                            <!-- Child Menu Rows (Collapsible) -->
+                            <ng-container *ngIf="menu.expanded">
+                              <tr
+                                *ngFor="let child of menu.children"
+                                class="bg-light bg-opacity-25"
+                              >
+                                <td>
+                                  <div class="form-check">
+                                    <input
+                                      type="checkbox"
+                                      class="form-check-input"
+                                      [checked]="child.selected"
+                                      (change)="
+                                        toggleMenuSelection(child, $event)
+                                      "
+                                    />
+                                  </div>
+                                </td>
+                                <td>{{ child.menuID }}</td>
+                                <td class="ps-4">{{ child.menuName }}</td>
+                                <td>{{ child.parentID }}</td>
+                              </tr>
+                            </ng-container>
+                          </ng-container>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-grid gap-3 d-md-flex justify-content-md-center mt-4">
+              <button
+                type="submit"
+                class="btn btn-success btn-lg px-4 me-md-2"
+                [disabled]="userForm.invalid || isSubmitting"
+              >
+                <i class="bi bi-save me-2"></i>
+                Save
+                <span
+                  *ngIf="isSubmitting"
+                  class="spinner-border spinner-border-sm ms-2"
+                ></span>
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-outline-secondary btn-lg px-4 me-md-2"
+                (click)="resetForm()"
+                [disabled]="isSubmitting"
+              >
+                <i class="bi bi-arrow-clockwise me-2"></i>
+                Reset
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-primary btn-lg px-4"
+                [disabled]="!userFound"
+                (click)="onPrint()"
+              >
+                <i class="bi bi-printer me-2"></i>
+                Print
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Card Footer -->
+        <div class="card-footer bg-light border-0 py-3">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center text-muted">
+              <i class="bi bi-shield-fill-check me-2 text-success"></i>
+              <small>All changes are logged & audited</small>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="onCancel()"
+            >
+              <i class="bi bi-arrow-left me-1"></i>
+              Back to System Admin
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Reusing all styles from previous components */
+  .user-define-card {
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .user-define-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(13, 110, 253, 0.1) !important;
+  }
+
+  .table {
+    margin-bottom: 0;
+  }
+
+  .table th {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    color: #495057;
+    border-bottom-width: 2px;
+  }
+
+  .table td,
+  .table th {
+    vertical-align: middle;
+    padding: 0.75rem;
+  }
+
+  .table-hover tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+  }
+
+  /* Include all other styles from previous components */
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+  }
+
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+  }
+
+  .form-control,
+  .form-select {
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    border: 2px solid #e9ecef;
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    transform: translateY(-1px);
+  }
+
+  .btn-lg {
+    padding: 12px 24px;
+    font-size: 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #198754 0%, #146c43 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(25, 135, 84, 0.3);
+  }
+
+  .btn-outline-secondary {
+    border: 2px solid #6c757d;
+    color: #6c757d;
+    background: transparent;
+  }
+
+  .alert-info {
+    background: linear-gradient(
+      135deg,
+      rgba(13, 202, 240, 0.1) 0%,
+      rgba(13, 110, 253, 0.05) 100%
+    );
+    color: #055160;
+    border-radius: 10px;
+  }
+
+  .form-section,
+  .details-section {
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    height: 100%;
+  }
+
+  .invalid-feedback {
+    font-size: 13px;
+    margin-top: 5px;
+  }
+
+  @media (max-width: 768px) {
+    .container-fluid {
+      padding: 1rem;
+    }
+
+    .card-body {
+      padding: 1.5rem !important;
+    }
+
+    .btn-lg {
+      padding: 10px 20px;
+      font-size: 14px;
+    }
+
+    .d-md-flex {
+      flex-direction: column;
+    }
+
+    .me-md-2 {
+      margin-right: 0 !important;
+      margin-bottom: 0.75rem;
+    }
+  }
+
+  /* Dark Theme Support */
+  [data-bs-theme="dark"] .user-define-card {
+    background: #212529;
+    border: 1px solid #495057;
+  }
+
+  [data-bs-theme="dark"] .form-control,
+  [data-bs-theme="dark"] .form-select {
+    background: #343a40;
+    border-color: #495057;
+    color: #fff;
+  }
+
+  [data-bs-theme="dark"] .table {
+    color: #fff;
+    background-color: #212529;
+  }
+
+  [data-bs-theme="dark"] .table th {
+    color: #adb5bd;
+    background-color: #343a40;
+  }
+
+  [data-bs-theme="dark"] .table td {
+    background-color: #212529;
+    border-color: #495057;
+  }
+
+  [data-bs-theme="dark"] .table-hover tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.15);
+  }
+
+  [data-bs-theme="dark"] .form-section,
+  [data-bs-theme="dark"] .details-section {
+    background: #343a40 !important;
+    border-color: #495057;
+  }
+</style>

@@ -1,0 +1,169 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-xl-12">
+      <div class="card shadow-lg border-0 report-card">
+        <!-- Header -->
+        <div class="card-header bg-gradient-primary text-white border-0 py-4">
+          <div class="d-flex align-items-center">
+            <div class="icon-wrapper me-3">
+              <i class="bi bi-journal-richtext fs-3"></i>
+            </div>
+            <div>
+              <h3 class="card-title mb-1 fw-bold">Schemewise Pensioner</h3>
+              <p class="mb-0 opacity-75 small">Report of pensioner by scheme</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body p-4">
+          <!-- ============== PARAMETERS FORM ================= -->
+          <form
+            class="row g-3 align-items-end justify-content-center mb-4 p-3 bg-light rounded"
+            [formGroup]="reportForm"
+            (ngSubmit)="onShow()"
+          >
+            <div class="col-md-5">
+              <label for="pensionScheme" class="form-label fw-semibold"
+                >Pension Scheme :</label
+              >
+              <select
+                id="pensionScheme"
+                class="form-select"
+                formControlName="pensionScheme"
+              >
+                <option
+                  *ngFor="let scheme of filterOptions.schemes"
+                  [value]="scheme"
+                >
+                  {{ scheme }}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="status" class="form-label fw-semibold"
+                >Status :</label
+              >
+              <select id="status" class="form-select" formControlName="status">
+                <option *ngFor="let s of filterOptions.statuses" [value]="s">
+                  {{ s }}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+              <button
+                type="submit"
+                class="btn btn-primary w-100"
+                [disabled]="reportForm.invalid || isLoading"
+              >
+                <span
+                  *ngIf="isLoading"
+                  class="spinner-border spinner-border-sm me-2"
+                ></span>
+                Show
+              </button>
+              <button
+                type="button"
+                class="btn btn-success w-100"
+                (click)="onDownload()"
+                [disabled]="!reportGenerated"
+              >
+                <i class="bi bi-download me-1"></i>
+                Download
+              </button>
+            </div>
+          </form>
+
+          <!-- Divider -->
+          <hr [hidden]="!reportGenerated" />
+
+          <!-- ============== REPORT DISPLAY AREA ================== -->
+          <div [hidden]="!reportGenerated" @fadeInOut>
+            <div class="text-center my-4">
+              <h4 class="text-primary">Schemewise Pensioner List</h4>
+              <p class="text-muted">
+                Showing pensioners for scheme '{{
+                  reportForm.get("pensionScheme")?.value
+                }}'
+              </p>
+            </div>
+
+            <!-- Report Table -->
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover table-sm">
+                <thead class="bg-light text-center">
+                  <tr>
+                    <th>Pensioner ID</th>
+                    <th>Name</th>
+                    <th>Bank</th>
+                    <th>Account No</th>
+                    <th>Scheme</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of reportData">
+                    <td>{{ row.pensionerId }}</td>
+                    <td>{{ row.pensionerName }}</td>
+                    <td>{{ row.bankName }}</td>
+                    <td>{{ row.accountNo }}</td>
+                    <td>{{ row.scheme }}</td>
+                    <td class="text-center">
+                      <span
+                        class="badge"
+                        [ngClass]="
+                          row.status === 'Active'
+                            ? 'bg-success'
+                            : 'bg-secondary'
+                        "
+                        >{{ row.status }}</span
+                      >
+                    </td>
+                  </tr>
+                  <tr *ngIf="reportData.length === 0">
+                    <td colspan="6" class="text-center text-muted py-4">
+                      No pensioner records found for the selected criteria.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STYLES -->
+<style>
+  .report-card {
+    border-radius: 15px;
+    overflow: hidden;
+  }
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+  }
+  .form-control,
+  .form-select {
+    border-radius: 8px;
+    font-size: 14px;
+    border: 2px solid #e9ecef;
+  }
+  .btn {
+    font-weight: 500;
+  }
+  .table-sm th,
+  .table-sm td {
+    font-size: 0.9rem;
+  }
+</style>

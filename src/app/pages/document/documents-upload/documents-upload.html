@@ -1,0 +1,249 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-xl-9">
+      <div class="card shadow-lg border-0 documents-upload-card">
+        <!-- Header -->
+        <div class="card-header bg-gradient-primary text-white border-0 py-4">
+          <div class="d-flex align-items-center">
+            <div class="icon-wrapper me-3">
+              <i class="bi bi-file-earmark-arrow-up fs-3"></i>
+            </div>
+            <div>
+              <h3 class="card-title mb-1 fw-bold">Documents Upload</h3>
+              <p class="mb-0 opacity-75 small">
+                Upload documents (PAN, citizenship, etc…)
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body p-4">
+          <div class="row g-5">
+            <!-- =================== Upload Form (Left) ==================== -->
+            <div class="col-lg-6">
+              <div class="section-header mb-3">
+                <h5 class="text-primary fw-bold">
+                  <i class="bi bi-pencil-square me-2"></i>
+                  New Document Details
+                </h5>
+              </div>
+              <form [formGroup]="uploadForm" (ngSubmit)="onSubmit()" novalidate>
+                <div class="bg-light p-3 rounded-3">
+                  <!-- Pensioner ID -->
+                  <div class="mb-3">
+                    <label for="pensionerId" class="form-label fw-semibold"
+                      >Pensioner ID</label
+                    >
+                    <input
+                      type="text"
+                      id="pensionerId"
+                      class="form-control"
+                      formControlName="pensionerId"
+                      placeholder="Enter Pensioner ID (e.g., PID001)"
+                      [class.is-invalid]="isFieldInvalid('pensionerId')"
+                    />
+                    <div
+                      *ngIf="isFieldInvalid('pensionerId')"
+                      class="invalid-feedback"
+                    >
+                      Pensioner ID is required.
+                    </div>
+                  </div>
+
+                  <!-- Document Type -->
+                  <div class="mb-3">
+                    <label for="documentType" class="form-label fw-semibold"
+                      >Document Type</label
+                    >
+                    <select
+                      id="documentType"
+                      class="form-select"
+                      formControlName="documentType"
+                      [class.is-invalid]="isFieldInvalid('documentType')"
+                    >
+                      <option value="" disabled>Select a document type</option>
+                      <option *ngFor="let type of documentTypes" [value]="type">
+                        {{ type }}
+                      </option>
+                    </select>
+                    <div
+                      *ngIf="isFieldInvalid('documentType')"
+                      class="invalid-feedback"
+                    >
+                      Please select a document type.
+                    </div>
+                  </div>
+
+                  <!-- Description -->
+                  <div class="mb-3">
+                    <label for="description" class="form-label fw-semibold"
+                      >Description
+                      <small class="text-muted">(Optional)</small></label
+                    >
+                    <textarea
+                      id="description"
+                      class="form-control"
+                      formControlName="description"
+                      rows="3"
+                      placeholder="Add any relevant notes or description..."
+                    ></textarea>
+                  </div>
+
+                  <!-- File Input -->
+                  <div class="mb-3">
+                    <label for="fileUpload" class="form-label fw-semibold"
+                      >Select File</label
+                    >
+                    <input
+                      type="file"
+                      id="fileUpload"
+                      class="form-control"
+                      (change)="onFileSelected($event)"
+                      [class.is-invalid]="
+                        uploadForm.get('file')?.invalid &&
+                        uploadForm.get('file')?.touched
+                      "
+                    />
+                    <div
+                      *ngIf="
+                        uploadForm.get('file')?.invalid &&
+                        uploadForm.get('file')?.touched
+                      "
+                      class="invalid-feedback"
+                    >
+                      Please select a file to upload.
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="d-grid mt-4">
+                  <button
+                    type="submit"
+                    class="btn btn-primary btn-lg"
+                    [disabled]="uploadForm.invalid || isUploading"
+                  >
+                    <i class="bi bi-upload me-2"></i>
+                    Upload Document
+                    <span
+                      *ngIf="isUploading"
+                      class="spinner-border spinner-border-sm ms-2"
+                    ></span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- ============ Recent Uploads List (Right) ============= -->
+            <div class="col-lg-6">
+              <div class="section-header mb-3">
+                <h5 class="text-success fw-bold">
+                  <i class="bi bi-list-check me-2"></i>
+                  Recently Uploaded
+                </h5>
+              </div>
+              <div class="list-group">
+                <div
+                  *ngIf="recentUploads.length === 0"
+                  class="list-group-item text-center text-muted"
+                >
+                  No documents have been uploaded yet.
+                </div>
+                <div
+                  *ngFor="let doc of recentUploads"
+                  class="list-group-item list-group-item-action"
+                  @fadeInOut
+                >
+                  <div class="d-flex w-100 justify-content-between">
+                    <h6 class="mb-1 fw-bold">{{ doc.documentType }}</h6>
+                    <small>{{ doc.uploadDate | date : "short" }}</small>
+                  </div>
+                  <p class="mb-1">
+                    <strong class="text-primary">PID:</strong>
+                    {{ doc.pensionerId }} |
+                    <strong class="text-muted">File:</strong> {{ doc.fileName }}
+                  </p>
+                  <small *ngIf="doc.description" class="text-muted fst-italic"
+                    >Note: {{ doc.description }}</small
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="card-footer bg-light border-0 py-3">
+          <div class="text-muted text-center small">
+            <i class="bi bi-shield-check me-1"></i>
+            All uploaded files are indexed and stored securely.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================
+     Component-Specific Styling
+     ===================================================================== -->
+<style>
+  .documents-upload-card {
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+  .documents-upload-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(0, 123, 255, 0.1) !important;
+  }
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+  }
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .form-control,
+  .form-select {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    border: 2px solid #e9ecef;
+  }
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+  }
+  .form-label {
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: #495057;
+  }
+  .btn {
+    padding: 10px 20px;
+    font-size: 14px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+  .btn-lg {
+    padding: 12px 24px;
+    font-size: 16px;
+  }
+  .invalid-feedback {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .list-group-item-action:hover {
+    background-color: #f8f9fa;
+  }
+</style>

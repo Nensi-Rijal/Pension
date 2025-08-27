@@ -1,0 +1,878 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-xl-10 col-lg-11">
+      <!-- ===============================================================
+           Main Card Container
+           ==============================================================-->
+      <div class="card shadow-lg border-0 pensioner-edit-card">
+        <!-- ------------------- Header (gradient) ---------------------- -->
+        <div class="card-header bg-gradient-primary text-white border-0 py-4">
+          <div class="d-flex align-items-center">
+            <div class="icon-wrapper me-3">
+              <i class="bi bi-person-gear fs-3"></i>
+            </div>
+            <div>
+              <h3 class="card-title mb-1 fw-bold">Pensioner Data Edit</h3>
+              <p class="mb-0 opacity-75 small">
+                Edit and update pensioner information
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- -------------------- Card Body ----------------------------- -->
+        <div class="card-body p-4">
+          <!-- Information Alert -->
+          <div class="alert alert-info border-0 mb-4" role="alert">
+            <div class="d-flex align-items-center">
+              <i class="bi bi-info-circle-fill me-2"></i>
+              <small>
+                <strong>Instructions:</strong> Enter Pension ID and click Find
+                to load pensioner details for editing. Fields marked with * are
+                required.
+              </small>
+            </div>
+          </div>
+
+          <!-- Pensioner Edit Form -->
+          <form
+            [formGroup]="pensionerEditForm"
+            (ngSubmit)="onSubmit()"
+            novalidate
+          >
+            <!-- ============== PENSIONER SEARCH SECTION ================ -->
+            <div class="section-header mb-3">
+              <h5 class="text-primary fw-bold">
+                <i class="bi bi-search me-2"></i>
+                Pensioner Search
+              </h5>
+              <hr class="text-primary" />
+            </div>
+
+            <!-- Pension ID Search -->
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">* Pension ID</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-end-0">
+                    <i class="bi bi-card-text text-muted"></i>
+                  </span>
+                  <input
+                    type="text"
+                    class="form-control border-start-0 border-end-0"
+                    formControlName="pensionId"
+                    placeholder="Enter Pension ID"
+                    [class.is-invalid]="isFieldInvalid('pensionId')"
+                    [class.is-valid]="
+                      pensionerFound && !isFieldInvalid('pensionId')
+                    "
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary border-start-0"
+                    (click)="onFindPensioner()"
+                    [disabled]="!pensionerEditForm.get('pensionId')?.value"
+                    title="Find Pensioner"
+                  >
+                    <i class="bi bi-search"></i> Find
+                  </button>
+                  <div
+                    *ngIf="isFieldInvalid('pensionId')"
+                    class="invalid-feedback"
+                  >
+                    Pension ID is required
+                  </div>
+                </div>
+
+                <!-- Pensioner Not Found Error -->
+                <div
+                  *ngIf="pensionerNotFound"
+                  class="alert alert-danger mt-2 mb-0"
+                  role="alert"
+                >
+                  <div class="d-flex align-items-center">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <div>
+                      <strong>Pensioner Not Found!</strong>
+                      <br />
+                      <small
+                        >No pensioner found with ID "{{
+                          pensionerEditForm.get("pensionId")?.value
+                        }}"</small
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ============== PERSONAL INFORMATION SECTION ============ -->
+            <div *ngIf="pensionerFound" class="section-header mb-3">
+              <h5 class="text-success fw-bold">
+                <i class="bi bi-person-fill me-2"></i>
+                Personal Information
+              </h5>
+              <hr class="text-success" />
+            </div>
+
+            <!-- Personal Info Row 1 -->
+            <div *ngIf="pensionerFound" class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">* Name (English)</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="nameEng"
+                  placeholder="Full name in English"
+                  [class.is-invalid]="isFieldInvalid('nameEng')"
+                />
+                <div *ngIf="isFieldInvalid('nameEng')" class="invalid-feedback">
+                  English name is required
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">* Name (Nepali)</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="nameNep"
+                  placeholder="नेपाली नाम"
+                  [class.is-invalid]="isFieldInvalid('nameNep')"
+                />
+                <div *ngIf="isFieldInvalid('nameNep')" class="invalid-feedback">
+                  Nepali name is required
+                </div>
+              </div>
+            </div>
+
+            <!-- Personal Info Row 2 -->
+            <div *ngIf="pensionerFound" class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Gender</label>
+                <select class="form-select" formControlName="gender">
+                  <option value="">-- Select --</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Date of Birth</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  formControlName="dateOfBirth"
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Citizenship No.</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="citizenshipNo"
+                  placeholder="Citizenship number"
+                />
+              </div>
+            </div>
+
+            <!-- Personal Info Row 3 -->
+            <div *ngIf="pensionerFound" class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">National ID</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="nationalId"
+                  placeholder="National ID"
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">PAN No.</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="panNo"
+                  placeholder="PAN number"
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Mobile No.</label>
+                <input
+                  type="tel"
+                  class="form-control"
+                  formControlName="mobileNo"
+                  placeholder="98XXXXXXXX"
+                  [class.is-invalid]="isFieldInvalid('mobileNo')"
+                />
+                <div
+                  *ngIf="isFieldInvalid('mobileNo')"
+                  class="invalid-feedback"
+                >
+                  Valid mobile number required
+                </div>
+              </div>
+            </div>
+
+            <!-- Personal Info Row 4 -->
+            <div *ngIf="pensionerFound" class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Email</label>
+                <input
+                  type="email"
+                  class="form-control"
+                  formControlName="email"
+                  placeholder="email@example.com"
+                  [class.is-invalid]="isFieldInvalid('email')"
+                />
+                <div *ngIf="isFieldInvalid('email')" class="invalid-feedback">
+                  Valid email required
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Address</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="address"
+                  placeholder="Full address"
+                />
+              </div>
+            </div>
+
+            <!-- ============== SERVICE INFORMATION SECTION ============= -->
+            <div *ngIf="pensionerFound" class="section-header mb-3">
+              <h5 class="text-info fw-bold">
+                <i class="bi bi-briefcase-fill me-2"></i>
+                Service Information
+              </h5>
+              <hr class="text-info" />
+            </div>
+
+            <!-- Service Info Row 1 -->
+            <div *ngIf="pensionerFound" class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">* Type</label>
+                <select
+                  class="form-select"
+                  formControlName="type"
+                  [class.is-invalid]="isFieldInvalid('type')"
+                >
+                  <option value="">-- Select Type --</option>
+                  <option value="Government Employee">
+                    Government Employee
+                  </option>
+                  <option value="Teacher">Teacher</option>
+                  <option value="Police">Police</option>
+                  <option value="Army">Army</option>
+                  <option value="Health Worker">Health Worker</option>
+                </select>
+                <div *ngIf="isFieldInvalid('type')" class="invalid-feedback">
+                  Type is required
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">* Category</label>
+                <select
+                  class="form-select"
+                  formControlName="category"
+                  [class.is-invalid]="isFieldInvalid('category')"
+                >
+                  <option value="">-- Select Category --</option>
+                  <option value="Officer">Officer</option>
+                  <option value="Assistant">Assistant</option>
+                  <option value="Clerk">Clerk</option>
+                  <option value="Teacher">Teacher</option>
+                  <option value="Other">Other</option>
+                </select>
+                <div
+                  *ngIf="isFieldInvalid('category')"
+                  class="invalid-feedback"
+                >
+                  Category is required
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">* Post</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="post"
+                  placeholder="Job position"
+                  [class.is-invalid]="isFieldInvalid('post')"
+                />
+                <div *ngIf="isFieldInvalid('post')" class="invalid-feedback">
+                  Post is required
+                </div>
+              </div>
+            </div>
+
+            <!-- Service Info Row 2 -->
+            <div *ngIf="pensionerFound" class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">* Level</label>
+                <select
+                  class="form-select"
+                  formControlName="level"
+                  [class.is-invalid]="isFieldInvalid('level')"
+                >
+                  <option value="">-- Select Level --</option>
+                  <option value="Level 1">Level 1</option>
+                  <option value="Level 2">Level 2</option>
+                  <option value="Level 3">Level 3</option>
+                  <option value="Level 4">Level 4</option>
+                  <option value="Level 5">Level 5</option>
+                  <option value="Level 6">Level 6</option>
+                  <option value="Level 7">Level 7</option>
+                  <option value="Level 8">Level 8</option>
+                  <option value="Level 9">Level 9</option>
+                  <option value="Level 10">Level 10</option>
+                </select>
+                <div *ngIf="isFieldInvalid('level')" class="invalid-feedback">
+                  Level is required
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Office</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="office"
+                  placeholder="Working office"
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">District</label>
+                <select class="form-select" formControlName="district">
+                  <option value="">-- Select District --</option>
+                  <option
+                    *ngFor="let district of availableDistricts"
+                    [value]="district.code"
+                  >
+                    {{ district.name }}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Service Info Row 3 -->
+            <div *ngIf="pensionerFound" class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Retired Office</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="retiredOffice"
+                  placeholder="Office at retirement"
+                />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">* Retired Date</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  formControlName="retiredDate"
+                  [class.is-invalid]="isFieldInvalid('retiredDate')"
+                />
+                <div
+                  *ngIf="isFieldInvalid('retiredDate')"
+                  class="invalid-feedback"
+                >
+                  Retired date is required
+                </div>
+              </div>
+            </div>
+
+            <!-- ============== PENSION INFORMATION SECTION ============= -->
+            <div *ngIf="pensionerFound" class="section-header mb-3">
+              <h5 class="text-warning fw-bold">
+                <i class="bi bi-cash-coin me-2"></i>
+                Pension Information
+              </h5>
+              <hr class="text-warning" />
+            </div>
+
+            <!-- Pension Info Row 1 -->
+            <div *ngIf="pensionerFound" class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label fw-semibold"
+                  >* Pension Start Date</label
+                >
+                <input
+                  type="date"
+                  class="form-control"
+                  formControlName="pensionStartDate"
+                  [class.is-invalid]="isFieldInvalid('pensionStartDate')"
+                />
+                <div
+                  *ngIf="isFieldInvalid('pensionStartDate')"
+                  class="invalid-feedback"
+                >
+                  Pension start date is required
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold"
+                  >* Start Pension Amount</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  formControlName="startPension"
+                  placeholder="Initial pension amount"
+                  [class.is-invalid]="isFieldInvalid('startPension')"
+                />
+                <div
+                  *ngIf="isFieldInvalid('startPension')"
+                  class="invalid-feedback"
+                >
+                  Start pension amount is required
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold"
+                  >* Current Pension Amount</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  formControlName="currentPension"
+                  placeholder="Current pension amount"
+                  [class.is-invalid]="isFieldInvalid('currentPension')"
+                />
+                <div
+                  *ngIf="isFieldInvalid('currentPension')"
+                  class="invalid-feedback"
+                >
+                  Current pension amount is required
+                </div>
+              </div>
+            </div>
+
+            <!-- Pension Info Row 2 -->
+            <div *ngIf="pensionerFound" class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">* Pension Scheme</label>
+                <select
+                  class="form-select"
+                  formControlName="scheme"
+                  [class.is-invalid]="isFieldInvalid('scheme')"
+                >
+                  <option value="">-- Select Scheme --</option>
+                  <option value="CPS">CPS</option>
+                  <option value="OPS">OPS</option>
+                  <option value="NPS">NPS</option>
+                </select>
+                <div *ngIf="isFieldInvalid('scheme')" class="invalid-feedback">
+                  Pension scheme is required
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Pension Type</label>
+                <select class="form-select" formControlName="pensionType">
+                  <option value="">-- Select Type --</option>
+                  <option value="कर्मचारी आफैले पाउने निवृत्तभरण">
+                    कर्मचारी आफैले पाउने निवृत्तभरण
+                  </option>
+                  <option value="आजिवन पारिवारिक निवृत्तभरण">
+                    आजिवन पारिवारिक निवृत्तभरण
+                  </option>
+                  <option value="असाधारण पारिवारिक निवृत्तभरण">
+                    असाधारण पारिवारिक निवृत्तभरण
+                  </option>
+                  <option value="अनाथ सन्ततीले पाउने निवृत्तभरण">
+                    अनाथ सन्ततीले पाउने निवृत्तभरण
+                  </option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Account No.</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="accountNo"
+                  placeholder="Bank account number"
+                />
+              </div>
+            </div>
+
+            <!-- Pension Info Row 3 -->
+            <div *ngIf="pensionerFound" class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">* Bank Name</label>
+                <select
+                  class="form-select"
+                  formControlName="bankName"
+                  (change)="onBankChange()"
+                  [class.is-invalid]="isFieldInvalid('bankName')"
+                >
+                  <option value="">-- Select Bank --</option>
+                  <option
+                    *ngFor="let bank of availableBanks"
+                    [value]="bank.code"
+                  >
+                    {{ bank.name }}
+                  </option>
+                </select>
+                <div
+                  *ngIf="isFieldInvalid('bankName')"
+                  class="invalid-feedback"
+                >
+                  Bank selection is required
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">* Branch</label>
+                <select
+                  class="form-select"
+                  formControlName="branch"
+                  [disabled]="!selectedBankBranches.length"
+                  [class.is-invalid]="isFieldInvalid('branch')"
+                >
+                  <option value="">-- Select Branch --</option>
+                  <option
+                    *ngFor="let branch of selectedBankBranches"
+                    [value]="branch.code"
+                  >
+                    {{ branch.name }}
+                  </option>
+                </select>
+                <div *ngIf="isFieldInvalid('branch')" class="invalid-feedback">
+                  Branch selection is required
+                </div>
+              </div>
+            </div>
+
+            <!-- ============== STATUS INFORMATION SECTION ============== -->
+            <div *ngIf="pensionerFound" class="section-header mb-3">
+              <h5 class="text-danger fw-bold">
+                <i class="bi bi-toggle-on me-2"></i>
+                Status Information
+              </h5>
+              <hr class="text-danger" />
+            </div>
+
+            <!-- Status Info -->
+            <div *ngIf="pensionerFound" class="row g-3 mb-4">
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Status</label>
+                <select class="form-select" formControlName="status">
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                  <option value="Suspended">Suspended</option>
+                  <option value="Deceased">Deceased</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold"
+                  >Verification Status</label
+                >
+                <select
+                  class="form-select"
+                  formControlName="verificationStatus"
+                >
+                  <option value="Verified">Verified</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Date of Death</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  formControlName="dateOfDeath"
+                />
+              </div>
+            </div>
+
+            <!-- Remarks -->
+            <div *ngIf="pensionerFound" class="row g-3 mb-4">
+              <div class="col-12">
+                <label class="form-label fw-semibold">Remarks</label>
+                <textarea
+                  class="form-control"
+                  formControlName="remarks"
+                  rows="3"
+                  placeholder="Additional remarks or notes"
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- =================== Action Buttons ==================== -->
+            <div
+              *ngIf="pensionerFound"
+              class="d-grid gap-3 d-md-flex justify-content-md-end"
+            >
+              <button
+                type="button"
+                class="btn btn-outline-secondary px-4 me-md-2"
+                (click)="onCancel()"
+              >
+                <i class="bi bi-x-circle me-2"></i>
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-outline-warning px-4 me-md-2"
+                (click)="onReset()"
+                [disabled]="isProcessing"
+              >
+                <i class="bi bi-arrow-clockwise me-2"></i>
+                Reset
+              </button>
+
+              <button
+                type="submit"
+                class="btn btn-primary px-4 position-relative"
+                [disabled]="pensionerEditForm.invalid || isProcessing"
+              >
+                <i class="bi bi-check-circle me-2"></i>
+                Update Pensioner
+                <span
+                  *ngIf="isUpdating"
+                  class="spinner-border spinner-border-sm ms-2"
+                ></span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- -------------------- Footer ------------------------------- -->
+        <div class="card-footer bg-light border-0 py-3">
+          <div class="text-muted text-center small">
+            <i class="bi bi-shield-check me-1"></i>
+            All pensioner data updates are logged and audited for security
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================
+     Enhanced Styling
+     ===================================================================== -->
+<style>
+  .pensioner-edit-card {
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .pensioner-edit-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(0, 123, 255, 0.1) !important;
+  }
+
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+  }
+
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+  }
+
+  /* Section Headers */
+  .section-header h5 {
+    margin-bottom: 0.5rem;
+  }
+
+  .section-header hr {
+    margin-top: 0.5rem;
+    margin-bottom: 1rem;
+    opacity: 0.3;
+  }
+
+  /* Enhanced Form Controls */
+  .form-control,
+  .form-select {
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    border: 2px solid #e9ecef;
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    transform: translateY(-1px);
+  }
+
+  .input-group-text {
+    border-radius: 8px 0 0 8px;
+    border: 2px solid #e9ecef;
+    border-right: none;
+    background: #f8f9fa;
+    transition: all 0.3s ease;
+  }
+
+  .input-group:focus-within .input-group-text {
+    border-color: #0d6efd;
+    background: rgba(13, 110, 253, 0.05);
+  }
+
+  .input-group:focus-within .input-group-text i {
+    color: #0d6efd !important;
+  }
+
+  /* Enhanced Labels */
+  .form-label {
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #495057;
+  }
+
+  /* Enhanced Buttons */
+  .btn {
+    padding: 12px 24px;
+    font-size: 14px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(13, 110, 253, 0.4);
+  }
+
+  .btn-outline-primary {
+    border: 2px solid #0d6efd;
+    color: #0d6efd;
+    background: transparent;
+  }
+
+  .btn-outline-primary:hover:not(:disabled) {
+    background: #0d6efd;
+    color: white;
+    transform: translateY(-2px);
+  }
+
+  .btn-outline-secondary {
+    border: 2px solid #6c757d;
+    color: #6c757d;
+    background: transparent;
+  }
+
+  .btn-outline-secondary:hover:not(:disabled) {
+    background: #6c757d;
+    color: white;
+    transform: translateY(-2px);
+  }
+
+  .btn-outline-warning {
+    border: 2px solid #ffc107;
+    color: #ffc107;
+    background: transparent;
+  }
+
+  .btn-outline-warning:hover:not(:disabled) {
+    background: #ffc107;
+    color: #000;
+    transform: translateY(-2px);
+  }
+
+  /* Enhanced Alerts */
+  .alert-info {
+    background: linear-gradient(
+      135deg,
+      rgba(13, 202, 240, 0.1) 0%,
+      rgba(13, 110, 253, 0.05) 100%
+    );
+    color: #055160;
+    border-radius: 10px;
+  }
+
+  .alert-danger {
+    background: linear-gradient(
+      135deg,
+      rgba(220, 53, 69, 0.1) 0%,
+      rgba(220, 53, 69, 0.05) 100%
+    );
+    color: #721c24;
+    border: 1px solid rgba(220, 53, 69, 0.2);
+    border-radius: 10px;
+  }
+
+  /* Enhanced Invalid Feedback */
+  .invalid-feedback {
+    font-size: 13px;
+    margin-top: 5px;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .container-fluid {
+      padding: 1rem;
+    }
+
+    .card-body {
+      padding: 1.5rem !important;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      font-size: 13px;
+    }
+
+    .d-md-flex {
+      flex-direction: column;
+    }
+
+    .me-md-2 {
+      margin-right: 0 !important;
+      margin-bottom: 0.75rem;
+    }
+  }
+
+  /* Dark Theme Support */
+  [data-bs-theme="dark"] .pensioner-edit-card {
+    background: #212529;
+    border: 1px solid #495057;
+  }
+
+  [data-bs-theme="dark"] .form-control,
+  [data-bs-theme="dark"] .form-select {
+    background: #343a40;
+    border-color: #495057;
+    color: #fff;
+  }
+
+  [data-bs-theme="dark"] .input-group-text {
+    background: #495057;
+    border-color: #495057;
+    color: #adb5bd;
+  }
+
+  [data-bs-theme="dark"] .form-label {
+    color: #adb5bd;
+  }
+
+  [data-bs-theme="dark"] .alert-info {
+    background: rgba(13, 202, 240, 0.1);
+    color: #9ec5fe;
+    border-color: rgba(13, 202, 240, 0.2);
+  }
+
+  [data-bs-theme="dark"] .alert-danger {
+    background: rgba(220, 53, 69, 0.1);
+    color: #f5c2c7;
+    border-color: rgba(220, 53, 69, 0.2);
+  }
+</style>

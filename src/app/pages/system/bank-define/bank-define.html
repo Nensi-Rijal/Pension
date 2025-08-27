@@ -1,0 +1,390 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+      <div class="card shadow-lg border-0 bank-define-card">
+        <div class="card-header bg-gradient-primary text-white border-0 py-4">
+          <div class="d-flex align-items-center">
+            <div class="icon-wrapper me-3">
+              <i class="bi bi-bank2 fs-3"></i>
+            </div>
+            <div>
+              <h3 class="card-title mb-1 fw-bold">Bank Define</h3>
+              <p class="mb-0 opacity-75 small">
+                Define and manage bank entries
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body p-4">
+          <div class="alert alert-info border-0 mb-4" role="alert">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <small
+              ><strong>Note:</strong> Fill in the form to define banks or edit
+              existing ones. All fields are required.</small
+            >
+          </div>
+
+          <form [formGroup]="bankForm" (ngSubmit)="onSubmit()" novalidate>
+            <div class="row g-4">
+              <div class="col-12">
+                <div class="card border-0 bg-light form-section">
+                  <div class="card-header bg-transparent border-0 py-3">
+                    <h5 class="mb-0 text-primary fw-semibold">
+                      <i class="bi bi-pencil-square me-2"></i>
+                      {{ isEditing ? "Edit Bank" : "Add New Bank" }}
+                    </h5>
+                  </div>
+                  <div class="card-body">
+                    <!-- Bank Name -->
+                    <div class="mb-3">
+                      <label
+                        for="name"
+                        class="form-label fw-semibold text-dark"
+                      >
+                        <i class="bi bi-bank2 me-2 text-primary"></i>Bank Name
+                      </label>
+                      <input
+                        type="text"
+                        id="name"
+                        formControlName="name"
+                        class="form-control"
+                        [class.is-invalid]="isFieldInvalid('name')"
+                        placeholder="Enter bank name"
+                      />
+                      <div
+                        *ngIf="isFieldInvalid('name')"
+                        class="invalid-feedback"
+                      >
+                        <i class="bi bi-exclamation-circle-fill me-1"></i> Bank
+                        name is required
+                      </div>
+                    </div>
+
+                    <!-- Bank Code/SWIFT -->
+                    <div class="mb-3">
+                      <label
+                        for="code"
+                        class="form-label fw-semibold text-dark"
+                      >
+                        <i class="bi bi-123 me-2 text-primary"></i>Bank
+                        Code/SWIFT
+                      </label>
+                      <input
+                        type="text"
+                        id="code"
+                        formControlName="code"
+                        class="form-control"
+                        [class.is-invalid]="isFieldInvalid('code')"
+                        placeholder="Enter bank code/SWIFT"
+                      />
+                      <div
+                        *ngIf="isFieldInvalid('code')"
+                        class="invalid-feedback"
+                      >
+                        <i class="bi bi-exclamation-circle-fill me-1"></i> Bank
+                        code is required
+                      </div>
+                    </div>
+
+                    <!-- Active Status -->
+                    <div class="mb-3 form-check form-switch">
+                      <input
+                        type="checkbox"
+                        id="isActive"
+                        formControlName="isActive"
+                        class="form-check-input"
+                        role="switch"
+                      />
+                      <label
+                        for="isActive"
+                        class="form-check-label fw-semibold text-dark"
+                      >
+                        <i class="bi me-2 text-success"></i>Active Status
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-grid gap-3 d-md-flex justify-content-md-center mt-4">
+              <button
+                type="submit"
+                class="btn btn-success btn-lg px-4 me-md-2"
+                [disabled]="bankForm.invalid || isSubmitting"
+              >
+                <i class="bi bi-save me-2"></i>
+                {{ isEditing ? "Update" : "Save" }}
+                <span
+                  *ngIf="isSubmitting"
+                  class="spinner-border spinner-border-sm ms-2"
+                ></span>
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-secondary btn-lg px-4 me-md-2"
+                (click)="resetForm()"
+                [disabled]="isSubmitting"
+              >
+                <i class="bi bi-arrow-clockwise me-2"></i>Reset
+              </button>
+            </div>
+          </form>
+          <!-- Bank List Below Form -->
+          <div class="mt-5">
+            <div class="card border-0 bg-light details-section">
+              <div class="card-header bg-transparent border-0 py-3">
+                <h5 class="mb-0 text-primary fw-semibold">
+                  <i class="bi bi-list-ul me-2"></i>Banks List
+                </h5>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover mb-0">
+                    <thead class="bg-light">
+                      <tr>
+                        <th class="ps-4">Bank ID</th>
+                        <th>Bank Name</th>
+                        <th>Code/SWIFT</th>
+                        <th>Status</th>
+                        <th class="pe-4 text-end">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let bank of banks">
+                        <td class="ps-4">{{ bank.id }}</td>
+                        <td>{{ bank.name }}</td>
+                        <td>{{ bank.code }}</td>
+                        <td>
+                          <span
+                            class="badge rounded-pill"
+                            [ngClass]="
+                              bank.isActive ? 'bg-success' : 'bg-secondary'
+                            "
+                          >
+                            {{ bank.isActive ? "Active" : "Inactive" }}
+                          </span>
+                        </td>
+                        <td class="pe-4 text-end">
+                          <div class="btn-group btn-group-sm">
+                            <button
+                              type="button"
+                              class="btn btn-outline-primary"
+                              (click)="onEdit(bank)"
+                            >
+                              <i class="bi bi-pencil-square"></i>
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-outline-secondary"
+                              (click)="toggleStatus(bank)"
+                            >
+                              <i
+                                class="bi"
+                                [ngClass]="
+                                  bank.isActive
+                                    ? 'bi-toggle-off'
+                                    : 'bi-toggle-on'
+                                "
+                              ></i>
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-outline-danger"
+                              (click)="deleteBank(bank)"
+                            >
+                              <i class="bi bi-trash"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr *ngIf="banks.length === 0">
+                        <td colspan="5" class="text-center py-3 text-muted">
+                          No banks defined yet.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-light border-0 py-3">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center text-muted">
+              <i class="bi bi-shield-fill-check me-2 text-success"></i>
+              <small>All changes are logged &amp; audited</small>
+            </div>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="onCancel()"
+            >
+              <i class="bi bi-arrow-left me-1"></i>Back to System Admin
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- (CSS remains the same, reuse your previous styling) -->
+
+<style>
+  .bank-define-card {
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+  .bank-define-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(13, 110, 253, 0.1) !important;
+  }
+  .form-check-input:checked {
+    background-color: #198754;
+    border-color: #198754;
+  }
+  .form-switch .form-check-input {
+    width: 3em;
+    height: 1.5em;
+  }
+  .table {
+    margin-bottom: 0;
+  }
+  .table th {
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+    color: #495057;
+    border-bottom-width: 2px;
+  }
+  .table td,
+  .table th {
+    vertical-align: middle;
+    padding: 1rem;
+  }
+  .table-hover tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+  }
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+  }
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+  }
+  .form-control,
+  .form-select {
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    border: 2px solid #e9ecef;
+  }
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    transform: translateY(-1px);
+  }
+  .btn-lg {
+    padding: 12px 24px;
+    font-size: 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+  }
+  .btn-success {
+    background: linear-gradient(135deg, #198754 0%, #146c43 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(25, 135, 84, 0.3);
+  }
+  .btn-outline-secondary {
+    border: 2px solid #6c757d;
+    color: #6c757d;
+    background: transparent;
+  }
+  .alert-info {
+    background: linear-gradient(
+      135deg,
+      rgba(13, 202, 240, 0.1) 0%,
+      rgba(13, 110, 253, 0.05) 100%
+    );
+    color: #055160;
+    border-radius: 10px;
+  }
+  .form-section,
+  .details-section {
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    height: 100%;
+  }
+  .invalid-feedback {
+    font-size: 13px;
+    margin-top: 5px;
+  }
+  @media (max-width: 768px) {
+    .container-fluid {
+      padding: 1rem;
+    }
+    .card-body {
+      padding: 1.5rem !important;
+    }
+    .btn-lg {
+      padding: 10px 20px;
+      font-size: 14px;
+    }
+    .d-md-flex {
+      flex-direction: column;
+    }
+    .me-md-2 {
+      margin-right: 0 !important;
+      margin-bottom: 0.75rem;
+    }
+  }
+  [data-bs-theme="dark"] .bank-define-card {
+    background: #212529;
+    border: 1px solid #495057;
+  }
+  [data-bs-theme="dark"] .form-control,
+  [data-bs-theme="dark"] .form-select {
+    background: #343a40;
+    border-color: #495057;
+    color: #fff;
+  }
+  [data-bs-theme="dark"] .table {
+    color: #fff;
+    background-color: #212529;
+  }
+  [data-bs-theme="dark"] .table th {
+    color: #adb5bd;
+    background-color: #343a40;
+  }
+  [data-bs-theme="dark"] .table td {
+    background-color: #212529;
+    border-color: #495057;
+  }
+  [data-bs-theme="dark"] .table-hover tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.15);
+  }
+  [data-bs-theme="dark"] .form-section,
+  [data-bs-theme="dark"] .details-section {
+    background: #343a40 !important;
+    border-color: #495057;
+  }
+</style>

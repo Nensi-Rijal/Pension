@@ -1,0 +1,325 @@
+<!-- Main application layout -->
+<div class="app-container">
+  <!-- 
+    Mobile Menu Toggle (Hamburger Icon)
+    - This button is only visible on small screens (defined in CSS).
+    - It is positioned fixed on the top-left.
+    - (click)="toggleMobileSidebar()" opens and closes the sidebar.
+  -->
+  <button class="mobile-menu-toggle" (click)="toggleMobileSidebar()">
+    <i class="bi bi-list"></i>
+  </button>
+
+  <!-- 
+    Sidebar Component
+    - [class.mobile-open] is toggled to slide the sidebar in and out on mobile.
+  -->
+  <div class="sidebar-container" [class.mobile-open]="mobileSidebarOpen">
+    <!-- Sidebar Header (Fixed) -->
+    <!-- <div class="sidebar-header">
+      <h5 class="sidebar-title">
+        <i class="bi bi-grid-3x3-gap me-2"></i>
+        Menu
+      </h5>
+    </div> -->
+
+    <!-- Sidebar Content (Scrollable) -->
+    <div class="sidebar-content">
+      <!-- Loop through menu sections available for the current user's role -->
+      <div
+        *ngFor="let section of getAvailableSections()"
+        class="sidebar-section"
+      >
+        <button
+          type="button"
+          class="sidebar-toggle"
+          [class.active]="activeDropdown === section.key"
+          (click)="toggleDropdown(section.key)"
+        >
+          <div class="sidebar-toggle-content">
+            <span class="sidebar-toggle-text">
+              <i class="{{ section.icon }} me-2"></i>
+              {{ section.title }}
+            </span>
+            <span
+              class="sidebar-toggle-arrow"
+              [class.rotated]="activeDropdown === section.key"
+            >
+              <i class="bi bi-chevron-down"></i>
+            </span>
+          </div>
+        </button>
+
+        <!-- Dropdown content that shows when a section is active -->
+        <div
+          class="sidebar-dropdown"
+          [class.show]="activeDropdown === section.key"
+        >
+          <ul class="sidebar-menu">
+            <!-- Loop through items in the section available for the user -->
+            <li *ngFor="let item of getAvailableItems(section.items)">
+              <a
+                href="#"
+                class="sidebar-link"
+                (click)="navigateToPage(item.route, $event)"
+                [title]="item.label"
+                [class.active-link]="item.route === activeRoute"
+              >
+                <i class="{{ item.icon }} me-2"></i>
+                {{ item.label }}
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 
+    Mobile sidebar backdrop
+    - This creates the dark overlay behind the sidebar on mobile.
+    - Clicking it also closes the sidebar.
+  -->
+  <div
+    class="sidebar-backdrop"
+    [class.show]="mobileSidebarOpen"
+    (click)="toggleMobileSidebar()"
+  ></div>
+</div>
+
+<!-- 
+  This CSS should be placed in your 'sidebar.css' file.
+  It includes all the original styles plus the crucial changes for the
+  scrollable content area.
+-->
+<style>
+  /* --- Main Layout --- */
+
+  :host {
+    --navbar-height: 60px;
+    --sidebar-width: 260px;
+  }
+
+  .app-container {
+    /* This container is now just a wrapper for the sidebar and its mobile logic */
+  }
+
+  /* --- Sidebar Styles (Refined for Scrolling) --- */
+  .sidebar-container {
+    width: 280px;
+    height: calc(100vh - var(--navbar-height));
+    background: linear-gradient(135deg, #093a71 0%, #2a8df0 100%);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    position: fixed;
+    top: var(--navbar-height);
+    left: 0;
+    z-index: 1030;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-header {
+    padding: 1.5rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    /* Header will not grow or shrink */
+    flex-shrink: 0;
+  }
+
+  .sidebar-title {
+    color: white;
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin: 0;
+    text-align: center;
+  }
+
+  /* NEW: This content area will now be scrollable */
+  .sidebar-content {
+    padding: 1rem 0;
+    /* Allows this element to grow and fill the remaining vertical space */
+    flex-grow: 1;
+    /* Makes only this section scrollable if its content overflows */
+    overflow-y: auto;
+  }
+
+  /* --- Original Styles for Menu Items (Unchanged) --- */
+  .sidebar-section {
+    margin-bottom: 0.5rem;
+  }
+
+  .sidebar-toggle {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 0.75rem 1rem;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 0;
+  }
+
+  .sidebar-toggle:hover,
+  .sidebar-toggle.active {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+  }
+
+  .sidebar-toggle-content,
+  .sidebar-toggle-text {
+    display: flex;
+    align-items: center;
+  }
+
+  .sidebar-toggle-content {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .sidebar-toggle-text {
+    font-weight: 500;
+  }
+
+  .sidebar-toggle-arrow {
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-toggle-arrow.rotated {
+    transform: rotate(180deg);
+  }
+
+  .sidebar-dropdown {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-in-out; /* Smoother transition */
+    background: rgba(0, 0, 0, 0.1);
+  }
+
+  .sidebar-dropdown.show {
+    max-height: 1500px; /* Large enough for very long menus */
+  }
+
+  .sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .sidebar-menu li {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .sidebar-menu li:last-child {
+    border-bottom: none;
+  }
+
+  .sidebar-link {
+    display: block;
+    padding: 0.6rem 1rem 0.6rem 2rem;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgb(0, 247, 107);
+    text-decoration: none;
+    padding-left: 2.5rem;
+  }
+
+  .sidebar-link::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #ffd700;
+    transform: scaleY(0);
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-link:hover::before {
+    transform: scaleY(1);
+  }
+
+  /* Active Link Styling */
+  .sidebar-link.active-link {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgb(0, 247, 107);
+    padding-left: 2.5rem;
+    font-weight: 500;
+  }
+
+  .sidebar-link.active-link::before {
+    transform: scaleY(1);
+  }
+
+  /* --- Responsive Design & Hamburger --- */
+  .mobile-menu-toggle {
+    display: none;
+    position: fixed;
+    top: 9px;
+    left: 15px;
+    z-index: 1040;
+    background: #0d6efd;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    width: 45px;
+    height: 45px;
+    font-size: 1.5rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  }
+
+  @media (max-width: 768px) {
+    .mobile-menu-toggle {
+      display: block;
+    }
+    .sidebar-container {
+      transform: translateX(-100%);
+    }
+    .sidebar-container.mobile-open {
+      transform: translateX(0);
+    }
+  }
+
+  /* Backdrop for mobile view */
+  .sidebar-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1020;
+    display: none;
+  }
+
+  .sidebar-backdrop.show {
+    display: block;
+  }
+
+  /* Enhanced scrollbar now applied to the content area */
+  .sidebar-content::-webkit-scrollbar {
+    width: 6px;
+  }
+  .sidebar-content::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+  }
+  .sidebar-content::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 3px;
+  }
+  .sidebar-content::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.6);
+  }
+</style>

@@ -1,0 +1,179 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-xl-12">
+      <div class="card shadow-lg border-0 search-card">
+        <!-- Header -->
+        <div class="card-header bg-gradient-primary text-white border-0 py-4">
+          <div class="d-flex align-items-center">
+            <div class="icon-wrapper me-3">
+              <i class="bi bi-funnel-fill fs-3"></i>
+            </div>
+            <div>
+              <h3 class="card-title mb-1 fw-bold">Search Pensioners</h3>
+              <p class="mb-0 opacity-75 small">
+                Find pensioner records based on specific criteria
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body p-4">
+          <!-- ============== SEARCH FORM ================= -->
+          <form
+            class="row g-3 align-items-end mb-4"
+            [formGroup]="searchForm"
+            (ngSubmit)="onSearch()"
+          >
+            <div class="col-md-5">
+              <label for="searchField" class="form-label fw-semibold"
+                >Search By (छनोट गर्नुस्)</label
+              >
+              <select
+                id="searchField"
+                class="form-select"
+                formControlName="searchField"
+              >
+                <option value="" disabled>
+                  -- Select a field to search by --
+                </option>
+                <option
+                  *ngFor="let field of searchableFields"
+                  [value]="field.value"
+                >
+                  {{ field.label }}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-5">
+              <label for="searchText" class="form-label fw-semibold"
+                >Search Text</label
+              >
+              <input
+                type="text"
+                id="searchText"
+                class="form-control"
+                formControlName="searchText"
+                placeholder="Enter value to search for..."
+              />
+            </div>
+            <div class="col-md-2 d-grid">
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="searchForm.invalid || isSearching"
+              >
+                <span
+                  *ngIf="isSearching"
+                  class="spinner-border spinner-border-sm me-2"
+                ></span>
+                <i *ngIf="!isSearching" class="bi bi-search me-1"></i>
+                Show
+              </button>
+            </div>
+          </form>
+
+          <!-- Divider -->
+          <hr class="my-4" />
+
+          <!-- ============== SEARCH RESULTS ================== -->
+          <div [hidden]="!searchPerformed">
+            <h5 class="text-primary mb-3">Search Results</h5>
+            <div class="table-responsive">
+              <table class="table table-hover table-striped">
+                <thead class="bg-light">
+                  <tr>
+                    <th>Pensioner No</th>
+                    <th>Name (English)</th>
+                    <th>Name (Nepali)</th>
+                    <th>Pension Type</th>
+                    <th>Status</th>
+                    <th>Monthly Pension</th>
+                    <th>Bank</th>
+                    <th>Account No</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let result of searchResults">
+                    <td>{{ result.pNo }}</td>
+                    <td>{{ result.pNameEng }}</td>
+                    <td>{{ result.pNameNep }}</td>
+                    <td>{{ result.pensionType }}</td>
+                    <td>
+                      <span
+                        class="badge"
+                        [ngClass]="
+                          result.pStatus === 'Active'
+                            ? 'bg-success'
+                            : 'bg-secondary'
+                        "
+                      >
+                        {{ result.pStatus }}
+                      </span>
+                    </td>
+                    <td>{{ result.pAmountPerMonths | currency : "NPR " }}</td>
+                    <td>{{ result.bankName }}</td>
+                    <td>{{ result.pAccountNo }}</td>
+                  </tr>
+                  <tr *ngIf="searchResults.length === 0">
+                    <td colspan="8" class="text-center text-muted py-4">
+                      <i class="bi bi-x-circle fs-4 d-block mb-2"></i>
+                      No records found matching your criteria.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STYLES -->
+<style>
+  .search-card {
+    border-radius: 15px;
+    overflow: hidden;
+  }
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+  }
+  .form-control,
+  .form-select {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    border: 2px solid #e9ecef;
+  }
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+  }
+  .btn {
+    padding: 10px 20px;
+    font-size: 14px;
+    border-radius: 8px;
+    font-weight: 500;
+  }
+  .table th {
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+  }
+  .table td,
+  .table th {
+    vertical-align: middle;
+  }
+</style>

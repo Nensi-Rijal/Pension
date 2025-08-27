@@ -1,0 +1,1007 @@
+<!-- Payment Slip Modal/Overlay (Only show when printing) -->
+<div *ngIf="showPaymentSlip && paymentSlipData" class="payment-slip-overlay">
+  <div class="payment-slip-container">
+    <div class="d-flex justify-content-end mb-3 no-print">
+      <button class="btn btn-secondary" (click)="hidePaymentSlip()">
+        <i class="bi bi-x-lg"></i> Close
+      </button>
+    </div>
+    <app-payment-slip [data]="paymentSlipData"></app-payment-slip>
+  </div>
+</div>
+
+<!-- Main Form (Hide when showing payment slip) -->
+<div class="container-fluid py-4" [class.d-none]="showPaymentSlip">
+  <div class="row justify-content-center">
+    <div class="col-12 col-xl-11">
+      <!-- Main Card -->
+      <div class="card shadow-lg border-0 adjustment-transaction-card">
+        <!-- Card Header -->
+        <div class="card-header bg-gradient-primary text-white border-0 py-4">
+          <div class="d-flex align-items-center">
+            <div class="icon-wrapper me-3">
+              <i class="bi bi-calculator fs-3"></i>
+            </div>
+            <div>
+              <h3 class="card-title mb-1 fw-bold">
+                Pensioner Adjustment Transaction
+              </h3>
+              <p class="mb-0 opacity-75 small">Pensioner Adjustment Payment</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body p-4">
+          <!-- Information Alert -->
+          <div class="alert alert-info border-0 mb-4" role="alert">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <small
+              ><strong>Note:</strong> Enter Pension ID to find pensioner
+              details, select payment type for automatic transaction number
+              generation, then fill adjustment details.</small
+            >
+          </div>
+
+          <!-- Search Section -->
+          <div class="row mb-4">
+            <div class="col-lg-8">
+              <form [formGroup]="searchForm" (ngSubmit)="onSearch()" novalidate>
+                <!-- Payment Type & Transaction No Row -->
+                <div class="row mb-3">
+                  <div class="col-md-4">
+                    <label
+                      for="paymentType"
+                      class="form-label fw-semibold text-dark"
+                    >
+                      <i class="bi bi-gear-fill me-2 text-primary"></i>Payment
+                      Type:
+                    </label>
+                    <select
+                      id="paymentType"
+                      formControlName="paymentType"
+                      class="form-select"
+                      [class.is-invalid]="
+                        isFieldInvalid('adjustment', 'paymentType')
+                      "
+                      (change)="onPaymentTypeChange()"
+                    >
+                      <option value="">--Select--</option>
+                      <option value="Add">Add</option>
+                      <option value="Deduct">Deduct</option>
+                    </select>
+
+                    <div
+                      *ngIf="isFieldInvalid('adjustment', 'paymentType')"
+                      class="invalid-feedback"
+                    >
+                      <i class="bi bi-exclamation-circle-fill me-1"></i>
+                      Please select payment type
+                    </div>
+                  </div>
+
+                  <div class="col-md-4">
+                    <label
+                      for="transactionNo"
+                      class="form-label fw-semibold text-dark"
+                    >
+                      <i class="bi bi-hash me-2 text-success"></i>Transaction
+                      No.:
+                    </label>
+                    <input
+                      id="transactionNo"
+                      formControlName="transactionNo"
+                      class="form-control bg-light"
+                      readonly
+                      [value]="currentTransactionNo"
+                    />
+                  </div>
+                </div>
+
+                <!-- Pension ID Input -->
+                <div class="row mb-3">
+                  <div class="col-md-6">
+                    <label
+                      for="pensionId"
+                      class="form-label fw-semibold text-dark"
+                    >
+                      <i class="bi bi-person-badge me-2 text-primary"></i
+                      >Pension ID:
+                    </label>
+
+                    <div class="input-group">
+                      <span class="input-group-text bg-light border-end-0">
+                        <i class="bi bi-card-text text-muted"></i>
+                      </span>
+
+                      <input
+                        type="text"
+                        id="pensionId"
+                        formControlName="pensionId"
+                        class="form-control border-start-0 border-end-0 ps-0"
+                        [class.is-invalid]="
+                          isFieldInvalid('search', 'pensionId')
+                        "
+                        placeholder="Enter Pension ID (e.g., PEN001)"
+                      />
+
+                      <button
+                        type="submit"
+                        class="btn btn-primary border-start-0 search-button"
+                        [disabled]="searchForm.invalid || isSearching"
+                      >
+                        <span
+                          *ngIf="isSearching"
+                          class="spinner-border spinner-border-sm me-2"
+                        ></span>
+                        <i *ngIf="!isSearching" class="bi bi-search me-1"></i>
+                        {{ isSearching ? "Finding..." : "Find" }}
+                      </button>
+
+                      <!-- Validation Messages -->
+                      <div
+                        *ngIf="isFieldInvalid('search', 'pensionId')"
+                        class="invalid-feedback"
+                      >
+                        <div
+                          *ngIf="searchForm.get('pensionId')?.errors?.['required']"
+                          class="d-flex align-items-center mb-1"
+                        >
+                          <i class="bi bi-exclamation-circle-fill me-1"></i>
+                          Pension ID is required
+                        </div>
+                        <div
+                          *ngIf="searchForm.get('pensionId')?.errors?.['pattern']"
+                          class="d-flex align-items-center"
+                        >
+                          <i class="bi bi-exclamation-circle-fill me-1"></i>
+                          Pension ID must be in format: PEN001
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Search Results Section -->
+          <div *ngIf="searchPerformed">
+            <!-- Pensioner Found -->
+            <div
+              *ngIf="pensionerFound && foundPensioner"
+              class="pensioner-adjustment-section"
+            >
+              <!-- Main Content Row -->
+              <div class="row g-4">
+                <!-- Adjustment Form - Left Side -->
+                <div class="col-lg-7">
+                  <div class="card border-0 bg-light form-section">
+                    <div class="card-header bg-transparent border-0 py-3">
+                      <h5 class="mb-0 text-primary fw-semibold">
+                        <i class="bi bi-calculator-fill me-2"></i>Adjustment
+                        Details
+                      </h5>
+                    </div>
+                    <div class="card-body">
+                      <form
+                        [formGroup]="adjustmentForm"
+                        (ngSubmit)="onPost()"
+                        novalidate
+                      >
+                        <!-- Date Fields Row -->
+                        <div class="row mb-3">
+                          <div class="col-md-6">
+                            <label class="form-label fw-semibold text-dark">
+                              <i class="bi bi-calendar3 me-2 text-info"></i
+                              >Present Date:
+                            </label>
+                            <input
+                              type="text"
+                              class="form-control bg-white"
+                              [value]="presentDate"
+                              readonly
+                            />
+                          </div>
+
+                          <div class="col-md-6">
+                            <label class="form-label fw-semibold text-dark">
+                              <i class="bi bi-calendar-check me-2 text-info"></i
+                              >Transaction Date:
+                            </label>
+                            <input
+                              type="text"
+                              class="form-control bg-white"
+                              [value]="transactionDate"
+                              readonly
+                            />
+                          </div>
+                        </div>
+
+                        <!-- Account Details Row -->
+                        <div class="row mb-3">
+                          <div class="col-md-6">
+                            <label class="form-label fw-semibold text-dark">
+                              <i
+                                class="bi bi-credit-card me-2 text-secondary"
+                              ></i
+                              >Account No.:
+                            </label>
+                            <input
+                              type="text"
+                              class="form-control bg-white font-monospace"
+                              [value]="foundPensioner.accountNo"
+                              readonly
+                            />
+                          </div>
+
+                          <div class="col-md-6">
+                            <label class="form-label fw-semibold text-dark">
+                              <i class="bi bi-wallet2 me-2 text-success"></i
+                              >Balance:
+                            </label>
+                            <input
+                              type="text"
+                              class="form-control bg-white text-success fw-bold"
+                              [value]="formatCurrency(foundPensioner.balance)"
+                              readonly
+                            />
+                          </div>
+                        </div>
+
+                        <!-- Payment Period Row -->
+                        <div class="row mb-3">
+                          <div class="col-md-6">
+                            <label
+                              for="paymentFromDate"
+                              class="form-label fw-semibold text-dark"
+                            >
+                              <i
+                                class="bi bi-calendar-plus me-2 text-warning"
+                              ></i
+                              >Payment From (Date):
+                            </label>
+                            <input
+                              type="text"
+                              id="paymentFromDate"
+                              formControlName="paymentFromDate"
+                              class="form-control"
+                              [class.is-invalid]="
+                                isFieldInvalid('adjustment', 'paymentFromDate')
+                              "
+                              placeholder="yyyy.mm.dd"
+                            />
+
+                            <div
+                              *ngIf="
+                                isFieldInvalid('adjustment', 'paymentFromDate')
+                              "
+                              class="invalid-feedback"
+                            >
+                              <i class="bi bi-exclamation-circle-fill me-1"></i>
+                              Payment from date is required
+                            </div>
+                          </div>
+
+                          <div class="col-md-6">
+                            <label
+                              for="paymentToDate"
+                              class="form-label fw-semibold text-dark"
+                            >
+                              <i
+                                class="bi bi-calendar-minus me-2 text-warning"
+                              ></i
+                              >Payment To (Date):
+                            </label>
+                            <input
+                              type="text"
+                              id="paymentToDate"
+                              formControlName="paymentToDate"
+                              class="form-control"
+                              [class.is-invalid]="
+                                isFieldInvalid('adjustment', 'paymentToDate')
+                              "
+                              placeholder="yyyy.mm.dd"
+                            />
+
+                            <div
+                              *ngIf="
+                                isFieldInvalid('adjustment', 'paymentToDate')
+                              "
+                              class="invalid-feedback"
+                            >
+                              <i class="bi bi-exclamation-circle-fill me-1"></i>
+                              Payment to date is required
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Amount Fields -->
+                        <div class="row mb-3">
+                          <div class="col-md-6">
+                            <label
+                              for="monthlyPensionAmount"
+                              class="form-label fw-semibold text-dark"
+                            >
+                              <i
+                                class="bi bi-currency-dollar me-2 text-primary"
+                              ></i
+                              >Monthly Pension (Rs.):
+                            </label>
+                            <input
+                              type="number"
+                              id="monthlyPensionAmount"
+                              formControlName="monthlyPensionAmount"
+                              class="form-control"
+                              [class.is-invalid]="
+                                isFieldInvalid(
+                                  'adjustment',
+                                  'monthlyPensionAmount'
+                                )
+                              "
+                              min="0"
+                            />
+
+                            <div
+                              *ngIf="
+                                isFieldInvalid(
+                                  'adjustment',
+                                  'monthlyPensionAmount'
+                                )
+                              "
+                              class="invalid-feedback"
+                            >
+                              <i class="bi bi-exclamation-circle-fill me-1"></i>
+                              Monthly pension amount is required
+                            </div>
+                          </div>
+
+                          <div class="col-md-6">
+                            <label
+                              for="transactionAmount"
+                              class="form-label fw-semibold text-dark"
+                            >
+                              <i class="bi bi-cash-coin me-2 text-success"></i
+                              >Transaction Amount (Rs.):
+                            </label>
+                            <input
+                              type="number"
+                              id="transactionAmount"
+                              formControlName="transactionAmount"
+                              class="form-control"
+                              [class.is-invalid]="
+                                isFieldInvalid(
+                                  'adjustment',
+                                  'transactionAmount'
+                                )
+                              "
+                              min="0"
+                            />
+
+                            <div
+                              *ngIf="
+                                isFieldInvalid(
+                                  'adjustment',
+                                  'transactionAmount'
+                                )
+                              "
+                              class="invalid-feedback"
+                            >
+                              <i class="bi bi-exclamation-circle-fill me-1"></i>
+                              Transaction amount is required
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="row mb-3">
+                          <div class="col-md-6">
+                            <label
+                              for="transferFromAccount"
+                              class="form-label fw-semibold text-dark"
+                            >
+                              <i
+                                class="bi bi-arrow-left-right me-2 text-info"
+                              ></i
+                              >Transfer from Account (Rs.):
+                            </label>
+                            <input
+                              type="number"
+                              id="transferFromAccount"
+                              formControlName="transferFromAccount"
+                              class="form-control"
+                              min="0"
+                            />
+                          </div>
+
+                          <div class="col-md-6">
+                            <label
+                              for="additionalPayment"
+                              class="form-label fw-semibold text-dark"
+                            >
+                              <i class="bi bi-plus-circle me-2 text-success"></i
+                              >Additional Payment (Rs.):
+                            </label>
+                            <input
+                              type="number"
+                              id="additionalPayment"
+                              formControlName="additionalPayment"
+                              class="form-control"
+                              min="0"
+                            />
+                          </div>
+                        </div>
+
+                        <div class="row mb-4">
+                          <div class="col-md-6">
+                            <label
+                              for="tax"
+                              class="form-label fw-semibold text-dark"
+                            >
+                              <i class="bi bi-receipt me-2 text-danger"></i>Tax
+                              (Rs.):
+                            </label>
+                            <input
+                              type="number"
+                              id="tax"
+                              formControlName="tax"
+                              class="form-control"
+                              min="0"
+                            />
+                          </div>
+                        </div>
+
+                        <!-- Particulars -->
+                        <div class="mb-4">
+                          <label
+                            for="particulars"
+                            class="form-label fw-semibold text-dark"
+                          >
+                            <i class="bi bi-chat-dots me-2 text-primary"></i
+                            >Particulars:
+                          </label>
+                          <textarea
+                            id="particulars"
+                            formControlName="particulars"
+                            class="form-control"
+                            [class.is-invalid]="
+                              isFieldInvalid('adjustment', 'particulars')
+                            "
+                            rows="4"
+                            placeholder="Enter adjustment details..."
+                          >
+                          </textarea>
+
+                          <div
+                            *ngIf="isFieldInvalid('adjustment', 'particulars')"
+                            class="invalid-feedback"
+                          >
+                            <i class="bi bi-exclamation-circle-fill me-1"></i>
+                            Particulars are required
+                          </div>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Pensioner Details - Right Side -->
+                <div class="col-lg-5">
+                  <div class="card border-0 bg-light details-section">
+                    <div class="card-header bg-transparent border-0 py-3">
+                      <h5 class="mb-0 text-primary fw-semibold">
+                        <i class="bi bi-person-fill me-2"></i>Pensioner Details
+                      </h5>
+                    </div>
+                    <div class="card-body">
+                      <!-- Basic Information -->
+                      <div class="info-section">
+                        <div class="info-grid">
+                          <div class="info-item">
+                            <strong>Name:</strong>
+                            <span>{{ foundPensioner.name }}</span>
+                          </div>
+
+                          <div class="info-item">
+                            <strong>Type:</strong>
+                            <span>{{ foundPensioner.type }}</span>
+                          </div>
+
+                          <div class="info-item">
+                            <strong>Category:</strong>
+                            <span>{{ foundPensioner.category }}</span>
+                          </div>
+
+                          <div class="info-item">
+                            <strong>Post:</strong>
+                            <span>{{ foundPensioner.post }}</span>
+                          </div>
+
+                          <div class="info-item">
+                            <strong>Level:</strong>
+                            <span>{{ foundPensioner.level }}</span>
+                          </div>
+
+                          <div class="info-item">
+                            <strong>Pension Start Date:</strong>
+                            <span>{{ foundPensioner.pensionStartDate }}</span>
+                          </div>
+
+                          <div class="info-item">
+                            <strong>Scheme:</strong>
+                            <span>{{ foundPensioner.scheme }}</span>
+                          </div>
+
+                          <div class="info-item">
+                            <strong>Monthly Pension:</strong>
+                            <span class="text-success fw-bold">{{
+                              formatCurrency(foundPensioner.monthlyPension)
+                            }}</span>
+                          </div>
+
+                          <div class="info-item">
+                            <strong>Bank Name:</strong>
+                            <span>{{ foundPensioner.bankName }}</span>
+                          </div>
+
+                          <div class="info-item">
+                            <strong>Branch:</strong>
+                            <span>{{ foundPensioner.branchName }}</span>
+                          </div>
+
+                          <div class="info-item">
+                            <strong>Present Date:</strong>
+                            <span>{{ presentDate }}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div
+                class="d-grid gap-3 d-md-flex justify-content-md-center mt-4"
+              >
+                <button
+                  type="button"
+                  class="btn btn-success btn-lg px-4 me-md-2"
+                  [disabled]="
+                    !foundPensioner ||
+                    !adjustmentForm.get('paymentType')?.value ||
+                    !adjustmentForm.get('particulars')?.value ||
+                    isPosting
+                  "
+                  (click)="onPost()"
+                >
+                  <i class="bi bi-check-circle me-2"></i>
+                  Post
+                  <span
+                    *ngIf="isPosting"
+                    class="spinner-border spinner-border-sm ms-2"
+                  ></span>
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-primary btn-lg px-4 me-md-2"
+                  [disabled]="
+                    !foundPensioner ||
+                    !adjustmentForm.get('paymentType')?.value ||
+                    !adjustmentForm.get('particulars')?.value
+                  "
+                  (click)="onPrintSlip()"
+                >
+                  <i class="bi bi-printer me-2"></i>
+                  Print Payment Slip
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary btn-lg px-4"
+                  (click)="resetForm()"
+                  [disabled]="isPosting"
+                >
+                  <i class="bi bi-arrow-clockwise me-2"></i>
+                  Reset Form
+                </button>
+              </div>
+            </div>
+
+            <!-- Pensioner Not Found -->
+            <div *ngIf="!pensionerFound" class="text-center py-5">
+              <div class="mb-4">
+                <i
+                  class="bi bi-person-x text-warning"
+                  style="font-size: 4rem"
+                ></i>
+              </div>
+              <h5 class="text-warning mb-3">Pensioner Not Found</h5>
+              <p class="text-muted mb-4">
+                No pensioner found with ID:
+                <strong>{{ searchForm.get("pensionId")?.value }}</strong>
+              </p>
+
+              <button
+                type="button"
+                class="btn btn-primary btn-lg px-4"
+                (click)="resetForm()"
+              >
+                <i class="bi bi-search me-2"></i>
+                Try Another Search
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Footer -->
+        <div class="card-footer bg-light border-0 py-3">
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center text-muted">
+              <i class="bi bi-shield-fill-check me-2 text-success"></i>
+              <small>All adjustments are logged &amp; audited</small>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="onCancel()"
+            >
+              <i class="bi bi-arrow-left me-1"></i>
+              Back to Dashboard
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Payment Slip Overlay */
+  .payment-slip-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 9999;
+    overflow-y: auto;
+    padding: 20px;
+  }
+
+  .payment-slip-container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+  }
+
+  @media print {
+    .payment-slip-overlay {
+      position: static;
+      background: white;
+      padding: 0;
+    }
+
+    .payment-slip-container {
+      box-shadow: none;
+      border-radius: 0;
+      padding: 0;
+    }
+
+    .no-print {
+      display: none !important;
+    }
+  }
+
+  /* Enhanced Adjustment Transaction Form Styles */
+  .adjustment-transaction-card {
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .adjustment-transaction-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(13, 110, 253, 0.1) !important;
+  }
+
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+  }
+
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+  }
+
+  /* Enhanced Form Controls */
+  .form-control {
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    border: 2px solid #e9ecef;
+  }
+
+  .form-control:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    transform: translateY(-1px);
+  }
+
+  .form-select {
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    border: 2px solid #e9ecef;
+  }
+
+  .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    transform: translateY(-1px);
+  }
+
+  .input-group-text {
+    border-radius: 8px 0 0 8px;
+    border: 2px solid #e9ecef;
+    border-right: none;
+    background: #f8f9fa;
+    transition: all 0.3s ease;
+  }
+
+  .input-group:focus-within .input-group-text {
+    border-color: #0d6efd;
+    background: rgba(13, 110, 253, 0.05);
+  }
+
+  .input-group:focus-within .input-group-text i {
+    color: #0d6efd !important;
+  }
+
+  /* Enhanced Labels */
+  .form-label {
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #495057;
+  }
+
+  /* Enhanced Buttons */
+  .btn-lg {
+    padding: 12px 24px;
+    font-size: 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(13, 110, 253, 0.4);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #198754 0%, #146c43 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(25, 135, 84, 0.3);
+  }
+
+  .btn-success:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(25, 135, 84, 0.4);
+  }
+
+  .btn-success:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn-outline-secondary {
+    border: 2px solid #6c757d;
+    color: #6c757d;
+    background: transparent;
+  }
+
+  .btn-outline-secondary:hover {
+    background: #6c757d;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+  }
+
+  /* Search Button in Input Group */
+  .search-button {
+    border-left: none !important;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 20px;
+  }
+
+  /* Enhanced Alerts */
+  .alert-info {
+    background: linear-gradient(
+      135deg,
+      rgba(13, 202, 240, 0.1) 0%,
+      rgba(13, 110, 253, 0.05) 100%
+    );
+    color: #055160;
+    border-radius: 10px;
+  }
+
+  /* Section Cards */
+  .pensioner-adjustment-section {
+    animation: slideInUp 0.5s ease-out;
+  }
+
+  .form-section,
+  .details-section {
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    height: 100%;
+  }
+
+  .form-section:hover,
+  .details-section:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Info Sections */
+  .info-section {
+    padding: 1rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.8);
+  }
+
+  .info-grid {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .info-item {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .info-item:last-child {
+    border-bottom: none;
+  }
+
+  .info-item strong {
+    color: #495057;
+    min-width: 140px;
+  }
+
+  .info-item span {
+    text-align: right;
+    color: #212529;
+  }
+
+  /* Enhanced Invalid Feedback */
+  .invalid-feedback {
+    font-size: 13px;
+    margin-top: 5px;
+  }
+
+  /* Animations */
+  @keyframes slideInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .container-fluid {
+      padding: 1rem;
+    }
+
+    .card-body {
+      padding: 1.5rem !important;
+    }
+
+    .btn-lg {
+      padding: 10px 20px;
+      font-size: 14px;
+    }
+
+    .d-md-flex {
+      flex-direction: column;
+    }
+
+    .me-md-2 {
+      margin-right: 0 !important;
+      margin-bottom: 0.75rem;
+    }
+
+    .info-item {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+    }
+
+    .info-item strong {
+      min-width: auto;
+    }
+
+    .info-item span {
+      text-align: left;
+    }
+
+    .payment-slip-overlay {
+      padding: 10px;
+    }
+  }
+
+  /* Dark Theme Support */
+  [data-bs-theme="dark"] .adjustment-transaction-card {
+    background: #212529;
+    border: 1px solid #495057;
+  }
+
+  [data-bs-theme="dark"] .form-control {
+    background: #343a40;
+    border-color: #495057;
+    color: #fff;
+  }
+
+  [data-bs-theme="dark"] .form-select {
+    background: #343a40;
+    border-color: #495057;
+    color: #fff;
+  }
+
+  [data-bs-theme="dark"] .input-group-text {
+    background: #495057;
+    border-color: #495057;
+    color: #adb5bd;
+  }
+
+  [data-bs-theme="dark"] .form-label {
+    color: #adb5bd;
+  }
+
+  [data-bs-theme="dark"] .form-section,
+  [data-bs-theme="dark"] .details-section {
+    background: #343a40 !important;
+    border-color: #495057;
+  }
+
+  [data-bs-theme="dark"] .info-section {
+    background: rgba(52, 58, 64, 0.8) !important;
+  }
+
+  [data-bs-theme="dark"] .payment-slip-container {
+    background: #343a40;
+    color: #fff;
+  }
+</style>

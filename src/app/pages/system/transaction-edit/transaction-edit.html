@@ -1,0 +1,610 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-xl-11">
+      <!-- ===============================================================
+           Main Card Container
+           ==============================================================-->
+      <div class="card shadow-lg border-0 transaction-edit-card">
+        <!-- ------------------- Header (gradient) ---------------------- -->
+        <div class="card-header bg-gradient-primary text-white border-0 py-4">
+          <div class="d-flex align-items-center">
+            <div class="icon-wrapper me-3">
+              <i class="bi bi-pencil-square fs-3"></i>
+            </div>
+            <div>
+              <h3 class="card-title mb-1 fw-bold">
+                Pensioner Ledger Transaction Edit
+              </h3>
+              <p class="mb-0 opacity-75 small">
+                Modify or delete existing ledger transactions
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- -------------------- Card Body ----------------------------- -->
+        <div class="card-body p-4">
+          <form
+            [formGroup]="transactionForm"
+            (ngSubmit)="onUpdate()"
+            novalidate
+          >
+            <!-- ============== TRANSACTION FINDER ================= -->
+            <div class="row mb-4">
+              <div class="col-lg-6 mx-auto">
+                <label for="tranID" class="form-label fw-semibold"
+                  >Transaction ID</label
+                >
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-end-0">
+                    <i class="bi bi-receipt-cutoff text-muted"></i>
+                  </span>
+                  <input
+                    type="text"
+                    id="tranID"
+                    class="form-control border-start-0 border-end-0"
+                    formControlName="tranID"
+                    placeholder="Enter Transaction ID to find"
+                    [class.is-invalid]="transactionNotFound && !isFinding"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary border-start-0"
+                    (click)="onFindTransaction()"
+                    [disabled]="!transactionForm.get('tranID')?.value"
+                  >
+                    <span
+                      *ngIf="isFinding"
+                      class="spinner-border spinner-border-sm me-2"
+                    ></span>
+                    <i *ngIf="!isFinding" class="bi bi-search me-1"></i>
+                    Find
+                  </button>
+                </div>
+                <div
+                  *ngIf="transactionNotFound && !isFinding"
+                  class="alert alert-danger mt-2 py-2 px-3 small"
+                >
+                  <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                  Transaction not found with ID '{{
+                    transactionForm.get("tranID")?.value
+                  }}'
+                </div>
+              </div>
+            </div>
+
+            <!-- Divider -->
+            <hr class="my-4" />
+
+            <div class="row g-4">
+              <!-- ============== PENSIONER DETAILS (LEFT) ================= -->
+              <div class="col-lg-5">
+                <div class="section-header mb-3">
+                  <h5 class="text-primary fw-bold">
+                    <i class="bi bi-person-fill me-2"></i>
+                    Pensioner Information
+                  </h5>
+                </div>
+                <div class="bg-light p-3 rounded-3">
+                  <div class="mb-2">
+                    <label class="form-label small text-muted">Name:</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="name"
+                      readonly
+                    />
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small text-muted"
+                      >Pension ID:</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="pensionID"
+                      readonly
+                    />
+                  </div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-md-6">
+                      <label class="form-label small text-muted">Type:</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        formControlName="type"
+                        readonly
+                      />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small text-muted"
+                        >Category:</label
+                      >
+                      <input
+                        type="text"
+                        class="form-control"
+                        formControlName="category"
+                        readonly
+                      />
+                    </div>
+                  </div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-md-6">
+                      <label class="form-label small text-muted">Post:</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        formControlName="post"
+                        readonly
+                      />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small text-muted">Level:</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        formControlName="level"
+                        readonly
+                      />
+                    </div>
+                  </div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-md-6">
+                      <label class="form-label small text-muted"
+                        >Pension Start Date:</label
+                      >
+                      <input
+                        type="text"
+                        class="form-control"
+                        formControlName="pensionStartDate"
+                        readonly
+                      />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small text-muted">Scheme:</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        formControlName="scheme"
+                        readonly
+                      />
+                    </div>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small text-muted"
+                      >Monthly Pension:</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="monthlyPension"
+                      readonly
+                    />
+                  </div>
+                  <div class="row g-2">
+                    <div class="col-md-6">
+                      <label class="form-label small text-muted"
+                        >Bank Name:</label
+                      >
+                      <input
+                        type="text"
+                        class="form-control"
+                        formControlName="bankName"
+                        readonly
+                      />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small text-muted">Branch:</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        formControlName="branch"
+                        readonly
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ============== TRANSACTION DETAILS (RIGHT) ================== -->
+              <div class="col-lg-7">
+                <div class="section-header mb-3">
+                  <h5 class="text-success fw-bold">
+                    <i class="bi bi-journal-text me-2"></i>
+                    Transaction Details
+                  </h5>
+                </div>
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">Date From</label>
+                    <input
+                      type="date"
+                      class="form-control"
+                      formControlName="dateFrom"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">Date To</label>
+                    <input
+                      type="date"
+                      class="form-control"
+                      formControlName="dateTo"
+                    />
+                  </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold"
+                      >Transaction Amount</label
+                    >
+                    <input
+                      type="number"
+                      class="form-control"
+                      formControlName="transactionAmount"
+                      placeholder="0.00"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">Tran Type</label>
+                    <div class="d-flex align-items-center h-100">
+                      <div class="form-check form-check-inline">
+                        <input
+                          class="form-check-input"
+                          type="radio"
+                          formControlName="tranType"
+                          id="debitRadio"
+                          value="D"
+                        />
+                        <label class="form-check-label" for="debitRadio"
+                          >Debit</label
+                        >
+                      </div>
+                      <div class="form-check form-check-inline">
+                        <input
+                          class="form-check-input"
+                          type="radio"
+                          formControlName="tranType"
+                          id="creditRadio"
+                          value="C"
+                        />
+                        <label class="form-check-label" for="creditRadio"
+                          >Credit</label
+                        >
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold"
+                      >Total Adjustment Amt
+                      <small class="text-muted">(- deduction)</small></label
+                    >
+                    <input
+                      type="number"
+                      class="form-control"
+                      formControlName="totalAdjustmentAmt"
+                      placeholder="0.00"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold"
+                      >Total Payment Amt</label
+                    >
+                    <input
+                      type="number"
+                      class="form-control"
+                      formControlName="totalPaymentAmt"
+                      placeholder="0.00"
+                    />
+                  </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold">Statement Date</label>
+                    <input
+                      type="date"
+                      class="form-control"
+                      formControlName="statementDate"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold"
+                      >Statement Amount</label
+                    >
+                    <input
+                      type="number"
+                      class="form-control"
+                      formControlName="statementAmount"
+                      placeholder="0.00"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold">Tax</label>
+                    <input
+                      type="number"
+                      class="form-control"
+                      formControlName="tax"
+                      placeholder="0.00"
+                    />
+                  </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold"
+                      >Transfer to Govt</label
+                    >
+                    <input
+                      type="number"
+                      class="form-control"
+                      formControlName="transferToGovt"
+                      placeholder="0.00"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold"
+                      >Transfer from A/C</label
+                    >
+                    <input
+                      type="number"
+                      class="form-control"
+                      formControlName="transferFromAc"
+                      placeholder="0.00"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold"
+                      >Additional Amount</label
+                    >
+                    <input
+                      type="number"
+                      class="form-control"
+                      formControlName="additionalAmount"
+                      placeholder="0.00"
+                    />
+                  </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-12">
+                    <label class="form-label fw-semibold">Age Milestones</label>
+                    <div class="d-flex align-items-center">
+                      <div class="form-check form-check-inline">
+                        <input
+                          class="form-check-input"
+                          type="checkbox"
+                          id="age60"
+                          formControlName="age60"
+                        />
+                        <label class="form-check-label" for="age60"
+                          >60 years</label
+                        >
+                      </div>
+                      <div class="form-check form-check-inline">
+                        <input
+                          class="form-check-input"
+                          type="checkbox"
+                          id="age75"
+                          formControlName="age75"
+                        />
+                        <label class="form-check-label" for="age75"
+                          >75 years</label
+                        >
+                      </div>
+                      <div class="form-check form-check-inline">
+                        <input
+                          class="form-check-input"
+                          type="checkbox"
+                          id="age85"
+                          formControlName="age85"
+                        />
+                        <label class="form-check-label" for="age85"
+                          >85 years</label
+                        >
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Divider -->
+                <hr class="my-3" />
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold"
+                      >New Pension Start</label
+                    >
+                    <input
+                      type="date"
+                      class="form-control"
+                      formControlName="newPensionStartDate"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold"
+                      >New Pension End</label
+                    >
+                    <input
+                      type="date"
+                      class="form-control"
+                      formControlName="newPensionEndDate"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold">New Scheme</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="newScheme"
+                      placeholder="New Scheme"
+                    />
+                  </div>
+                </div>
+                <div class="row g-3 mb-3">
+                  <div class="col-12">
+                    <label class="form-label fw-semibold"
+                      >New Pension Amount</label
+                    >
+                    <input
+                      type="number"
+                      class="form-control"
+                      formControlName="newPensionAmount"
+                      placeholder="0.00"
+                    />
+                  </div>
+                </div>
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label fw-semibold">Description</label>
+                    <textarea
+                      class="form-control"
+                      formControlName="description"
+                      rows="3"
+                      placeholder="Enter transaction description or remarks..."
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- =================== Action Buttons ==================== -->
+            <div
+              class="d-grid gap-3 d-md-flex justify-content-md-end mt-4 pt-3 border-top"
+            >
+              <button
+                type="button"
+                class="btn btn-outline-danger px-4"
+                (click)="onDelete()"
+                [disabled]="!transactionFound || isProcessing"
+                title="Delete Transaction"
+              >
+                <i class="bi bi-trash me-2"></i>
+                Delete
+                <span
+                  *ngIf="isDeleting"
+                  class="spinner-border spinner-border-sm ms-2"
+                ></span>
+              </button>
+
+              <button
+                type="submit"
+                class="btn btn-primary px-4"
+                [disabled]="
+                  transactionForm.invalid || !transactionFound || isProcessing
+                "
+                title="Update Transaction"
+              >
+                <i class="bi bi-save me-2"></i>
+                Update
+                <span
+                  *ngIf="isUpdating"
+                  class="spinner-border spinner-border-sm ms-2"
+                ></span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- -------------------- Footer ------------------------------- -->
+        <div class="card-footer bg-light border-0 py-3">
+          <div class="text-muted text-center small">
+            <i class="bi bi-shield-check me-1"></i>
+            All transaction edits are logged for auditing purposes.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================
+     Component-Specific Styling
+     ===================================================================== -->
+<style>
+  .transaction-edit-card {
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+  .transaction-edit-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(0, 123, 255, 0.1) !important;
+  }
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+  }
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .section-header h5 {
+    margin-bottom: 0.5rem;
+  }
+  .form-control,
+  .form-select {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    border: 2px solid #e9ecef;
+  }
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+  }
+  .form-control:read-only {
+    background-color: #f0f2f5;
+    border-color: #dee2e6;
+    cursor: not-allowed;
+  }
+  .input-group-text {
+    border-radius: 8px 0 0 8px;
+    border: 2px solid #e9ecef;
+    border-right: none;
+    background: #f8f9fa;
+  }
+  .input-group:focus-within .input-group-text {
+    border-color: #0d6efd;
+  }
+  .form-label {
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: #495057;
+  }
+  .btn {
+    padding: 10px 20px;
+    font-size: 14px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+    border: none;
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  .btn-outline-danger {
+    border-width: 2px;
+  }
+  .alert-danger {
+    background: rgba(220, 53, 69, 0.05);
+    color: #721c24;
+    border: 1px solid rgba(220, 53, 69, 0.2);
+    border-radius: 8px;
+  }
+  .form-check-input {
+    border-width: 2px;
+  }
+</style>

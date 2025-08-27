@@ -1,0 +1,452 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-xl-8 col-lg-9 col-md-10">
+      <!-- ===============================================================
+           Card Wrapper
+           ==============================================================-->
+      <div class="card shadow-lg border-0 user-create-card">
+        <!-- ------------------- Header (gradient) ---------------------- -->
+        <div class="card-header bg-gradient-primary text-white border-0 py-4">
+          <div class="d-flex align-items-center">
+            <div class="icon-wrapper me-3">
+              <i class="bi bi-person-plus-fill fs-3"></i>
+            </div>
+            <div>
+              <h3 class="card-title mb-1 fw-bold">Create New User For Banks</h3>
+              <p class="mb-0 opacity-75 small">User Authority Form</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- -------------------- Card Body ----------------------------- -->
+        <div class="card-body p-4">
+          <!-- Reactive–form container -->
+          <form [formGroup]="userCreateForm" (ngSubmit)="onSubmit()" novalidate>
+            <!-- ========== Row 1 : User-ID & Access-Type ========= -->
+            <div class="row g-4 mb-3">
+              <!-- New User ID -->
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">New User&nbsp;ID</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-end-0">
+                    <i class="bi bi-person-badge text-muted"></i>
+                  </span>
+                  <input
+                    type="text"
+                    class="form-control border-start-0"
+                    formControlName="newUserId"
+                    placeholder="e.g. johndoe"
+                    [class.is-invalid]="isInvalid('newUserId')"
+                  />
+                  <div *ngIf="isInvalid('newUserId')" class="invalid-feedback">
+                    User ID is required
+                  </div>
+                </div>
+              </div>
+
+              <!-- Access Type (fetched from backend, dropdown) -->
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Access&nbsp;Type</label>
+                <select
+                  class="form-select"
+                  formControlName="accessType"
+                  [class.is-invalid]="isInvalid('accessType')"
+                >
+                  <option value="" disabled selected>
+                    -- Select Access Type --
+                  </option>
+                  <option
+                    *ngFor="let type of availableAccessTypes"
+                    [value]="type.code + ' - ' + type.name"
+                  >
+                    {{ type.code }} - {{ type.name }}
+                  </option>
+                </select>
+                <div *ngIf="isInvalid('accessType')" class="invalid-feedback">
+                  Access type is required
+                </div>
+              </div>
+            </div>
+
+            <!-- ========== Row 2 : User Group, Name, Office ============= -->
+            <div class="row g-4 mb-3">
+              <!-- User Group (select, triggers menu code loading) -->
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">User&nbsp;Group</label>
+                <select
+                  class="form-select"
+                  formControlName="userGroup"
+                  (change)="onUserGroupChange()"
+                  [class.is-invalid]="isInvalid('userGroup')"
+                >
+                  <option value="" disabled selected>-- Select --</option>
+                  <option value="User">User</option>
+                  <option value="Approver">Approver</option>
+                </select>
+                <div *ngIf="isInvalid('userGroup')" class="invalid-feedback">
+                  Choose a group
+                </div>
+              </div>
+
+              <!-- Name -->
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="name"
+                  placeholder="Full Name"
+                  [class.is-invalid]="isInvalid('name')"
+                />
+                <div *ngIf="isInvalid('name')" class="invalid-feedback">
+                  Name is required
+                </div>
+              </div>
+
+              <!-- Office -->
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Office</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="office"
+                  placeholder="Office Name"
+                  [class.is-invalid]="isInvalid('office')"
+                />
+                <div *ngIf="isInvalid('office')" class="invalid-feedback">
+                  Office is required
+                </div>
+              </div>
+            </div>
+
+            <!-- ========== Row 3 : Mobile, Email, District ============== -->
+            <div class="row g-4 mb-3">
+              <!-- Mobile -->
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Mobile&nbsp;No.</label>
+                <input
+                  type="tel"
+                  class="form-control"
+                  formControlName="mobileNo"
+                  placeholder="98XXXXXXXX"
+                  [class.is-invalid]="isInvalid('mobileNo')"
+                />
+                <div *ngIf="isInvalid('mobileNo')" class="invalid-feedback">
+                  Enter 10-digit mobile number
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Email</label>
+                <input
+                  type="email"
+                  class="form-control"
+                  formControlName="email"
+                  placeholder="name@example.com"
+                  [class.is-invalid]="isInvalid('email')"
+                />
+                <div *ngIf="isInvalid('email')" class="invalid-feedback">
+                  Valid email required
+                </div>
+              </div>
+
+              <!-- District (dropdown, dynamically loaded) -->
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">District</label>
+                <select
+                  class="form-select"
+                  formControlName="district"
+                  [class.is-invalid]="isInvalid('district')"
+                >
+                  <option value="" disabled selected>
+                    -- Select District --
+                  </option>
+                  <option
+                    *ngFor="let district of availableDistricts"
+                    [value]="district.code"
+                  >
+                    {{ district.name }}
+                  </option>
+                </select>
+                <div *ngIf="isInvalid('district')" class="invalid-feedback">
+                  Please select a district
+                </div>
+              </div>
+            </div>
+
+            <!-- ========== Row 4 : Menu Code & Valid-upto ================ -->
+            <div class="row g-4 mb-3">
+              <!-- Menu Code (multi-select, loaded by group) -->
+              <div class="col-md-8">
+                <label class="form-label fw-semibold">Menu&nbsp;Code</label>
+                <select
+                  class="form-select"
+                  formControlName="menuCodes"
+                  multiple
+                  [disabled]="!menuEnabled"
+                  [class.is-invalid]="isInvalid('menuCodes')"
+                >
+                  <option
+                    *ngFor="let menu of availableMenuCodes"
+                    [value]="menu.code"
+                  >
+                    {{ menu.description }}
+                  </option>
+                </select>
+                <div *ngIf="isInvalid('menuCodes')" class="invalid-feedback">
+                  Select at least one menu
+                </div>
+              </div>
+
+              <!-- Valid Upto (date) -->
+              <div class="col-md-4">
+                <label class="form-label fw-semibold">Valid&nbsp;upto</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  formControlName="validUpto"
+                  [disabled]="!menuEnabled"
+                  [class.is-invalid]="isInvalid('validUpto')"
+                />
+                <div *ngIf="isInvalid('validUpto')" class="invalid-feedback">
+                  Choose validity date
+                </div>
+              </div>
+            </div>
+
+            <!-- ========== Row 5 : Bank, Branch, Status ================= -->
+            <div class="row g-4 mb-3">
+              <!-- Main Bank (dropdown, dynamically loaded) -->
+              <div class="col-md-3">
+                <label class="form-label fw-semibold">Main&nbsp;Bank</label>
+                <select
+                  class="form-select"
+                  formControlName="mainBank"
+                  [disabled]="!menuEnabled"
+                  (change)="onBankChange()"
+                  [class.is-invalid]="isInvalid('mainBank')"
+                >
+                  <option value="" disabled selected>-- Select Bank --</option>
+                  <option
+                    *ngFor="let bank of availableBanks"
+                    [value]="bank.code"
+                  >
+                    {{ bank.name }}
+                  </option>
+                </select>
+                <div *ngIf="isInvalid('mainBank')" class="invalid-feedback">
+                  Please select a bank
+                </div>
+              </div>
+
+              <!-- Branch (dropdown - depends on bank, dynamically loaded) -->
+              <div class="col-md-3">
+                <label class="form-label fw-semibold">Branch</label>
+                <select
+                  class="form-select"
+                  formControlName="branch"
+                  [disabled]="!menuEnabled || !selectedBankBranches.length"
+                  [class.is-invalid]="isInvalid('branch')"
+                >
+                  <option value="" disabled selected>
+                    -- Select Branch --
+                  </option>
+                  <option
+                    *ngFor="let branch of selectedBankBranches"
+                    [value]="branch.code"
+                  >
+                    {{ branch.name }}
+                  </option>
+                </select>
+                <div *ngIf="isInvalid('branch')" class="invalid-feedback">
+                  Please select a branch
+                </div>
+              </div>
+
+              <!-- Status (unchanged) -->
+              <div class="col-md-6">
+                <label class="form-label fw-semibold me-3">Status</label>
+                <div class="form-check form-check-inline">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    id="statusActive"
+                    value="ACTIVE"
+                    formControlName="status"
+                  />
+                  <label class="form-check-label" for="statusActive"
+                    >ACTIVE</label
+                  >
+                </div>
+                <div class="form-check form-check-inline">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    id="statusBlock"
+                    value="BLOCK"
+                    formControlName="status"
+                  />
+                  <label class="form-check-label" for="statusBlock"
+                    >BLOCK</label
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- ========== Row 6 : Passwords (eye toggle) =============== -->
+            <div class="row g-4 mb-4">
+              <!-- Password -->
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Password</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-end-0">
+                    <i class="bi bi-lock text-muted"></i>
+                  </span>
+                  <input
+                    [type]="showPwd ? 'text' : 'password'"
+                    class="form-control border-start-0 border-end-0"
+                    formControlName="password"
+                    placeholder="Min 8 characters"
+                    [class.is-invalid]="isInvalid('password')"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary border-start-0 toggle-password"
+                    (click)="toggleEye('pwd')"
+                    tabindex="-1"
+                    aria-label="Show / hide password"
+                  >
+                    <i
+                      class="bi"
+                      [ngClass]="showPwd ? 'bi-eye-slash' : 'bi-eye'"
+                    ></i>
+                  </button>
+                  <div *ngIf="isInvalid('password')" class="invalid-feedback">
+                    Password is required (min 8 chars)
+                  </div>
+                </div>
+              </div>
+
+              <!-- Re-enter Password -->
+              <div class="col-md-6">
+                <label class="form-label fw-semibold"
+                  >Re-Enter&nbsp;Password</label
+                >
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-end-0">
+                    <i class="bi bi-lock text-muted"></i>
+                  </span>
+                  <input
+                    [type]="showRePwd ? 'text' : 'password'"
+                    class="form-control border-start-0 border-end-0"
+                    formControlName="rePassword"
+                    placeholder="Retype password"
+                    [class.is-invalid]="isInvalid('rePassword')"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary border-start-0 toggle-password"
+                    (click)="toggleEye('repwd')"
+                    tabindex="-1"
+                    aria-label="Show / hide password"
+                  >
+                    <i
+                      class="bi"
+                      [ngClass]="showRePwd ? 'bi-eye-slash' : 'bi-eye'"
+                    ></i>
+                  </button>
+                  <div *ngIf="isInvalid('rePassword')" class="invalid-feedback">
+                    <span
+                      *ngIf="userCreateForm.get('rePassword')?.errors?.['required']"
+                    >
+                      Confirm password
+                    </span>
+                    <span
+                      *ngIf="userCreateForm.get('rePassword')?.errors?.['mismatch']"
+                    >
+                      Passwords do not match
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- =================== Action Buttons ===================== -->
+            <div class="d-grid gap-3 d-md-flex justify-content-md-end">
+              <button
+                type="button"
+                class="btn btn-outline-secondary px-4"
+                (click)="onCancel()"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                class="btn btn-primary px-4 position-relative"
+                [disabled]="userCreateForm.invalid || isSubmitting"
+              >
+                Save
+                <span
+                  *ngIf="isSubmitting"
+                  class="spinner-border spinner-border-sm ms-2"
+                ></span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- -------------------- Footer ------------------------------- -->
+        <div class="card-footer bg-light border-0 py-3">
+          <div class="text-muted text-center small">
+            <i class="bi bi-info-circle me-1"></i>
+            Fields will auto-populate once a <b>User Group</b> is chosen
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .user-create-card {
+    border-radius: 15px;
+    overflow: hidden;
+  }
+  .user-create-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(0, 123, 255, 0.1);
+  }
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+  }
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .form-control:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+  }
+  .input-group-text {
+    border-radius: 8px 0 0 8px;
+  }
+  .toggle-password {
+    border-left: none !important;
+  }
+  .toggle-password:focus {
+    box-shadow: none;
+  }
+  @media (max-width: 768px) {
+    .user-create-card .card-body {
+      padding: 1.5rem !important;
+    }
+  }
+</style>

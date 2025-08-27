@@ -1,0 +1,309 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-xl-12">
+      <div class="card shadow-lg border-0 pensioner-info-card">
+        <!-- Header -->
+        <div class="card-header bg-gradient-primary text-white border-0 py-4">
+          <div class="d-flex align-items-center">
+            <div class="icon-wrapper me-3">
+              <i class="bi bi-person-lines-fill fs-3"></i>
+            </div>
+            <div>
+              <h3 class="card-title mb-1 fw-bold">Pensioner Info</h3>
+              <p class="mb-0 opacity-75 small">Data Verification & Review</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body p-4">
+          <!-- ============== PENSIONER FINDER ================= -->
+          <div class="row mb-4">
+            <div class="col-lg-6 mx-auto">
+              <label for="pensionID" class="form-label fw-semibold"
+                >* Pension ID</label
+              >
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0"
+                  ><i class="bi bi-person-badge text-muted"></i
+                ></span>
+                <input
+                  type="text"
+                  id="pensionID"
+                  class="form-control border-start-0 border-end-0"
+                  [formControl]="pensionIdControl"
+                  placeholder="Enter Pension ID to view information"
+                  [class.is-invalid]="pensionerNotFound && !isFinding"
+                  (keyup.enter)="onFindPensioner()"
+                />
+                <button
+                  type="button"
+                  class="btn btn-outline-primary border-start-0"
+                  (click)="onFindPensioner()"
+                  [disabled]="!pensionIdControl.value"
+                >
+                  <span
+                    *ngIf="isFinding"
+                    class="spinner-border spinner-border-sm me-2"
+                  ></span>
+                  <i *ngIf="!isFinding" class="bi bi-search me-1"></i>
+                  Find
+                </button>
+              </div>
+              <div
+                *ngIf="pensionerNotFound && !isFinding"
+                class="alert alert-danger mt-2 py-2 px-3 small"
+              >
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                Pensioner not found with ID '{{ pensionIdControl.value }}'
+              </div>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <hr [hidden]="!pensionerFound" />
+
+          <!-- ============== PENSIONER DATA DISPLAY AREA ================== -->
+          <div [hidden]="!pensionerFound" @fadeInOut>
+            <div class="row g-4">
+              <!-- Personal Info Section -->
+              <div class="col-12">
+                <h5 class="text-primary fw-bold mb-3">Personal Information</h5>
+                <div class="p-3 bg-light rounded-3">
+                  <div class="row g-3">
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Sanket No. :</span
+                      >{{ pensioner?.sanketNo }}
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Name (Nep) :</span
+                      >{{ pensioner?.nameNep }}
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Name (Eng) :</span
+                      >{{ pensioner?.nameEng }}
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Address :</span
+                      >{{ pensioner?.address }}
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Date of Birth :</span
+                      >{{ pensioner?.dateOfBirth }}
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Gender :</span
+                      >{{ pensioner?.gender }}
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Phone No. :</span
+                      >{{ pensioner?.phoneNo }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Service Info Section -->
+              <div class="col-12">
+                <h5 class="text-primary fw-bold mb-3 mt-2">
+                  Service & Pension Details
+                </h5>
+                <div class="p-3 bg-light rounded-3">
+                  <div class="row g-3">
+                    <div class="col-md-3 info-group">
+                      <span class="info-label">Type :</span
+                      >{{ pensioner?.type }}
+                    </div>
+                    <div class="col-md-3 info-group">
+                      <span class="info-label">Category :</span
+                      >{{ pensioner?.category }}
+                    </div>
+                    <div class="col-md-3 info-group">
+                      <span class="info-label">Post :</span
+                      >{{ pensioner?.post }}
+                    </div>
+                    <div class="col-md-3 info-group">
+                      <span class="info-label">Level :</span
+                      >{{ pensioner?.level }}
+                    </div>
+                    <div class="col-md-3 info-group">
+                      <span class="info-label">Retired Office :</span
+                      >{{ pensioner?.retiredOffice }}
+                    </div>
+                    <div class="col-md-3 info-group">
+                      <span class="info-label">Retired Date :</span
+                      >{{ pensioner?.retiredDate }}
+                    </div>
+                    <div class="col-md-3 info-group">
+                      <span class="info-label">Pension Start Date :</span
+                      >{{ pensioner?.pStartDate }}
+                    </div>
+                    <div class="col-md-3 info-group">
+                      <span class="info-label">Pay Start Date :</span
+                      >{{ pensioner?.payStartDate }}
+                    </div>
+                    <div class="col-md-6 info-group">
+                      <span class="info-label">Pension Scheme :</span
+                      >{{ pensioner?.pensionScheme }}
+                    </div>
+                    <div class="col-md-3 info-group">
+                      <span class="info-label">Start Pension Amt :</span
+                      >{{ pensioner?.startPenAmt | currency : "NPR " }}
+                    </div>
+                    <div class="col-md-3 info-group">
+                      <span class="info-label">New Pension Amt :</span
+                      >{{ pensioner?.newPensAmt | currency : "NPR " }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sub-Pensioner Info Section -->
+              <div class="col-12">
+                <h5 class="text-success fw-bold mb-3 mt-2">
+                  Sub-Pensioner / Family Details
+                </h5>
+                <div class="p-3 bg-light rounded-3">
+                  <div class="row g-3">
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Sub Name (Nep) :</span
+                      >{{ pensioner?.subName }}
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Sub Name (Eng) :</span
+                      >{{ pensioner?.subNameEng }}
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Relation :</span
+                      >{{ pensioner?.relation }}
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Receive % :</span
+                      >{{ pensioner?.receivePerc }}%
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bank & Status Info Section -->
+              <div class="col-12">
+                <h5 class="text-info fw-bold mb-3 mt-2">Bank & Status</h5>
+                <div class="p-3 bg-light rounded-3">
+                  <div class="row g-3">
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Bank Name :</span
+                      >{{ pensioner?.bankName }}
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">District :</span
+                      >{{ pensioner?.district }}
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Account No. :</span
+                      >{{ pensioner?.accountNo }}
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Status :</span>
+                      <span
+                        class="badge"
+                        [ngClass]="
+                          pensioner?.status === 'सक्रिय'
+                            ? 'bg-success'
+                            : 'bg-danger'
+                        "
+                        >{{ pensioner?.status }}</span
+                      >
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Verified Status :</span>
+                      <span
+                        class="badge"
+                        [ngClass]="
+                          pensioner?.verifiedStatus === 'VERIFIED'
+                            ? 'bg-success'
+                            : 'bg-warning'
+                        "
+                        >{{ pensioner?.verifiedStatus }}</span
+                      >
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Pensioner Type :</span
+                      >{{ pensioner?.pensionerType }}
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Disable :</span
+                      >{{ pensioner?.disable ? "Yes" : "No" }}
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Married :</span
+                      >{{ pensioner?.married ? "Yes" : "No" }}
+                    </div>
+                    <div class="col-md-4 info-group">
+                      <span class="info-label">Date Of Death :</span
+                      >{{ pensioner?.dateOfDeath || "N/A" }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Button -->
+            <div class="text-center mt-5 pt-4 border-top">
+              <button
+                type="button"
+                class="btn btn-primary btn-lg"
+                (click)="onViewDocuments()"
+              >
+                <i class="bi bi-file-earmark-text-fill me-2"></i>
+                Document View
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STYLES -->
+<style>
+  .pensioner-info-card {
+    border-radius: 15px;
+    overflow: hidden;
+  }
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+  }
+  .form-control,
+  .form-select {
+    border-radius: 8px;
+    font-size: 14px;
+    border: 2px solid #e9ecef;
+  }
+  .info-group {
+    font-size: 1rem;
+    padding: 0.5rem;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  .info-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #6c757d;
+    margin-bottom: 2px;
+  }
+  .btn-lg {
+    padding: 12px 28px;
+    font-size: 16px;
+    font-weight: 500;
+  }
+</style>

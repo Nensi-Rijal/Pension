@@ -1,0 +1,386 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-xl-12">
+      <div class="card shadow-lg border-0 pension-payment-card">
+        <!-- Header -->
+        <div class="card-header bg-gradient-primary text-white border-0 py-4">
+          <div class="d-flex align-items-center">
+            <div class="icon-wrapper me-3">
+              <i class="bi bi-wallet2 fs-3"></i>
+            </div>
+            <div>
+              <h3 class="card-title mb-1 fw-bold">Pension Payment</h3>
+              <p class="mb-0 opacity-75 small">Additional Pension Payment</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body p-4">
+          <!-- ============== INSTRUCTIONS & PAYMENT TYPE SELECTOR ================= -->
+          <div class="row mb-4">
+            <div class="col-lg-12">
+              <div class="alert alert-info border-0">
+                <p class="mb-1 small">
+                  <strong>***</strong> भुक्तानी दिनु अघि अपडेट नभएको भए खाता
+                  नं.(Account no) र नविकरण मिति (presence Date) अपडेट गर्नु होस
+                  ।
+                </p>
+                <p class="mb-1 small">
+                  - <strong>By Refrence No:</strong> पत्र अनुसारको रकम भुक्तानी
+                  दिने भए Refrence No छनोट गर च. नं. राखी Find गर्नु होस यदि
+                  विवरण ठीक भएमा Post गरि Print Payment Slip खोली Show गरि भौचर
+                  Print गर्नु होस ।
+                </p>
+                <p class="mb-1 small">
+                  - <strong>Direct Payment:</strong> मासिक छुट रकम भुक्तानी दिने
+                  भए Direct Payment छनोट गरी Pension ID राखि Find गर्नु होस यदि
+                  विवरण ठिक भएमा भुक्तानी दिनु पर्ने अविध Payment from date र
+                  Payment to date तोकीए अनुसारको formate मा राखि Pension
+                  Calculate Click गर्नु होस यदि निजलाई भुक्तानी दिनु पर्ने रकम
+                  Total Payment र Addition Payment ठिक देखाएमा Post गरि Print
+                  Payment Slip खोली Show गरि भौचर Print गर्नु होस ।
+                </p>
+                <p class="mb-0 small">
+                  <strong
+                    >*** TAX रकम यस कार्यालयबाट नै कट्टी गरिएको हुदाँ कर बाहेकको
+                    रकम (Net Payment Amount) मात्र खातामा जम्मा गरिदिनुहोला
+                    ।</strong
+                  >
+                </p>
+              </div>
+            </div>
+            <div class="col-lg-6 mx-auto mt-3">
+              <label for="paymentType" class="form-label fw-semibold"
+                >Payment Type</label
+              >
+              <select
+                id="paymentType"
+                class="form-select"
+                [formControl]="paymentTypeControl"
+              >
+                <option value="none" disabled>--Select--</option>
+                <option value="ref">By Refrence No</option>
+                <option value="direct">Direct Payment</option>
+              </select>
+            </div>
+          </div>
+
+          <hr />
+
+          <!-- ============== MAIN FORM AREA ================== -->
+          <div class="row g-4 mt-2">
+            <!-- Left Column: Dynamic Form -->
+            <div class="col-lg-7">
+              <!-- Shared Form for Direct and Ref Payment Details -->
+              <div [hidden]="paymentTypeControl.value === 'none'">
+                <form [formGroup]="paymentForm" @fadeInOut>
+                  <div class="row g-3">
+                    <!-- Pension ID input for Direct Payment -->
+                    <div
+                      class="col-md-6"
+                      [hidden]="paymentTypeControl.value !== 'direct'"
+                    >
+                      <label class="form-label fw-semibold">Pension ID:</label>
+                      <div class="input-group">
+                        <input
+                          type="text"
+                          class="form-control"
+                          formControlName="pensionID"
+                        />
+                        <button
+                          type="button"
+                          class="btn btn-outline-primary"
+                          (click)="onFindPensioner()"
+                          [disabled]="
+                            !paymentForm.get('pensionID')?.value || isFinding
+                          "
+                        >
+                          Find
+                        </button>
+                      </div>
+                    </div>
+                    <!-- Ref No input for Ref Payment -->
+                    <div
+                      class="col-md-6"
+                      [hidden]="paymentTypeControl.value !== 'ref'"
+                    >
+                      <label class="form-label fw-semibold"
+                        >PMO/DTCO Reference No.:</label
+                      >
+                      <div class="input-group">
+                        <input
+                          type="text"
+                          class="form-control"
+                          formControlName="refNo"
+                        />
+                        <button
+                          type="button"
+                          class="btn btn-outline-primary"
+                          (click)="onFindPensioner()"
+                          [disabled]="
+                            !paymentForm.get('refNo')?.value || isFinding
+                          "
+                        >
+                          Find
+                        </button>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold"
+                        >Transaction Date:</label
+                      >
+                      <input
+                        type="text"
+                        class="form-control"
+                        formControlName="transactionDate"
+                      />
+                    </div>
+                    <div class="col-md-12">
+                      <label class="form-label fw-semibold">Account No :</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        formControlName="accountNo"
+                      />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold"
+                        >Payment From (Date):</label
+                      >
+                      <input
+                        type="text"
+                        class="form-control"
+                        formControlName="paymentFrom"
+                        placeholder="yyyy.mm.dd"
+                      />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold"
+                        >Payment To (Date):</label
+                      >
+                      <input
+                        type="text"
+                        class="form-control"
+                        formControlName="paymentTo"
+                        placeholder="yyyy.mm.dd"
+                      />
+                    </div>
+                    <div class="col-md-12">
+                      <label class="form-label fw-semibold"
+                        >Monthly Pension (Rs.) :</label
+                      >
+                      <div class="input-group">
+                        <input
+                          type="number"
+                          class="form-control"
+                          formControlName="monthlyPension"
+                        />
+                        <button
+                          type="button"
+                          class="btn btn-outline-info"
+                          (click)="onCalculatePension()"
+                          [disabled]="!pensionerFound"
+                        >
+                          <i class="bi bi-calculator"></i> Pension Calculator
+                        </button>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold"
+                        >Total Payment (Rs.):</label
+                      >
+                      <input
+                        type="number"
+                        class="form-control"
+                        formControlName="totalPayment"
+                      />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold"
+                        >Additional Payment (Rs.):</label
+                      >
+                      <input
+                        type="number"
+                        class="form-control"
+                        formControlName="additionalPayment"
+                      />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold"
+                        >Transfer from Account (Rs.):</label
+                      >
+                      <input
+                        type="number"
+                        class="form-control"
+                        formControlName="transferFromAccount"
+                      />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold">Tax (Rs.):</label>
+                      <div class="input-group">
+                        <input
+                          type="number"
+                          class="form-control"
+                          formControlName="tax"
+                        />
+                        <button
+                          type="button"
+                          class="btn btn-outline-warning"
+                          (click)="onCalculateTax()"
+                          [disabled]="!pensionerFound"
+                        >
+                          <i class="bi bi-calculator"></i> Tax Calculator
+                        </button>
+                      </div>
+                    </div>
+                    <div class="col-md-12">
+                      <label class="form-label fw-semibold"
+                        >Remarks (If any):</label
+                      >
+                      <textarea
+                        class="form-control"
+                        formControlName="remarks"
+                        rows="2"
+                      ></textarea>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- Right Column: Auto-filled Details -->
+            <div class="col-lg-5">
+              <div [hidden]="!pensionerFound" @fadeInOut>
+                <h5 class="text-muted mb-3">Pensioner Information</h5>
+                <div class="p-3 bg-light rounded-3">
+                  <table class="table table-sm table-borderless">
+                    <tbody>
+                      <tr>
+                        <td class="fw-bold" width="40%">Name :</td>
+                        <td>{{ currentPensioner?.nameEng }}</td>
+                      </tr>
+                      <tr>
+                        <td class="fw-bold">Type :</td>
+                        <td>{{ currentPensioner?.type }}</td>
+                      </tr>
+                      <tr>
+                        <td class="fw-bold">Category :</td>
+                        <td>{{ currentPensioner?.category }}</td>
+                      </tr>
+                      <tr>
+                        <td class="fw-bold">Post :</td>
+                        <td>{{ currentPensioner?.post }}</td>
+                      </tr>
+                      <tr>
+                        <td class="fw-bold">Level :</td>
+                        <td>{{ currentPensioner?.level }}</td>
+                      </tr>
+                      <tr>
+                        <td class="fw-bold">Pension StartDate :</td>
+                        <td>{{ currentPensioner?.pensionStartDate }}</td>
+                      </tr>
+                      <tr>
+                        <td class="fw-bold">Scheme :</td>
+                        <td>{{ currentPensioner?.scheme }}</td>
+                      </tr>
+                      <tr>
+                        <td class="fw-bold">Monthly Pension :</td>
+                        <td>
+                          {{
+                            currentPensioner?.monthlyPension | currency : "NPR "
+                          }}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="fw-bold">Bank Name:</td>
+                        <td>{{ currentPensioner?.bankName }}</td>
+                      </tr>
+                      <tr>
+                        <td class="fw-bold">Branch :</td>
+                        <td>{{ currentPensioner?.branch }}</td>
+                      </tr>
+                      <tr>
+                        <td class="fw-bold">Present Date:</td>
+                        <td>{{ currentPensioner?.presentDate | date }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============== ACTION BUTTONS ================== -->
+          <div
+            [hidden]="!pensionerFound"
+            class="d-flex justify-content-center gap-3 mt-5 pt-4 border-top"
+          >
+            <button
+              type="button"
+              class="btn btn-success btn-lg"
+              (click)="onPost()"
+              [disabled]="isPosting"
+            >
+              <span
+                *ngIf="isPosting"
+                class="spinner-border spinner-border-sm me-2"
+              ></span>
+              Post
+            </button>
+            <button
+              type="button"
+              class="btn btn-info btn-lg text-white"
+              (click)="onPrintSlip()"
+            >
+              <i class="bi bi-printer-fill me-2"></i>
+              Print Payment Slip
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STYLES -->
+<style>
+  .pension-payment-card {
+    border-radius: 15px;
+    overflow: hidden;
+  }
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+  }
+  .form-control,
+  .form-select {
+    border-radius: 8px;
+    font-size: 14px;
+    border: 2px solid #e9ecef;
+  }
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+  }
+  .table-borderless td {
+    padding: 0.4rem 0.25rem;
+  }
+  .alert-info {
+    font-family: "Noto Sans Devanagari", sans-serif;
+  }
+  .btn-lg {
+    padding: 12px 28px;
+    font-size: 16px;
+    font-weight: 500;
+  }
+</style>

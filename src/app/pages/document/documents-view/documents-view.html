@@ -1,0 +1,209 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-xl-9">
+      <div class="card shadow-lg border-0 documents-view-card">
+        <!-- Header -->
+        <div class="card-header bg-gradient-primary text-white border-0 py-4">
+          <div class="d-flex align-items-center">
+            <div class="icon-wrapper me-3">
+              <i class="bi bi-images fs-3"></i>
+            </div>
+            <div>
+              <h3 class="card-title mb-1 fw-bold">Documents View</h3>
+              <p class="mb-0 opacity-75 small">Image and Documents View</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body p-4">
+          <!-- ============== VIEWER CODE INPUT ================= -->
+          <div class="row mb-4">
+            <div class="col-lg-6 mx-auto">
+              <label for="viewerCode" class="form-label fw-semibold"
+                >Viewer Code</label
+              >
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0">
+                  <i class="bi bi-person-badge text-muted"></i>
+                </span>
+                <input
+                  type="text"
+                  id="viewerCode"
+                  class="form-control border-start-0 border-end-0"
+                  [formControl]="viewerCodeControl"
+                  placeholder="Enter Pensioner ID to view documents"
+                  [class.is-invalid]="documentsNotFound && !isViewing"
+                  (keyup.enter)="onViewDocuments()"
+                />
+                <button
+                  type="button"
+                  class="btn btn-outline-primary border-start-0"
+                  (click)="onViewDocuments()"
+                  [disabled]="!viewerCodeControl.value"
+                >
+                  <span
+                    *ngIf="isViewing"
+                    class="spinner-border spinner-border-sm me-2"
+                  ></span>
+                  <i *ngIf="!isViewing" class="bi bi-search me-1"></i>
+                  View Documents
+                </button>
+              </div>
+              <div
+                *ngIf="documentsNotFound && !isViewing"
+                class="alert alert-danger mt-2 py-2 px-3 small"
+              >
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                No Pensioner or Documents found for ID '{{
+                  viewerCodeControl.value
+                }}'
+              </div>
+            </div>
+          </div>
+
+          <!-- Divider and Display Area now use [hidden] -->
+          <hr class="my-4" [hidden]="!documentsFound" @fadeInOut />
+
+          <div [hidden]="!documentsFound" @fadeInOut>
+            <div class="section-header mb-3">
+              <h5 class="text-success fw-bold">
+                <i class="bi bi-folder2-open me-2"></i>
+                Displaying Documents for Pensioner ID:
+                <span class="text-dark">{{ viewerCodeControl.value }}</span>
+              </h5>
+            </div>
+            <div
+              *ngIf="currentDocuments.length === 0"
+              class="alert alert-info text-center"
+            >
+              This pensioner exists, but has no documents uploaded yet.
+            </div>
+            <div class="list-group">
+              <div
+                *ngFor="let doc of currentDocuments"
+                class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+              >
+                <div class="d-flex align-items-center">
+                  <i
+                    class="bi fs-3 me-3"
+                    [ngClass]="{
+                      'bi-file-earmark-image text-primary':
+                        doc.fileType === 'image',
+                      'bi-file-earmark-pdf text-danger': doc.fileType === 'pdf',
+                      'bi-file-earmark-word text-info': doc.fileType === 'doc',
+                      'bi-file-earmark-text text-secondary':
+                        doc.fileType === 'other'
+                    }"
+                  ></i>
+                  <div>
+                    <h6 class="mb-0 fw-bold">{{ doc.fileName }}</h6>
+                    <small class="text-muted"
+                      >{{ doc.description }} - Uploaded on
+                      {{ doc.uploadDate | date : "mediumDate" }}</small
+                    >
+                  </div>
+                </div>
+                <div>
+                  <a
+                    [href]="doc.fileUrl"
+                    target="_blank"
+                    class="btn btn-sm btn-outline-success me-1"
+                    title="View File"
+                  >
+                    <i class="bi bi-eye"></i> View
+                  </a>
+                  <a
+                    [href]="doc.fileUrl"
+                    download
+                    class="btn btn-sm btn-outline-primary"
+                    title="Download File"
+                  >
+                    <i class="bi bi-download"></i> Download
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="card-footer bg-light border-0 py-3">
+          <div class="text-muted text-center small">
+            <i class="bi bi-shield-check me-1"></i>
+            All document views are logged for security and auditing purposes.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- STYLES (unchanged) -->
+<style>
+  .documents-view-card {
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+  .documents-view-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(0, 123, 255, 0.1) !important;
+  }
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+  }
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .form-control,
+  .form-select {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    border: 2px solid #e9ecef;
+  }
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+  }
+  .input-group-text {
+    border-radius: 8px 0 0 8px;
+    border: 2px solid #e9ecef;
+    border-right: none;
+    background: #f8f9fa;
+  }
+  .input-group:focus-within .input-group-text {
+    border-color: #0d6efd;
+  }
+  .form-label {
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: #495057;
+  }
+  .btn {
+    padding: 10px 20px;
+    font-size: 14px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+  .alert-danger {
+    background: rgba(220, 53, 69, 0.05);
+    color: #721c24;
+    border: 1px solid rgba(220, 53, 69, 0.2);
+    border-radius: 8px;
+  }
+  .alert-info {
+    background-color: #e2f3fe;
+    border-color: #b6e3fd;
+    color: #0c5460;
+  }
+</style>

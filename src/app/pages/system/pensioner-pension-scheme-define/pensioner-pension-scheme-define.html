@@ -1,0 +1,295 @@
+<div class="container-fluid py-4">
+  <div class="row justify-content-center">
+    <div class="col-xl-10 col-lg-11">
+      <div class="card shadow-lg border-0 pension-scheme-card">
+        <!-- Header -->
+        <div
+          class="card-header bg-gradient-primary text-white border-0 py-4 d-flex align-items-center"
+        >
+          <div class="icon-wrapper me-3">
+            <i class="bi bi-journal-text fs-3"></i>
+          </div>
+          <h3 class="mb-0 fw-bold">Pensioner Pension Scheme Define</h3>
+        </div>
+
+        <div class="card-body p-4">
+          <form [formGroup]="schemeForm" novalidate>
+            <!-- Pensioner Type Code Dropdown -->
+            <div class="mb-4">
+              <label for="pensionerTypeCode" class="form-label fw-semibold">
+                Pensioner Type Code:
+              </label>
+              <select
+                id="pensionerTypeCode"
+                formControlName="pensionerTypeCode"
+                class="form-select"
+                [class.is-invalid]="isFieldInvalid('pensionerTypeCode')"
+              >
+                <option value="" disabled selected>छनोट गर्नुस्</option>
+                <option
+                  *ngFor="let option of pensionerTypeOptions"
+                  [value]="option.value"
+                >
+                  {{ option.label }}
+                </option>
+              </select>
+              <div
+                *ngIf="isFieldInvalid('pensionerTypeCode')"
+                class="invalid-feedback"
+              >
+                कृपया प्रकार कोड छनोट गर्नुस्
+              </div>
+            </div>
+
+            <!-- Scheme (Nepali) -->
+            <div class="mb-4">
+              <label for="schemeNepali" class="form-label fw-semibold"
+                >Scheme (Nepali):</label
+              >
+              <input
+                type="text"
+                id="schemeNepali"
+                formControlName="schemeNepali"
+                class="form-control"
+                placeholder="योजना नेपालीमा लेख्नुहोस्"
+                [class.is-invalid]="isFieldInvalid('schemeNepali')"
+              />
+              <div
+                *ngIf="isFieldInvalid('schemeNepali')"
+                class="invalid-feedback"
+              >
+                कृपया योजना नेपालीमा लेख्नुहोस्
+              </div>
+            </div>
+
+            <!-- Scheme (English) -->
+            <div class="mb-4">
+              <label for="schemeEnglish" class="form-label fw-semibold"
+                >Scheme:</label
+              >
+              <input
+                type="text"
+                id="schemeEnglish"
+                formControlName="schemeEnglish"
+                class="form-control"
+                placeholder="Enter scheme"
+                [class.is-invalid]="isFieldInvalid('schemeEnglish')"
+              />
+              <div
+                *ngIf="isFieldInvalid('schemeEnglish')"
+                class="invalid-feedback"
+              >
+                कृपया योजना लेख्नुहोस्
+              </div>
+            </div>
+
+            <!-- Schemes Table -->
+            <div class="table-responsive mb-4">
+              <table class="table table-bordered align-middle rounded">
+                <thead class="table-primary">
+                  <tr>
+                    <th scope="col">Select</th>
+                    <th scope="col">Type Code</th>
+                    <th scope="col">Scheme Code</th>
+                    <th scope="col">Scheme Description (Nepali)</th>
+                    <th scope="col">Scheme Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let scheme of schemeList; let i = index">
+                    <td class="text-center">
+                      <input
+                        type="radio"
+                        name="selectedScheme"
+                        [value]="scheme.schemeCode"
+                        (change)="onSchemeSelect(scheme)"
+                        [checked]="
+                          selectedScheme?.schemeCode === scheme.schemeCode
+                        "
+                      />
+                    </td>
+                    <td>{{ scheme.typeCode }}</td>
+                    <td>{{ scheme.schemeCode }}</td>
+                    <td>{{ scheme.schemeDescriptionNepali }}</td>
+                    <td>{{ scheme.schemeDescription }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+              <button
+                type="button"
+                class="btn btn-outline-secondary px-4 fw-semibold"
+                (click)="onNew()"
+                [disabled]="isProcessing"
+              >
+                <i class="bi bi-file-earmark-plus me-2"></i> New
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-primary px-4 fw-semibold"
+                (click)="onSave()"
+                [disabled]="isProcessing"
+              >
+                <i class="bi bi-save2 me-2"></i> Save
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-warning px-4 fw-semibold"
+                (click)="onUpdate()"
+                [disabled]="isProcessing"
+              >
+                <i class="bi bi-pencil-square me-2"></i> Update
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-info px-4 fw-semibold"
+                (click)="onPrint()"
+                [disabled]="isProcessing"
+              >
+                <i class="bi bi-printer me-2"></i> Print
+              </button>
+            </div>
+
+            <!-- Current Date -->
+            <div class="text-center mt-4 text-secondary fw-semibold opacity-75">
+              Current date:
+              <time
+                >{{
+                  currentDate | date : "EEEE, MMMM d, y, hh:mm a"
+                }}
+                +0545</time
+              >
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .pension-scheme-card {
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+  .pension-scheme-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(13, 110, 253, 0.1) !important;
+  }
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+  }
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+  }
+  .form-label {
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #495057;
+  }
+  .form-control,
+  .form-select {
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 14px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+  }
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    transform: translateY(-1px);
+  }
+  .btn-outline-primary,
+  .btn-outline-warning,
+  .btn-outline-info,
+  .btn-outline-secondary {
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 12px 24px;
+    border: 2px solid;
+    transition: all 0.3s ease;
+  }
+  .btn-outline-primary {
+    border-color: #0d6efd;
+    color: #0d6efd;
+  }
+  .btn-outline-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+  }
+  .btn-outline-warning {
+    border-color: #ffc107;
+    color: #ffc107;
+  }
+  .btn-outline-warning:hover:not(:disabled) {
+    background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+    color: #000;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+  }
+  .btn-outline-info {
+    border-color: #0dcaf0;
+    color: #0dcaf0;
+  }
+  .btn-outline-info:hover:not(:disabled) {
+    background: linear-gradient(135deg, #0dcaf0 0%, #0aa2c0 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(13, 202, 240, 0.3);
+  }
+  .btn-outline-secondary {
+    border-color: #6c757d;
+    color: #6c757d;
+  }
+  .btn-outline-secondary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+  }
+  .invalid-feedback {
+    font-size: 13px;
+    margin-top: 5px;
+  }
+  table.table {
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  table.table thead th {
+    font-weight: 600;
+  }
+  .text-secondary {
+    color: #6c757d !important;
+  }
+  @media (max-width: 768px) {
+    .container-fluid {
+      padding: 1rem;
+    }
+    .card-body {
+      padding: 1.5rem !important;
+    }
+    .btn-outline-primary,
+    .btn-outline-warning,
+    .btn-outline-info,
+    .btn-outline-secondary {
+      padding: 10px 20px;
+      font-size: 14px;
+    }
+  }
+</style>

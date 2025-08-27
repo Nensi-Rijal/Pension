@@ -1,0 +1,366 @@
+<main class="p-4">
+  <div class="container">
+    <!-- Welcome Message -->
+    <div class="row mb-4">
+      <div class="col-12 text-center">
+        <h2>Welcome to the Pension Management System</h2>
+        <p class="text-muted">
+          Secure and efficient pension operations dashboard -
+          {{ currentUser.role | titlecase }} Access
+        </p>
+      </div>
+    </div>
+
+    <!-- User Profile Quick View (Admin Only) -->
+    <div class="row mb-4" *ngIf="currentUser.role === 'admin'">
+      <div class="col-12">
+        <div class="card bg-dark text-white">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-8">
+                <h5>System Overview</h5>
+                <p>
+                  Total System Users: {{ systemStats.totalUsers }} | Active
+                  Sessions: {{ systemStats.activeSessions }}
+                </p>
+              </div>
+              <div class="col-md-4 text-end">
+                <button class="btn btn-outline-light me-2">
+                  System Settings
+                </button>
+                <button class="btn btn-outline-light">User Management</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Summary Cards -->
+    <div class="row text-center">
+      <div class="col-md-3 mb-4" *ngFor="let card of getFilteredSummaryCards()">
+        <div class="card text-white" [ngClass]="card.bg">
+          <div class="card-body">
+            <i class="fas {{ card.icon }} fa-2x mb-2"></i>
+            <h5 class="card-title">{{ card.title }}</h5>
+            <p class="card-text">{{ card.description }}</p>
+            <button class="btn btn-light">{{ card.button }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Financial Overview Charts (Admin & Employee) -->
+    <div
+      class="row mb-4"
+      *ngIf="currentUser.role === 'admin' || currentUser.role === 'employee'"
+    >
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>Monthly Pension Disbursement</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="pensionChart" height="200"></canvas>
+            <div class="mt-3">
+              <div class="row text-center">
+                <div class="col-4">
+                  <small class="text-muted">This Month</small>
+                  <h6>Rs. {{ financialData.thisMonth | number }}</h6>
+                </div>
+                <div class="col-4">
+                  <small class="text-muted">Last Month</small>
+                  <h6>Rs. {{ financialData.lastMonth | number }}</h6>
+                </div>
+                <div class="col-4">
+                  <small class="text-muted">Growth</small>
+                  <h6
+                    [class]="
+                      financialData.growth > 0 ? 'text-success' : 'text-danger'
+                    "
+                  >
+                    {{ financialData.growth }}%
+                  </h6>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>Pension Categories Distribution</h5>
+          </div>
+          <div class="card-body">
+            <div class="mb-3" *ngFor="let category of pensionCategories">
+              <div class="d-flex justify-content-between mb-1">
+                <span>{{ category.name }}</span>
+                <span>{{ category.count }}</span>
+              </div>
+              <div class="progress" style="height: 8px">
+                <div
+                  class="progress-bar"
+                  [style.width.%]="category.percentage"
+                  [ngClass]="category.color"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity & Quick Stats -->
+    <div class="row">
+      <div class="col-md-8 mb-4">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between">
+            <h5>Recent Activities</h5>
+            <span class="badge bg-primary"
+              >{{ getFilteredActivities().length }} items</span
+            >
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-striped table-sm">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Activity</th>
+                    <th>User</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th *ngIf="currentUser.role === 'admin'">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let activity of getFilteredActivities()">
+                    <td>{{ activity.date }}</td>
+                    <td>{{ activity.type }}</td>
+                    <td>{{ activity.user }}</td>
+                    <td>{{ activity.amount }}</td>
+                    <td>
+                      <span
+                        class="badge"
+                        [ngClass]="
+                          activity.status === 'Completed'
+                            ? 'bg-success'
+                            : activity.status === 'Pending'
+                            ? 'bg-warning'
+                            : 'bg-danger'
+                        "
+                      >
+                        {{ activity.status }}
+                      </span>
+                    </td>
+                    <td *ngIf="currentUser.role === 'admin'">
+                      <button class="btn btn-sm btn-outline-primary me-1">
+                        View
+                      </button>
+                      <button class="btn btn-sm btn-outline-secondary">
+                        Edit
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="col-md-4 mb-4">
+        <div class="card">
+          <div class="card-header">
+            <h5>Quick Stats</h5>
+          </div>
+          <div class="card-body">
+            <div class="mb-3" *ngFor="let stat of getFilteredQuickStats()">
+              <div class="d-flex justify-content-between">
+                <span>{{ stat.label }}</span>
+                <strong
+                  [ngClass]="
+                    stat.trend === 'up'
+                      ? 'text-success'
+                      : stat.trend === 'down'
+                      ? 'text-danger'
+                      : ''
+                  "
+                >
+                  {{ stat.value }}
+                  <i
+                    *ngIf="stat.trend"
+                    class="fas fa-arrow-{{ stat.trend }} ms-1"
+                  ></i>
+                </strong>
+              </div>
+              <div
+                class="progress mt-1"
+                style="height: 4px"
+                *ngIf="stat.progress"
+              >
+                <div class="progress-bar" [style.width.%]="stat.progress"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Latest News & Updates -->
+    <div class="row mt-4">
+      <div class="col-md-6 mb-4">
+        <div class="card">
+          <div class="card-header">
+            <h5>Latest News & Updates</h5>
+          </div>
+          <div class="card-body">
+            <!-- <div class="mb-3" *ngFor="let news of latestNews">
+              <div class="d-flex">
+                <div class="flex-shrink-0">
+                  <span class="badge bg-primary">{{ news.category }}</span>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <h6 class="mb-1">{{ news.title }}</h6>
+                  <p class="mb-1 text-muted small">{{ news.summary }}</p>
+                  <small class="text-muted">{{ news.date }}</small>
+                </div>
+              </div>
+              <hr *ngIf="!$last">
+            </div> -->
+            <div class="mb-3" *ngFor="let news of latestNews; let last = last">
+              <div class="d-flex">
+                <div class="flex-shrink-0">
+                  <span class="badge bg-primary">{{ news.category }}</span>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <h6 class="mb-1">{{ news.title }}</h6>
+                  <p class="mb-1 text-muted small">{{ news.summary }}</p>
+                  <small class="text-muted">{{ news.date }}</small>
+                </div>
+              </div>
+              <hr *ngIf="!last" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerts & Notifications -->
+      <div class="col-md-6 mb-4">
+        <div class="card">
+          <div class="card-header">
+            <h5>Important Alerts</h5>
+          </div>
+          <div class="card-body">
+            <div
+              class="alert"
+              [ngClass]="alert.type"
+              *ngFor="let alert of importantAlerts"
+            >
+              <div class="d-flex justify-content-between">
+                <div>
+                  <strong>{{ alert.title }}</strong>
+                  <p class="mb-0">{{ alert.message }}</p>
+                </div>
+                <small class="text-muted">{{ alert.date }}</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin-Only System Management -->
+    <div class="row mt-4" *ngIf="currentUser.role === 'admin'">
+      <div class="col-md-12">
+        <div class="card">
+          <div class="card-header">
+            <h5>System Management</h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-3" *ngFor="let tool of adminTools">
+                <div class="card border-secondary mb-3">
+                  <div class="card-body text-center">
+                    <i class="fas {{ tool.icon }} fa-2x mb-2 text-primary"></i>
+                    <h6>{{ tool.name }}</h6>
+                    <button class="btn btn-sm btn-outline-primary">
+                      {{ tool.action }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Personal Information (User Role) -->
+    <div class="row mt-4" *ngIf="currentUser.userType === 'employee'">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>My Pension Details</h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-6">
+                <p><strong>Pension ID:</strong> {{ personalInfo.pensionId }}</p>
+                <p><strong>PAN No:</strong> {{ personalInfo.panNo }}</p>
+                <p>
+                  <strong>Bank Account:</strong> {{ personalInfo.bankAccount }}
+                </p>
+              </div>
+              <div class="col-6">
+                <p>
+                  <strong>Monthly Amount:</strong> Rs.
+                  {{ personalInfo.monthlyAmount | number }}
+                </p>
+                <p>
+                  <strong>Last Payment:</strong> {{ personalInfo.lastPayment }}
+                </p>
+                <p>
+                  <strong>Next Payment:</strong> {{ personalInfo.nextPayment }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>Payment History</h5>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let payment of personalInfo.recentPayments">
+                    <td>{{ payment.date }}</td>
+                    <td>Rs. {{ payment.amount | number }}</td>
+                    <td>
+                      <span class="badge bg-success">{{ payment.status }}</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
