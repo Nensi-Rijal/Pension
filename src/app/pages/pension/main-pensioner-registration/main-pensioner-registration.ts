@@ -25,9 +25,12 @@ interface Branch {
   selector: 'app-main-pensioner-registration',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule],
-  templateUrl: './main-pensioner-registration.html'
+  templateUrl: './main-pensioner-registration.html',
+  styleUrl:'./main-pensioner-registration.css'
 })
 export class MainPensionerRegistration implements OnInit {
+  currentStep = 1;
+  totalSteps = 9;
   pensionerRegistrationForm!: FormGroup;
   availableDistricts: District[] = [];
   availableBanks: Bank[] = [];
@@ -212,4 +215,16 @@ export class MainPensionerRegistration implements OnInit {
   }
 
   onCancel(): void { this.router.navigate(['/dashboard']); }
+
+  nextStep() {
+    if (this.currentStep < this.totalSteps) {
+      this.currentStep++;
+    }
+  }
+
+  prevStep() {
+    if (this.currentStep > 1) {
+      this.currentStep--;
+    }
+  }
 }
