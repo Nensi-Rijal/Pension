@@ -127,8 +127,8 @@
 
           <!-- Statement Table -->
           <div class="table-responsive">
-            <table class="table table-bordered table-sm">
-              <thead class="bg-light text-center">
+            <table class="table table-bordered table-hover table-sm">
+              <thead class="table-primary text-center">
                 <tr>
                   <th>Tran Date</th>
                   <th>Particular</th>
@@ -163,13 +163,13 @@
                   </td>
                 </tr>
               </tbody>
-              <tfoot class="fw-bold">
-                <tr>
-                  <td colspan="2" class="text-end">Total:</td>
-                  <td class="text-end">
+              <tfoot >
+                <tr class="table-active">
+                  <td colspan="2" class="text-end fw-bold">Total:</td>
+                  <td class="text-end fw-bold">
                     {{ totals.paid | currency : "NPR " }}
                   </td>
-                  <td class="text-end">
+                  <td class="text-end fw-bold">
                     {{ totals.payable | currency : "NPR " }}
                   </td>
                   <td colspan="5"></td>
