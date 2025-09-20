@@ -5,7 +5,7 @@ import { authGuard } from './guards/auth.guard';
 export const routes: Routes = [
     {
         path: '',
-        redirectTo: '/dashboard',
+        redirectTo: '/login',
         pathMatch: 'full'
     },
     {
@@ -21,7 +21,7 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () => import('./dashboard/dashboard').then(m => m.Dashboard),
         // FIX: Apply the functional guard here to protect this route and all its children.
-        // canActivate: [authGuard],
+        canActivate: [authGuard],
         children: [
             { path: '', loadComponent: () => import('./pages/dashboard-home/dashboard-home').then(m => m.DashboardHome) },
             { path: 'change-password', loadComponent: () => import('./pages/home/change-password/change-password').then(m => m.ChangePassword) },
