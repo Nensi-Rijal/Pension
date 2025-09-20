@@ -1,5 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { DeviceService } from '../../services/device.service';
@@ -8,15 +13,14 @@ import { CommonModule } from '@angular/common'; // Keep CommonModule for [class]
 @Component({
   selector: 'app-login',
   standalone: true,
-  // FIX: Cleaned up imports. NgIf and NgClass are removed.
-  imports: [CommonModule, ReactiveFormsModule], 
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './login.html',
-  styleUrls: ['./login.css']
+  styleUrls: ['./login.css'],
 })
 export class Login implements OnInit {
   loginForm!: FormGroup;
   otpForm!: FormGroup;
-  
+
   isLoading = false;
   showOtpModal = false;
   showPassword = false;
@@ -25,7 +29,7 @@ export class Login implements OnInit {
   otpMessage = '';
   isNewDevice = false;
   pendingUsername = '';
-  
+
   // FIX: Added a property for the current year.
   public readonly currentYear: number;
 
@@ -36,29 +40,29 @@ export class Login implements OnInit {
     private router: Router
   ) {
     // FIX: Initialize the currentYear property in the constructor.
-  this.currentYear = new Date().getFullYear();
+    this.currentYear = new Date().getFullYear();
   }
 
   ngOnInit(): void {
     this.initializeForms();
-    
+
     // REMOVE this auto-redirect subscription:
-  // this.authService.isLoggedIn$.subscribe(isLoggedIn => {
-  //   if (isLoggedIn) {
-  //     this.router.navigate(['/dashboard']);
-  //   }
-  // });
+    // this.authService.isLoggedIn$.subscribe(isLoggedIn => {
+    //   if (isLoggedIn) {
+    //     this.router.navigate(['/dashboard']);
+    //   }
+    // });
   }
 
   private initializeForms(): void {
     this.loginForm = this.formBuilder.group({
       username: ['', [Validators.required]],
       password: ['', [Validators.required, Validators.minLength(6)]],
-      rememberMe: [false]
+      rememberMe: [false],
     });
 
     this.otpForm = this.formBuilder.group({
-      otpCode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]]
+      otpCode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
     });
   }
 
@@ -78,17 +82,18 @@ export class Login implements OnInit {
     const loginData = {
       username: this.loginForm.value.username,
       password: this.loginForm.value.password,
-      rememberMe: this.loginForm.value.rememberMe
+      rememberMe: this.loginForm.value.rememberMe,
     };
 
     this.authService.login(loginData).subscribe({
       next: (response) => {
         this.isLoading = false;
-        
+
         if (response.success) {
           if (response.data.requiresOtp) {
             this.showOtpModal = true;
-            this.otpMessage = response.data.otpMessage || 'OTP has been sent for verification';
+            this.otpMessage =
+              response.data.otpMessage || 'OTP has been sent for verification';
             this.isNewDevice = response.data.isNewDevice || false;
             this.pendingUsername = loginData.username;
           } else {
@@ -100,8 +105,9 @@ export class Login implements OnInit {
       },
       error: (error) => {
         this.isLoading = false;
-        this.loginError = error.error?.message || 'Login failed. Please try again.';
-      }
+        this.loginError =
+          error.error?.message || 'Login failed. Please try again.';
+      },
     });
   }
 
@@ -116,13 +122,13 @@ export class Login implements OnInit {
 
     const otpData = {
       otpCode: this.otpForm.value.otpCode,
-      username: this.pendingUsername
+      username: this.pendingUsername,
     };
 
     this.authService.verifyOtp(otpData).subscribe({
       next: (response) => {
         this.isLoading = false;
-        
+
         if (response.success) {
           this.showOtpModal = false;
           this.router.navigate(['dashboard']);
@@ -132,8 +138,9 @@ export class Login implements OnInit {
       },
       error: (error) => {
         this.isLoading = false;
-        this.otpError = error.error?.message || 'OTP verification failed. Please try again.';
-      }
+        this.otpError =
+          error.error?.message || 'OTP verification failed. Please try again.';
+      },
     });
   }
 
@@ -149,13 +156,19 @@ export class Login implements OnInit {
   }
 
   private markFormGroupTouched(formGroup: FormGroup): void {
-    Object.keys(formGroup.controls).forEach(key => {
+    Object.keys(formGroup.controls).forEach((key) => {
       const control = formGroup.get(key);
       control?.markAsTouched();
     });
   }
 
-  get username() { return this.loginForm.get('username'); }
-  get password() { return this.loginForm.get('password'); }
-  get otpCode() { return this.otpForm.get('otpCode'); }
+  get username() {
+    return this.loginForm.get('username');
+  }
+  get password() {
+    return this.loginForm.get('password');
+  }
+  get otpCode() {
+    return this.otpForm.get('otpCode');
+  }
 }
