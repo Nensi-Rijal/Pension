@@ -1,187 +1,152 @@
-<div class="container-fluid py-4">
-  <div class="row justify-content-center">
-    <div class="col-xl-12">
-      <div class="card shadow-lg border-0 report-card">
-        <!-- Header -->
-        <div class="card-header bg-gradient-primary text-white border-0 py-4">
-          <div class="d-flex align-items-center">
-            <div class="icon-wrapper me-3">
-              <i class="bi bi-card-list fs-3"></i>
-            </div>
-            <div>
-              <h3 class="card-title mb-1 fw-bold">
-                Bank Additional Payment List
-              </h3>
-              <p class="mb-0 small">Financial Controller General Office</p>
+<div class="container-fluid">
+  <div class="card shadow-lg border-0">
+    <div class="card-header card-bg text-white py-3">
+      <div class="d-flex align-items-center">
+        <i class="bi bi-card-list me-3 icon-block"></i>
+        <div>
+          <h3 class="card-title mb-1 fw-bold">Bank Additional Payment List</h3>
+          <p class="mb-0 small">Financial Controller General Office</p>
+        </div>
+      </div>
+    </div>
+    <div class="card-body p-4">
+      <form [formGroup]="reportForm" (ngSubmit)="onShow()">
+        <div class="card shadow border-0 mb-4">
+          <div class="card-body">
+            <div class="row g-3 mb-3">
+              <div class="col-md-3">
+                <label for="bankCode" class="form-label fw-semibold"
+                  >Bank:</label
+                >
+                <select
+                  id="bankCode"
+                  class="form-select"
+                  formControlName="bankCode"
+                >
+                  <option value="0">All Banks</option>
+                  <option value="NBL">Nepal Bank Limited</option>
+                  <option value="RBB">Rastriya Banijya Bank</option>
+                  <option value="NABIL">Nabil Bank</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="fromDate" class="form-label fw-semibold"
+                  >From Date:</label
+                >
+                <input
+                  type="text"
+                  id="fromDate"
+                  class="form-control"
+                  formControlName="fromDate"
+                  placeholder="YYYY.MM.DD"
+                />
+              </div>
+              <div class="col-md-3">
+                <label for="toDate" class="form-label fw-semibold"
+                  >To Date:</label
+                >
+                <input
+                  type="text"
+                  id="toDate"
+                  class="form-control"
+                  formControlName="toDate"
+                  placeholder="YYYY.MM.DD"
+                />
+              </div>
+              <div class="col-md-3 d-flex gap-1 align-items-end">
+                <button
+                  type="submit"
+                  class="btn btn-primary btn-sm"
+                  style="width: 80px"
+                  [disabled]="reportForm.invalid || isLoading"
+                >
+                  <span
+                    *ngIf="isLoading"
+                    class="spinner-border spinner-border-sm me-2"
+                  ></span>
+                  Show
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-success btn-sm"
+                  (click)="onDownload()"
+                  [disabled]="!reportGenerated || reportData.length === 0"
+                >
+                  <i class="bi bi-download me-1"></i>
+                  Download
+                </button>
+              </div>
             </div>
           </div>
         </div>
+      </form>
 
-        <!-- Card Body -->
-        <div class="card-body p-4">
-          <!-- Parameters Form -->
-          <form
-            class="row g-3 align-items-end justify-content-center mb-4 p-3 bg-light rounded"
-            [formGroup]="reportForm"
-            (ngSubmit)="onShow()"
-          >
-            <div class="col-md-3">
-              <label for="bankCode" class="form-label fw-semibold">Bank:</label>
-              <select
-                id="bankCode"
-                class="form-select"
-                formControlName="bankCode"
-              >
-                <option value="0">All Banks</option>
-                <option value="NBL">Nepal Bank Limited</option>
-                <option value="RBB">Rastriya Banijya Bank</option>
-                <option value="NABIL">Nabil Bank</option>
-              </select>
-            </div>
-            <div class="col-md-3">
-              <label for="fromDate" class="form-label fw-semibold"
-                >From Date:</label
-              >
-              <input
-                type="text"
-                id="fromDate"
-                class="form-control"
-                formControlName="fromDate"
-                placeholder="YYYY.MM.DD"
-              />
-            </div>
-            <div class="col-md-3">
-              <label for="toDate" class="form-label fw-semibold"
-                >To Date:</label
-              >
-              <input
-                type="text"
-                id="toDate"
-                class="form-control"
-                formControlName="toDate"
-                placeholder="YYYY.MM.DD"
-              />
-            </div>
-            <div class="col-md-3 d-flex gap-2">
-              <button
-                type="submit"
-                class="btn btn-primary w-100"
-                [disabled]="reportForm.invalid || isLoading"
-              >
-                <span
-                  *ngIf="isLoading"
-                  class="spinner-border spinner-border-sm me-2"
-                ></span>
-                Show
-              </button>
-              <button
-                type="button"
-                class="btn btn-success w-100"
-                (click)="onDownload()"
-                [disabled]="!reportGenerated || reportData.length === 0"
-              >
-                <i class="bi bi-download me-1"></i>
-                Download
-              </button>
-            </div>
-          </form>
+      <!-- Report Display Area -->
+      <div
+        class="card shadow border-0 mb-4"
+        [hidden]="!reportGenerated"
+        @fadeInOut
+      >
+        <div class="card-body">
+          <div class="text-center my-4">
+            <h5 class="mb-0">Government of Nepal</h5>
+            <h6 class="mb-0">Ministry of Finance</h6>
+            <h4 class="text-primary border-bottom d-inline-block pb-1">
+              Bank Additional Payment Details
+            </h4>
+            <p class="mb-2 text-muted">
+              Generated on: {{ today | date : "yyyy.MM.dd" }}
+            </p>
+          </div>
 
-          <hr [hidden]="!reportGenerated" />
-
-          <!-- Report Display Area -->
-          <div [hidden]="!reportGenerated" @fadeInOut>
-            <div class="text-center my-4">
-              <h5 class="mb-0">Government of Nepal</h5>
-              <h6 class="mb-0">Ministry of Finance</h6>
-              <h4 class="text-primary border-bottom d-inline-block pb-1">
-                Bank Additional Payment Details
-              </h4>
-              <p class="mb-2 text-muted">
-                Generated on: {{ today | date : "yyyy.MM.dd" }}
-              </p>
-            </div>
-
-            <!-- Report Table -->
-            <div class="table-responsive">
-              <table class="table table-bordered table-hover table-sm">
-                <thead class="table-primary">
-                  <tr>
-                    <th class="text-center">S.N.</th>
-                    <th>Pensioner ID</th>
-                    <th>Name</th>
-                    <th>Account No</th>
-                    <th class="text-center">Bank</th>
-                    <th class="text-center">Payment Date</th>
-                    <th class="text-end">Amount (NPR)</th>
-                    <th>Remarks</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let row of reportData; let i = index">
-                    <td class="text-center">{{ i + 1 }}</td>
-                    <td>{{ row.pensionerId }}</td>
-                    <td>{{ row.pensionerName }}</td>
-                    <td>{{ row.accountNo }}</td>
-                    <td class="text-center">{{ row.bankCode }}</td>
-                    <td class="text-center">{{ row.paymentDate }}</td>
-                    <td class="text-end">
-                      {{ row.additionalAmount | currency : "NPR " }}
-                    </td>
-                    <td>{{ row.remarks }}</td>
-                  </tr>
-                  <tr *ngIf="reportData.length === 0">
-                    <td colspan="8" class="text-center text-muted py-4">
-                      No additional payment records found for the selected
-                      criteria.
-                    </td>
-                  </tr>
-                </tbody>
-                <tfoot *ngIf="reportData.length > 0">
-                  <tr class="table-active">
-                    <td colspan="6" class="text-end fw-bold">Total:</td>
-                    <td class="text-end fw-bold">
-                      {{ getTotalAmount() | currency : "NPR " }}
-                    </td>
-                    <td></td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
+          <!-- Report Table -->
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover table-sm">
+              <thead class="table-primary">
+                <tr>
+                  <th class="text-center">S.N.</th>
+                  <th>Pensioner ID</th>
+                  <th>Name</th>
+                  <th>Account No</th>
+                  <th class="text-center">Bank</th>
+                  <th class="text-center">Payment Date</th>
+                  <th class="text-end">Amount (NPR)</th>
+                  <th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of reportData; let i = index">
+                  <td class="text-center">{{ i + 1 }}</td>
+                  <td>{{ row.pensionerId }}</td>
+                  <td>{{ row.pensionerName }}</td>
+                  <td>{{ row.accountNo }}</td>
+                  <td class="text-center">{{ row.bankCode }}</td>
+                  <td class="text-center">{{ row.paymentDate }}</td>
+                  <td class="text-end">
+                    {{ row.additionalAmount | currency : "NPR " }}
+                  </td>
+                  <td>{{ row.remarks }}</td>
+                </tr>
+                <tr *ngIf="reportData.length === 0">
+                  <td colspan="8" class="text-center text-muted py-4">
+                    No additional payment records found for the selected
+                    criteria.
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot *ngIf="reportData.length > 0">
+                <tr class="table-active">
+                  <td colspan="6" class="text-end fw-bold">Total:</td>
+                  <td class="text-end fw-bold">
+                    {{ getTotalAmount() | currency : "NPR " }}
+                  </td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
           </div>
         </div>
       </div>
     </div>
   </div>
 </div>
-
-<style>
-  .report-card {
-    border-radius: 15px;
-    overflow: hidden;
-  }
-  .icon-wrapper {
-    width: 50px;
-    height: 50px;
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .bg-gradient-primary {
-    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
-  }
-  .form-control,
-  .form-select {
-    border-radius: 8px;
-    font-size: 14px;
-    border: 2px solid #e9ecef;
-  }
-  .btn {
-    font-weight: 500;
-  }
-  .table-sm td,
-  .table-sm th {
-    padding: 0.5rem;
-  }
-</style>
