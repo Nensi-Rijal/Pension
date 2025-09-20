@@ -30,7 +30,8 @@ interface MainPensioner {
   selector: 'app-sub-pensioner-registration',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule],
-  templateUrl: './sub-pensioner-registration.html'
+  templateUrl: './sub-pensioner-registration.html',
+  styleUrl:'./sub-pensioner-registration.css'
 })
 export class SubPensionerRegistration implements OnInit {
   subPensionForm!: FormGroup;
