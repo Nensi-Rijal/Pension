@@ -1,0 +1,35 @@
+.login-page-background {
+    background-color: #f8f9fa;
+    animation: fadeIn 0.6s ease-in-out;
+  }
+
+  .brand-icon-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    background-color: rgba(13, 110, 253, 0.1);
+    border-radius: 50%;
+    font-size: 2.5rem;
+    color: #0d6efd;
+  }
+
+  .login-card {
+    border-radius: 15px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    animation: slideUp 0.7s ease-out;
+  }
+
+  .custom_select{
+        width: 100%;
+    border: 1px solid grey;
+    border-radius: 4px;
+    padding: 6px;
+  }
+
+  .custom_select:disabled {
+  background-color: #e0e0e0; /* light grey */
+  color: #666;              /* grey text */
+  cursor: not-allowed;      /* show disabled cursor */
+}

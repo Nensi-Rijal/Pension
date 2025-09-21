@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { Router } from '@angular/router';
+import { environment } from '../../environments/environment';
 
 interface LoginRequest {
   username: string;
@@ -12,6 +13,11 @@ interface LoginRequest {
   deviceName?: string;
   browserInfo?: string;
   ipAddress?: string;
+}
+
+interface LoginUserRoleRequest {
+  username: string;
+  password: string;
 }
 
 interface ApiResponse<T> {
@@ -31,6 +37,12 @@ interface LoginResponseData {
   isNewDevice?: boolean;
 }
 
+interface RoleResponseData{
+  id: number;
+  roleNameEng: string;
+  roleNameNep: string;
+}
+
 interface OtpVerificationRequest {
   otpCode: string;
   username: string;
@@ -41,7 +53,7 @@ interface OtpVerificationRequest {
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = 'http://localhost:8085/api/auth';
+  private apiUrl = `${environment.apiUrl}/auth`
   private currentUserSubject = new BehaviorSubject<any>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
   private isLoggedInSubject = new BehaviorSubject<boolean>(false);
@@ -283,4 +295,12 @@ export class AuthService {
     }
     return Math.abs(hash).toString(16).padStart(8, '0').substring(0, 32);
   }
+
+ getloggeduserRoles(roleData: LoginUserRoleRequest): Observable<ApiResponse<RoleResponseData>> {
+  return this.http.post<ApiResponse<RoleResponseData>>(
+    `${this.apiUrl}/my-roles`,
+    roleData 
+  );
+}
+
 }

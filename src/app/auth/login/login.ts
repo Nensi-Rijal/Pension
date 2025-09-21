@@ -7,12 +7,12 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { DeviceService } from '../../services/device.service';
-import { CommonModule } from '@angular/common'; // Keep CommonModule for [class] binding
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-login',
   standalone: true,
+  // FIX: Cleaned up imports. NgIf and NgClass are removed.
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './login.html',
   styleUrls: ['./login.css'],
@@ -30,13 +30,15 @@ export class Login implements OnInit {
   isNewDevice = false;
   pendingUsername = '';
 
+  roles: any;
+
+  selectedRole: any = null;
   // FIX: Added a property for the current year.
   public readonly currentYear: number;
 
   constructor(
     private formBuilder: FormBuilder,
     private authService: AuthService,
-    private deviceService: DeviceService,
     private router: Router
   ) {
     // FIX: Initialize the currentYear property in the constructor.
@@ -59,6 +61,7 @@ export class Login implements OnInit {
       username: ['', [Validators.required]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       rememberMe: [false],
+      roleId: [0, Validators.required],
     });
 
     this.otpForm = this.formBuilder.group({
@@ -83,7 +86,9 @@ export class Login implements OnInit {
       username: this.loginForm.value.username,
       password: this.loginForm.value.password,
       rememberMe: this.loginForm.value.rememberMe,
+      roleId: Number(this.selectedRole),
     };
+    console.log(this.selectedRole);
 
     this.authService.login(loginData).subscribe({
       next: (response) => {
@@ -170,5 +175,21 @@ export class Login implements OnInit {
   }
   get otpCode() {
     return this.otpForm.get('otpCode');
+  }
+
+  onFieldEntered() {
+    const username = this.loginForm.get('username')?.value;
+    const password = this.loginForm.get('password')?.value;
+
+    if (username && password) {
+      const roleData = { username, password };
+      this.getRoles(roleData);
+    }
+  }
+
+  getRoles(roleData: { username: string; password: string }) {
+    this.authService.getloggeduserRoles(roleData).subscribe((result) => {
+      this.roles = result;
+    });
   }
 }
