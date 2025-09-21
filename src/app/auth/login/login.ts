@@ -29,11 +29,8 @@ export class Login implements OnInit {
   otpMessage = '';
   isNewDevice = false;
   pendingUsername = '';
-
-  roles: any;
-
-  selectedRole: any = null;
-  // FIX: Added a property for the current year.
+  disabled = true;
+  roles: any = [];
   public readonly currentYear: number;
 
   constructor(
@@ -41,31 +38,25 @@ export class Login implements OnInit {
     private authService: AuthService,
     private router: Router
   ) {
-    // FIX: Initialize the currentYear property in the constructor.
     this.currentYear = new Date().getFullYear();
   }
 
   ngOnInit(): void {
     this.initializeForms();
-
-    // REMOVE this auto-redirect subscription:
-    // this.authService.isLoggedIn$.subscribe(isLoggedIn => {
-    //   if (isLoggedIn) {
-    //     this.router.navigate(['/dashboard']);
-    //   }
-    // });
   }
 
   private initializeForms(): void {
     this.loginForm = this.formBuilder.group({
       username: ['', [Validators.required]],
       password: ['', [Validators.required, Validators.minLength(6)]],
-      rememberMe: [false],
-      roleId: [0, Validators.required],
+      roleId:  [{ value: 0, disabled: !this.roles || this.roles.length === 0 }],
     });
 
     this.otpForm = this.formBuilder.group({
       otpCode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
+      username: [''],
+      roleId: [''],
+
     });
   }
 
@@ -85,27 +76,23 @@ export class Login implements OnInit {
     const loginData = {
       username: this.loginForm.value.username,
       password: this.loginForm.value.password,
-      rememberMe: this.loginForm.value.rememberMe,
-      roleId: Number(this.selectedRole),
+      roleId: this.loginForm.value.roleId,
     };
-    console.log(this.selectedRole);
 
     this.authService.login(loginData).subscribe({
       next: (response) => {
         this.isLoading = false;
-
-        if (response.success) {
-          if (response.data.requiresOtp) {
-            this.showOtpModal = true;
-            this.otpMessage =
-              response.data.otpMessage || 'OTP has been sent for verification';
-            this.isNewDevice = response.data.isNewDevice || false;
-            this.pendingUsername = loginData.username;
-          } else {
-            this.router.navigate(['/dashboard']);
-          }
-        } else {
-          this.loginError = response.message || 'Login failed';
+        debugger
+        console.log(response.newDevice)
+        console.log(!response.newDevice)
+        if(response.newDevice){
+          debugger
+          this.showOtpModal = true;
+          this.otpMessage ='OTP has been sent for verification';
+          this.isNewDevice = response.newDevice || false;
+        }
+        else{
+           this.router.navigate(['/dashboard']);
         }
       },
       error: (error) => {
@@ -127,18 +114,18 @@ export class Login implements OnInit {
 
     const otpData = {
       otpCode: this.otpForm.value.otpCode,
-      username: this.pendingUsername,
+      username: this.loginForm.get('username')?.value,
+      roleId: Number(this.loginForm.get('roleId')?.value),
     };
-
     this.authService.verifyOtp(otpData).subscribe({
       next: (response) => {
         this.isLoading = false;
 
-        if (response.success) {
+        if (!response.newDevice) {
           this.showOtpModal = false;
           this.router.navigate(['dashboard']);
         } else {
-          this.otpError = response.message || 'OTP verification failed';
+          this.otpError ='OTP verification failed';
         }
       },
       error: (error) => {
@@ -180,16 +167,21 @@ export class Login implements OnInit {
   onFieldEntered() {
     const username = this.loginForm.get('username')?.value;
     const password = this.loginForm.get('password')?.value;
-
     if (username && password) {
       const roleData = { username, password };
       this.getRoles(roleData);
+   
     }
   }
 
   getRoles(roleData: { username: string; password: string }) {
     this.authService.getloggeduserRoles(roleData).subscribe((result) => {
       this.roles = result;
+         if (!this.roles || this.roles.length === 0) {
+  this.loginForm.get('roleId')?.disable();
+} else {
+  this.loginForm.get('roleId')?.enable();
+}
     });
   }
 }

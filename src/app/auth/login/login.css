@@ -33,3 +33,60 @@
   color: #666;              /* grey text */
   cursor: not-allowed;      /* show disabled cursor */
 }
+
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(33, 37, 41, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+    animation: fadeIn 0.3s;
+  }
+
+  .modal-content-custom {
+    background: #fff;
+    border-radius: 15px;
+    width: 100%;
+    /* Made wider for a more substantial feel */
+    max-width: 460px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    animation: slideUp 0.4s ease-out;
+    overflow: hidden;
+  }
+
+  /* Added for better header alignment */
+  .modal-header-custom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  /* New Icon Style */
+  .otp-icon-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 70px;
+    height: 70px;
+    background-color: rgba(13, 110, 253, 0.1);
+    border-radius: 50%;
+    font-size: 2.2rem;
+    color: #0d6efd;
+  }
+
+  /* Enhanced OTP Input */
+  .otp-input {
+    letter-spacing: 0.75rem; /* Increased spacing */
+    font-weight: 700; /* Bolder font */
+    font-size: 1.75rem; /* Larger font size */
+    padding-left: 1.75rem !important; /* Center the text correctly with new spacing */
+  }

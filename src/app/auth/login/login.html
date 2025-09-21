@@ -93,6 +93,7 @@
                 <select
                   [disabled]="!roles || roles.length === 0"
                   class="custom_select"
+                  formControlName="roleId"
                 >
                   <option *ngFor="let role of roles" [value]="role.id">
                     {{ role.roleNameEng }}
@@ -108,7 +109,7 @@
                     class="form-check-input"
                     type="checkbox"
                     id="rememberMe"
-                    formControlName="rememberMe"
+                    
                   />
                   <label class="form-check-label text-muted" for="rememberMe">
                     Remember me

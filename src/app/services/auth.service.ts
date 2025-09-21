@@ -8,7 +8,7 @@ import { environment } from '../../environments/environment';
 interface LoginRequest {
   username: string;
   password: string;
-  rememberMe?: boolean;
+  roleId: number;
   deviceFingerprint?: string;
   deviceName?: string;
   browserInfo?: string;
@@ -20,24 +20,14 @@ interface LoginUserRoleRequest {
   password: string;
 }
 
-interface ApiResponse<T> {
-  success: boolean;
-  message: string;
-  data: T;
-}
-
 interface LoginResponseData {
   accessToken?: string;
+  message: string;
   refreshToken?: string;
-  tokenType?: string;
-  expiresIn?: number;
-  user?: any;
-  requiresOtp?: boolean;
-  otpMessage?: string;
-  isNewDevice?: boolean;
+  newDevice?: boolean;
 }
 
-interface RoleResponseData{
+interface RoleResponseData {
   id: number;
   roleNameEng: string;
   roleNameNep: string;
@@ -47,6 +37,7 @@ interface OtpVerificationRequest {
   otpCode: string;
   username: string;
   deviceFingerprint?: string;
+  roleId: number
 }
 
 @Injectable({
@@ -66,7 +57,7 @@ export class AuthService {
     // On startup, check for existing tokens and user data in local storage
     const token = this.getToken();
     const user = localStorage.getItem('currentUser');
-    
+
     if (token && user) {
       try {
         const parsedUser = JSON.parse(user);
@@ -79,33 +70,33 @@ export class AuthService {
     }
   }
 
-  login(credentials: LoginRequest): Observable<ApiResponse<LoginResponseData>> {
+  login(credentials: LoginRequest): Observable<LoginResponseData> {
     // Generate and attach device-specific information for security
     credentials.deviceFingerprint = this.generateDeviceFingerprint();
     credentials.deviceName = this.getDeviceName();
     credentials.browserInfo = this.getBrowserInfo();
 
-    return this.http.post<ApiResponse<LoginResponseData>>(`${this.apiUrl}/login`, credentials, {
+    return this.http.post<LoginResponseData>(`${this.apiUrl}/login`, credentials, {
       withCredentials: true // Important for session handling
     }).pipe(
       tap(response => {
         // If login is successful and an access token is provided, handle it
-        if (response.success && response.data.accessToken) {
-          this.handleSuccessfulLogin(response.data);
+        if (response.accessToken) {
+          this.handleSuccessfulLogin(response);
         }
       })
     );
   }
 
-  verifyOtp(otpData: OtpVerificationRequest): Observable<ApiResponse<LoginResponseData>> {
+  verifyOtp(otpData: OtpVerificationRequest): Observable<LoginResponseData> {
     otpData.deviceFingerprint = this.generateDeviceFingerprint();
-    
-    return this.http.post<ApiResponse<LoginResponseData>>(`${this.apiUrl}/verify-otp`, otpData, {
+
+    return this.http.post<LoginResponseData>(`${this.apiUrl}/otp-verification`, otpData, {
       withCredentials: true
     }).pipe(
       tap(response => {
-        if (response.success && response.data.accessToken) {
-          this.handleSuccessfulLogin(response.data);
+        if (response.accessToken) {
+          this.handleSuccessfulLogin(response);
         }
       })
     );
@@ -125,10 +116,10 @@ export class AuthService {
     // Store tokens and user data in local storage
     localStorage.setItem('accessToken', data.accessToken!);
     localStorage.setItem('refreshToken', data.refreshToken!);
-    localStorage.setItem('currentUser', JSON.stringify(data.user));
-    
+    // localStorage.setItem('currentUser', JSON.stringify(data.user));
+
     // Update BehaviorSubjects to notify subscribers
-    this.currentUserSubject.next(data.user);
+    // this.currentUserSubject.next(data.user);
     this.isLoggedInSubject.next(true);
   }
 
@@ -147,10 +138,10 @@ export class AuthService {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('currentUser');
-    
+
     this.currentUserSubject.next(null);
     this.isLoggedInSubject.next(false);
-    
+
     // Redirect to login page
     this.router.navigate(['/login']);
   }
@@ -158,7 +149,7 @@ export class AuthService {
   getToken(): string | null {
     return localStorage.getItem('accessToken');
   }
-  
+
   /**
    * Retrieves the current user data, prioritizing the live BehaviorSubject,
    * then falling back to local storage.
@@ -182,15 +173,15 @@ export class AuthService {
         return null;
       }
     }
-    
+
     return null; // No user data available
   }
 
   /**
    * Calls the backend to get the latest user details using the current auth token.
    */
-  getCurrentUserFromBackend(): Observable<ApiResponse<any>> {
-    return this.http.get<ApiResponse<any>>(`${this.apiUrl}/user/current`, {
+  getCurrentUserFromBackend(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/user/current`, {
       headers: this.getAuthHeaders()
     });
   }
@@ -260,7 +251,7 @@ export class AuthService {
   private getBrowserVersion(): string {
     const ua = navigator.userAgent;
     let version = 'unknown';
-    
+
     if (ua.includes('Chrome') && !ua.includes('Edge')) {
       version = ua.match(/Chrome\/(\d+)/)?.[1] || 'unknown';
     } else if (ua.includes('Safari') && !ua.includes('Chrome')) {
@@ -268,7 +259,7 @@ export class AuthService {
     } else if (ua.includes('Firefox')) {
       version = ua.match(/Firefox\/(\d+)/)?.[1] || 'unknown';
     }
-    
+
     return version;
   }
 
@@ -281,7 +272,7 @@ export class AuthService {
     if (ua.includes('iPhone') || ua.includes('iPad')) return 'iOS Device';
     return 'Unknown Device';
   }
-  
+
   private getBrowserInfo(): string {
     return this.getBrowserName();
   }
@@ -296,11 +287,11 @@ export class AuthService {
     return Math.abs(hash).toString(16).padStart(8, '0').substring(0, 32);
   }
 
- getloggeduserRoles(roleData: LoginUserRoleRequest): Observable<ApiResponse<RoleResponseData>> {
-  return this.http.post<ApiResponse<RoleResponseData>>(
-    `${this.apiUrl}/my-roles`,
-    roleData 
-  );
-}
+  getloggeduserRoles(roleData: LoginUserRoleRequest): Observable<RoleResponseData> {
+    return this.http.post<RoleResponseData>(
+      `${this.apiUrl}/my-roles`,
+      roleData
+    );
+  }
 
 }
