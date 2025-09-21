@@ -1,15 +1,14 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { DeviceService } from '../../services/device.service';
-import { CommonModule } from '@angular/common'; // Keep CommonModule for [class] binding
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  // FIX: Cleaned up imports. NgIf and NgClass are removed.
-  imports: [CommonModule, ReactiveFormsModule], 
+  imports: [CommonModule, ReactiveFormsModule, FormsModule], 
   templateUrl: './login.html',
   styleUrls: ['./login.css']
 })
@@ -25,35 +24,29 @@ export class Login implements OnInit {
   otpMessage = '';
   isNewDevice = false;
   pendingUsername = '';
-  
+  roles: any;
+
+  selectedRole: any = null;
   // FIX: Added a property for the current year.
   public readonly currentYear: number;
 
   constructor(
     private formBuilder: FormBuilder,
     private authService: AuthService,
-    private deviceService: DeviceService,
     private router: Router
   ) {
-    // FIX: Initialize the currentYear property in the constructor.
   this.currentYear = new Date().getFullYear();
   }
 
   ngOnInit(): void {
     this.initializeForms();
-    
-    // REMOVE this auto-redirect subscription:
-  // this.authService.isLoggedIn$.subscribe(isLoggedIn => {
-  //   if (isLoggedIn) {
-  //     this.router.navigate(['/dashboard']);
-  //   }
-  // });
   }
 
   private initializeForms(): void {
     this.loginForm = this.formBuilder.group({
       username: ['', [Validators.required]],
       password: ['', [Validators.required, Validators.minLength(6)]],
+      roleId:[0,Validators.required],
       rememberMe: [false]
     });
 
@@ -78,8 +71,10 @@ export class Login implements OnInit {
     const loginData = {
       username: this.loginForm.value.username,
       password: this.loginForm.value.password,
+      roleId: Number(this.selectedRole),
       rememberMe: this.loginForm.value.rememberMe
     };
+    console.log(this.selectedRole);
 
     this.authService.login(loginData).subscribe({
       next: (response) => {
@@ -158,4 +153,21 @@ export class Login implements OnInit {
   get username() { return this.loginForm.get('username'); }
   get password() { return this.loginForm.get('password'); }
   get otpCode() { return this.otpForm.get('otpCode'); }
+
+onFieldEntered() {
+  const username = this.loginForm.get('username')?.value;
+  const password = this.loginForm.get('password')?.value;
+
+  if (username && password) {
+    const roleData = { username, password };
+    this.getRoles(roleData);
+  }
+}
+
+
+  getRoles(roleData: { username: string; password: string }) {
+  this.authService.getloggeduserRoles(roleData).subscribe((result) => {
+    this.roles = result;
+  });
+}
 }
