@@ -90,7 +90,9 @@
                 }
               </div>
               <div class="mb-3">
+                <label for="role" class="form-label fw-semibold">Role</label>
                 <select
+                id="role"
                   [disabled]="!roles || roles.length === 0"
                   class="custom_select"
                   formControlName="roleId"

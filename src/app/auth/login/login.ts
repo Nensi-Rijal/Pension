@@ -49,7 +49,7 @@ export class Login implements OnInit {
     this.loginForm = this.formBuilder.group({
       username: ['', [Validators.required]],
       password: ['', [Validators.required, Validators.minLength(6)]],
-      roleId:  [{ value: 0, disabled: !this.roles || this.roles.length === 0 }],
+      roleId:  [{ value: 0, disabled: !this.roles || this.roles.length === 0 },[Validators.required]],
     });
 
     this.otpForm = this.formBuilder.group({
