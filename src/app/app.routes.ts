@@ -1,6 +1,10 @@
 import { Routes } from '@angular/router';
 // NEW: Import the functional guard. All other component imports are removed.
 import { authGuard } from './guards/auth.guard';
+import { Dashboard } from './home/dashboard/dashboard';
+import { Home } from './home/home';
+import { RoleMenuMapping } from './pages/system/role-menu-mapping/role-menu-mapping';
+import { UserList } from './pages/reports/user-list/user-list';
 
 export const routes: Routes = [
   {
@@ -11,7 +15,8 @@ export const routes: Routes = [
   {
     path: 'login',
     // FIX: Use loadComponent for lazy loading.
-    loadComponent: () => import('./auth/login/login').then((m) => m.LoginComponent),
+    loadComponent: () =>
+      import('./auth/login/login').then((m) => m.LoginComponent),
   },
   {
     path: 'registration',
@@ -19,19 +24,20 @@ export const routes: Routes = [
       import('./auth/registration/registration').then((m) => m.Registration),
   },
   {
-    path: 'dashboard',
-    loadComponent: () =>
-      import('./dashboard/dashboard').then((m) => m.Dashboard),
-    // FIX: Apply the functional guard here to protect this route and all its children.
+    path: '',
+    component: Home,
     canActivate: [authGuard],
     children: [
-      {
-        path: '',
-        loadComponent: () =>
-          import('./pages/dashboard-home/dashboard-home').then(
-            (m) => m.DashboardHome
-          ),
-      },
+      { path: 'dashboard', component: Dashboard },
+      { path: 'role-menu-mapping', component: RoleMenuMapping },
+      { path: 'users', component: UserList },
+      // {
+      //   path: '',
+      //   loadComponent: () =>
+      //     import('./pages/dashboard-home/dashboard-home').then(
+      //       (m) => m.DashboardHome
+      //     ),
+      // },
       {
         path: 'change-password',
         loadComponent: () =>

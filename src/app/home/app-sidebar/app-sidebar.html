@@ -1,0 +1,65 @@
+<ul class="list-unstyled">
+  <li *ngFor="let main of menus">
+    <div
+      class="d-flex justify-content-between align-items-center px-2 py-2 rounded hover-bg cursor-pointer"
+      (click)="toggleMainMenu(main.id)"
+    >
+      <div class="d-flex align-items-center">
+        <i class="bi {{ main.menu_main_icon }} icon-main me-2"></i>
+        <span class="text-main" *ngIf="!isCollapsed">{{
+          main.menu_main_name_nep
+        }}</span>
+      </div>
+      <i
+        class="bi bold-icon"
+        *ngIf="!isCollapsed"
+        [ngClass]="{
+          'bi-chevron-down': openMainMenu === main.id,
+          'bi-chevron-right': openMainMenu !== main.id
+        }"
+      ></i>
+    </div>
+
+    <!-- Sub Menu -->
+    <ul
+      *ngIf="openMainMenu === main.id && !isCollapsed"
+      class="list-unstyled ms-4"
+    >
+      <li *ngFor="let sub of main.sub_menus">
+        <div
+          class="d-flex justify-content-between align-items-center px-2 py-1 rounded hover-bg cursor-pointer mb-1"
+          (click)="toggleSubMenu(sub.id)"
+        >
+          <div class="text-sub">
+            <i class=" bi {{ sub.menu_sub_icon }} icon-sub me-2"></i>
+            {{ sub.menu_sub_name_nep }}
+          </div>
+          <i
+            class="bi"
+            [ngClass]="{
+              'bi-chevron-down': openSubMenu === sub.id,
+              'bi-chevron-right': openSubMenu !== sub.id
+            }"
+          ></i>
+        </div>
+
+        <!-- Button Menu -->
+        <ul *ngIf="openSubMenu === sub.id" class="list-unstyled ms-4">
+          <li
+            *ngFor="let btn of sub.button_menus"
+            class="larger ps-2 py-1 mt-1 rounded cursor-pointer hover-bg"
+            [ngClass]="{ 'btn-active': activeButton === btn.menu_url }"
+          >
+            <div
+              (click)="setActiveButton(btn.menu_url); loadPage(btn.menu_url)"
+              class="text-button"
+            >
+              <i class="me-1 bi {{ btn.menu_button_icon }} icon-button"></i>
+              {{ btn.menu_button_name_nep }}
+            </div>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+</ul>

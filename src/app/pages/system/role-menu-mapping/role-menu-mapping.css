@@ -1,0 +1,35 @@
+input {
+  font-size: 13px;
+}
+
+.dialog-title {
+  background-color: purple;
+  display: flex;
+  flex-direction: column;
+  height: 5vh;
+  color: white;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: medium;
+}
+
+.mat-elevation {
+  overflow-x: auto;
+  overflow-y: auto;
+  height: 65vh;
+}
+
+.sn-column {
+  width: 80px;
+  max-width: 100px;
+  min-width: 80px;
+  text-align: left; /* optional */
+}
+
+.action-column {
+  width: 120px;
+  max-width: 150px;
+  min-width: 120px;
+  text-align: left; /* optional */
+}

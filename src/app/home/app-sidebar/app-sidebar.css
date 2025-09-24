@@ -1,0 +1,63 @@
+.collapsed-sidebar {
+  width: 60px !important;
+}
+
+.hover-bg:hover {
+  background-color: lightsteelblue;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.button-menu {
+  color: brown;
+}
+
+.sidebar {
+  width: 250px;
+  background-color: #f8f9fa;
+  height: calc(100vh - 40px);
+  position: fixed;
+  left: 0;
+  overflow-y: auto;
+}
+
+.icon-main {
+  color: chocolate;
+  font-size: 16px;
+}
+.icon-sub {
+  color: brown;
+  font-size: 15px;
+}
+.icon-button {
+  color: darkgoldenrod;
+  font-size: 14px;
+}
+
+.text-main {
+  color: black;
+  font-size: 14px;
+  font-weight: bolder;
+}
+.text-sub {
+  color: black;
+  font-size: 13px;
+  font-weight: bold;
+}
+.text-button {
+  color: black;
+  font-size: 12px;
+  font-style: italic;
+  font-weight: bold;
+}
+
+.bold-icon {
+  font-weight: bold;
+}
+
+.btn-active {
+  background-color: white !important;
+  font-weight: bold;
+}

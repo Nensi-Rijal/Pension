@@ -1,13 +1,49 @@
-/* You can add global styles to this file, and also import other style files */
-.card-bg{
-    background: linear-gradient(135deg, #093a71 0%, #2a8df0 100%);
+.card-bg {
+  background: linear-gradient(135deg, #093a71 0%, #2a8df0 100%);
 }
 
-.icon-block{
-    font-size: 1.5rem;
-    border: 1px solid white;
-    border-radius: 51%;
-    padding-left: 7px;
-    padding-right: 4px;
-    padding-bottom: 3px;
+.icon-block {
+  font-size: 1.5rem;
+  border: 1px solid white;
+  border-radius: 51%;
+  padding-left: 7px;
+  padding-right: 4px;
+  padding-bottom: 3px;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+.v2-loading-shade {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  bottom: 5px;
+  right: 5px;
+  background-color: rgba(0, 0, 0, 0.1);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loading-text {
+  position: absolute; /* Position the text absolutely within the container */
+  top: 5px;
+  left: 5px;
+  bottom: 5px;
+  right: 5px;
+  /* transform: translateX(-50%); */
+  margin-top: 5px; /* Space between spinner and text */
+  color: #000; /* Adjust text color as needed */
+  font-size: 14px; /* Adjust text size as needed */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
 }

@@ -1,18 +1,16 @@
 import { Component, OnInit } from '@angular/core';
-import { Sidebar } from '../layout/sidebar/sidebar';
-import { Navbar } from '../layout/navbar/navbar';
 import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { UserInfo, UserRole } from '../interfaces/user-roles.interface';
-import { RoleService } from '../services/role.service';
-import { AuthService } from '../services/auth.service';
+import { UserInfo, UserRole } from '../../interfaces/user-roles.interface';
+import { AuthService } from '../../services/auth.service';
+import { RoleService } from '../../services/role.service';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [Sidebar, Navbar, RouterOutlet, CommonModule],
+  imports: [RouterOutlet, CommonModule],
   templateUrl: './dashboard.html',
-  styleUrls: ['./dashboard.css']
+  styleUrls: ['./dashboard.css'],
 })
 export class Dashboard implements OnInit {
   sidebarVisible: boolean = true;
@@ -25,7 +23,7 @@ export class Dashboard implements OnInit {
     permissions: [],
     department: 'Loading...',
     userId: 'loading',
-    userType: 'employee'
+    userType: 'employee',
   };
 
   constructor(
@@ -41,7 +39,7 @@ export class Dashboard implements OnInit {
   // --- NEW DATA LOADING LOGIC ---
   private loadCurrentUser(): void {
     const user = this.authService.getCurrentUser();
-    
+
     if (user) {
       this.updateUserInfo(user);
       this.initializeLayoutForUser();
@@ -59,7 +57,7 @@ export class Dashboard implements OnInit {
           console.error('Failed to get current user for dashboard', error);
           this.setDefaultUser();
           this.initializeLayoutForUser();
-        }
+        },
       });
     }
   }
@@ -74,14 +72,20 @@ export class Dashboard implements OnInit {
       permissions: this.roleService.getUserPermissions(userRole),
       department: user.department || 'General',
       userId: user.userId || user.id || 'user',
-      userType: userRole
+      userType: userRole,
     };
   }
 
   private setDefaultUser(): void {
     this.currentUser = {
-      id: 'default', name: 'User', email: 'user@pension.com', role: 'employee',
-      permissions: [], department: 'General', userId: 'default', userType: 'employee'
+      id: 'default',
+      name: 'User',
+      email: 'user@pension.com',
+      role: 'employee',
+      permissions: [],
+      department: 'General',
+      userId: 'default',
+      userType: 'employee',
     };
   }
 
@@ -90,7 +94,7 @@ export class Dashboard implements OnInit {
     this.configureSidebarForRole();
     console.log('Dashboard initialized for user:', this.currentUser.name);
   }
-  
+
   // --- LAYOUT AND ROLE-BASED METHODS (RESTORED & COMPLETE) ---
 
   private configureSidebarForRole(): void {
@@ -123,10 +127,16 @@ export class Dashboard implements OnInit {
   }
 
   private getRoleBasedBodyClasses(): string[] {
-    const classes: string[] = ['dashboard-layout', `role-${this.currentUser.role}`];
-    if (this.roleService.canShowAdminPanel(this.currentUser.role)) classes.push('has-admin-access');
-    if (this.roleService.canManageUsers(this.currentUser.role)) classes.push('can-manage-users');
-    if (this.roleService.canViewReports(this.currentUser.role)) classes.push('can-view-reports');
+    const classes: string[] = [
+      'dashboard-layout',
+      `role-${this.currentUser.role}`,
+    ];
+    if (this.roleService.canShowAdminPanel(this.currentUser.role))
+      classes.push('has-admin-access');
+    if (this.roleService.canManageUsers(this.currentUser.role))
+      classes.push('can-manage-users');
+    if (this.roleService.canViewReports(this.currentUser.role))
+      classes.push('can-view-reports');
     return classes;
   }
 
@@ -141,7 +151,7 @@ export class Dashboard implements OnInit {
       showSearch: roleConfig.showSearch,
       showQuickActions: roleConfig.showQuickActions,
       sidebarCollapsible: this.isSidebarCollapsible(),
-      maxWidth: this.getMaxLayoutWidth()
+      maxWidth: this.getMaxLayoutWidth(),
     };
   }
 
@@ -164,15 +174,18 @@ export class Dashboard implements OnInit {
       '--sidebar-width': this.getSidebarWidth(),
       '--content-padding': this.getContentPadding(),
       '--role-color': this.getRoleColor(),
-      '--layout-max-width': this.getMaxLayoutWidth()
+      '--layout-max-width': this.getMaxLayoutWidth(),
     };
   }
 
   getSidebarWidth(): string {
     switch (this.currentUser.role) {
-      case 'admin': return '280px';
-      case 'pensioner': return '240px';
-      default: return '260px';
+      case 'admin':
+        return '280px';
+      case 'pensioner':
+        return '240px';
+      default:
+        return '260px';
     }
   }
 
@@ -182,10 +195,14 @@ export class Dashboard implements OnInit {
 
   private getRoleColor(): string {
     switch (this.currentUser.role) {
-      case 'admin': return '#dc3545';
-      case 'employee': return '#28a745';
-      case 'pensioner': return '#007bff';
-      default: return '#6c757d';
+      case 'admin':
+        return '#dc3545';
+      case 'employee':
+        return '#28a745';
+      case 'pensioner':
+        return '#007bff';
+      default:
+        return '#6c757d';
     }
   }
 

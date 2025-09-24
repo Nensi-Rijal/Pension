@@ -1,0 +1,101 @@
+<div class="v2-loading-shade" *ngIf="isLoading">
+  <mat-spinner *ngIf="isLoading"></mat-spinner>
+  <span class="loading-text">Loading...</span>
+</div>
+
+<mat-drawer-container class="home-container" autosize>
+  <mat-drawer #drawer class="my-drawer" mode="side" opened>
+    <div class="card border-0 bg-light mb-1 card-header">
+      <div
+        class="card-header border-1 bg-light d-flex align-items-center gap-1"
+      >
+        <!-- <img src="assets/images/CMIS.png" alt="CAS" class="responsive-logo" /> -->
+        <span style="font-weight: bold">Pension Management System</span>
+      </div>
+
+      <div
+        class="card-header border-1 bg-light text-start text-primary fw-bold"
+        style="font-size: 14px"
+      >
+        <div class="d-flex flex-column g-2">
+          <span>प्रयोगकर्ता : {{ userName }}</span>
+          <span>भूमिका : {{ roleName }}</span>
+          <span>आर्थिक बर्ष : {{ fy }}</span>
+        </div>
+      </div>
+
+      <!-- Dashboard Button -->
+      <div class="row mt-1 ms-0 me-0 border-0 bg-transparent">
+        <button
+          class="btn mt-1 mb-1 d-flex align-items-center gap-1"
+          style="background-color: lightskyblue"
+          (click)="loadPage('dashboard', drawer)"
+        >
+          <mat-icon
+            fontIcon="home"
+            style="color: red; margin-left: -5px"
+          ></mat-icon>
+          <span style="font-size: 14px; color: black">Dashboard</span>
+        </button>
+      </div>
+      <mat-divider class="mb-2"></mat-divider>
+      <!-- Bottom Menus -->
+      <app-app-sidebar></app-app-sidebar>
+    </div>
+  </mat-drawer>
+
+  <div class="home-content bg-light">
+    <div class="container-fluid">
+      <div class="row mb-1">
+        <nav class="navbar navbar-light navbar-background">
+          <span
+            class="btn btn-light navbar-background ms-1"
+            (click)="drawer.toggle()"
+          >
+            <mat-icon> format_indent_decrease</mat-icon>
+          </span>
+          <span
+            style="
+              margin-left: 10px;
+              font-size: 15px;
+              font-weight: bold;
+              color: red;
+            "
+            >Pension Management System</span
+          >
+
+          <span class="v2-spacer"></span>
+          <!-- <span class="btn btn-light navbar-background" [matMenuTriggerFor]="setting">
+            <mat-icon color="primary">settings</mat-icon>
+          </span> -->
+          <!-- <mat-menu #setting="matMenu">
+            <span style="font-size: 12px" mat-menu-item (click)="('ne')">
+              नेपाली <mat-icon color="primary">Nepali</mat-icon>
+            </span>
+            <span style="font-size: 12px" mat-menu-item (click)="('en')">
+              English <mat-icon color="primary">English</mat-icon>
+            </span>
+            <span style="font-size: 12px" mat-menu-item> Other <mat-icon>Other</mat-icon> </span>
+          </mat-menu> -->
+          <span
+            class="btn btn-light navbar-background"
+            style="margin-left: 10px; margin-right: 10px"
+            [matMenuTriggerFor]="user"
+          >
+            <mat-icon color="primary">account_circle</mat-icon>
+          </span>
+          <mat-menu #user="matMenu">
+            <!-- <span mat-menu-item (click)="showProfileDialog()"> Profile <mat-icon color="primary">perm_identity</mat-icon></span> -->
+            <!-- <span mat-menu-item (click)="showPasswordChangeDialog()">
+              Password Change <mat-icon color="warn">vpn_key</mat-icon>
+            </span> -->
+            <span mat-menu-item (click)="logout()"
+              >Log Out<mat-icon color="primary">exit_to_app</mat-icon></span
+            >
+          </mat-menu>
+        </nav>
+      </div>
+      <router-outlet> </router-outlet>
+    </div>
+  </div>
+</mat-drawer-container>
