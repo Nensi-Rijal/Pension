@@ -11,7 +11,7 @@ export const routes: Routes = [
   {
     path: 'login',
     // FIX: Use loadComponent for lazy loading.
-    loadComponent: () => import('./auth/login/login').then((m) => m.Login),
+    loadComponent: () => import('./auth/login/login').then((m) => m.LoginComponent),
   },
   {
     path: 'registration',

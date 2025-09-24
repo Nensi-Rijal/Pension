@@ -36,8 +36,6 @@
                     placeholder="Enter your username"
                     [class.is-invalid]="username?.invalid && username?.touched"
                     autocomplete="username"
-                    (blur)="onFieldEntered()"
-                    (keyup.enter)="onFieldEntered()"
                   />
                 </div>
                 @if (username?.invalid && username?.touched) {
@@ -65,8 +63,6 @@
                     placeholder="Enter your password"
                     [class.is-invalid]="password?.invalid && password?.touched"
                     autocomplete="current-password"
-                    (blur)="onFieldEntered()"
-                    (keyup.enter)="onFieldEntered()"
                   />
                   <button
                     class="btn btn-outline-secondary border-start-0"
@@ -91,16 +87,13 @@
               </div>
               <div class="mb-3">
                 <label for="role" class="form-label fw-semibold">Role</label>
-                <select
-                id="role"
-                  [disabled]="!roles || roles.length === 0"
-                  class="custom_select"
+                <ng-select
+                  [items]="roles"
+                  bindLabel="roleNameEng"
+                  bindValue="id"
                   formControlName="roleId"
                 >
-                  <option *ngFor="let role of roles" [value]="role.id">
-                    {{ role.roleNameEng }}
-                  </option>
-                </select>
+                </ng-select>
               </div>
 
               <div
@@ -111,7 +104,6 @@
                     class="form-check-input"
                     type="checkbox"
                     id="rememberMe"
-                    
                   />
                   <label class="form-check-label text-muted" for="rememberMe">
                     Remember me
@@ -128,7 +120,7 @@
                 <button
                   type="submit"
                   class="btn btn-primary btn-lg"
-                  [disabled]="isLoading || loginForm.invalid"
+                  [disabled]="isLoading || loginForm.invalid || !this.loginForm.get('roleId')?.value"
                 >
                   @if (isLoading) {
                   <span

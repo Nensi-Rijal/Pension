@@ -2,68 +2,75 @@ import { Component, OnInit } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
-  ReactiveFormsModule,
   Validators,
+  ReactiveFormsModule,
 } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
 import { CommonModule } from '@angular/common';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { AuthService } from '../../services/auth.service';
+import { Role } from '../../services/interfaces';
+import { debounce, debounceTime, distinctUntilChanged } from 'rxjs';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  // FIX: Cleaned up imports. NgIf and NgClass are removed.
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, NgSelectModule],
   templateUrl: './login.html',
   styleUrls: ['./login.css'],
 })
-export class Login implements OnInit {
+export class LoginComponent implements OnInit {
   loginForm!: FormGroup;
   otpForm!: FormGroup;
+
+  roles: Role[] = [];
+  error: string | null = null;
 
   isLoading = false;
   showOtpModal = false;
   showPassword = false;
+
   loginError = '';
   otpError = '';
   otpMessage = '';
   isNewDevice = false;
-  pendingUsername = '';
-  disabled = true;
-  roles: any = [];
-  public readonly currentYear: number;
+
+  public readonly currentYear = new Date().getFullYear();
 
   constructor(
-    private formBuilder: FormBuilder,
+    private fb: FormBuilder,
     private authService: AuthService,
     private router: Router
-  ) {
-    this.currentYear = new Date().getFullYear();
-  }
+  ) {}
 
   ngOnInit(): void {
     this.initializeForms();
+    this.loginForm.get('roleId')?.disable();
+    this.loginForm.valueChanges.pipe(debounceTime(600),
+  distinctUntilChanged()).subscribe(values => {
+    if(values.username && values.password){
+      this.getRoles({username: values.username, password: values.password});
+    }
+  });
   }
 
   private initializeForms(): void {
-    this.loginForm = this.formBuilder.group({
-      username: ['', [Validators.required]],
+    this.loginForm = this.fb.group({
+      username: ['', Validators.required],
       password: ['', [Validators.required, Validators.minLength(6)]],
-      roleId:  [{ value: 0, disabled: !this.roles || this.roles.length === 0 },[Validators.required]],
+      roleId: [null, Validators.required],
     });
 
-    this.otpForm = this.formBuilder.group({
+    this.otpForm = this.fb.group({
       otpCode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
       username: [''],
-      roleId: [''],
-
+      roleId: [null],
     });
   }
 
-  togglePasswordVisibility(): void {
-    this.showPassword = !this.showPassword;
-  }
-
+  // -------------------------------------------------------------------
+  // LOGIN
+  // -------------------------------------------------------------------
   onLogin(): void {
     if (this.loginForm.invalid) {
       this.markFormGroupTouched(this.loginForm);
@@ -72,27 +79,17 @@ export class Login implements OnInit {
 
     this.isLoading = true;
     this.loginError = '';
+    this.error = null;
 
-    const loginData = {
-      username: this.loginForm.value.username,
-      password: this.loginForm.value.password,
-      roleId: this.loginForm.value.roleId,
-    };
-
-    this.authService.login(loginData).subscribe({
+    this.authService.login(this.loginForm.value).subscribe({
       next: (response) => {
         this.isLoading = false;
-        debugger
-        console.log(response.newDevice)
-        console.log(!response.newDevice)
-        if(response.newDevice){
-          debugger
+        if (response.newDevice) {
           this.showOtpModal = true;
-          this.otpMessage ='OTP has been sent for verification';
-          this.isNewDevice = response.newDevice || false;
-        }
-        else{
-           this.router.navigate(['/dashboard']);
+          this.otpMessage = 'OTP has been sent for verification';
+          this.isNewDevice = true;
+        } else {
+          this.router.navigate(['/dashboard']);
         }
       },
       error: (error) => {
@@ -103,6 +100,9 @@ export class Login implements OnInit {
     });
   }
 
+  // -------------------------------------------------------------------
+  // OTP VERIFICATION
+  // -------------------------------------------------------------------
   onVerifyOtp(): void {
     if (this.otpForm.invalid) {
       this.markFormGroupTouched(this.otpForm);
@@ -114,18 +114,18 @@ export class Login implements OnInit {
 
     const otpData = {
       otpCode: this.otpForm.value.otpCode,
-      username: this.loginForm.get('username')?.value,
-      roleId: Number(this.loginForm.get('roleId')?.value),
+      username: this.loginForm.value.username,
+      roleId: this.loginForm.value.roleId,
     };
+
     this.authService.verifyOtp(otpData).subscribe({
       next: (response) => {
         this.isLoading = false;
-
         if (!response.newDevice) {
           this.showOtpModal = false;
-          this.router.navigate(['dashboard']);
+          this.router.navigate(['/dashboard']);
         } else {
-          this.otpError ='OTP verification failed';
+          this.otpError = 'OTP verification failed';
         }
       },
       error: (error) => {
@@ -140,20 +140,48 @@ export class Login implements OnInit {
     this.showOtpModal = false;
     this.otpForm.reset();
     this.otpError = '';
-    this.isLoading = false;
   }
 
   resendOtp(): void {
-    this.onLogin();
+    this.onLogin(); // Re-triggers login, which re-sends OTP
+  }
+
+  // -------------------------------------------------------------------
+  // ROLE HANDLING
+  // -------------------------------------------------------------------
+  onFieldEntered(): void {
+    const { username, password } = this.loginForm.value;
+    if (username && password) {
+      this.getRoles({ username, password });
+    }
+  }
+
+  private getRoles(roleData: { username: string; password: string }): void {
+    this.authService.getLoggedUserRoles(roleData).subscribe({
+      next: (roles) => {
+        this.roles = roles
+        if (roles.length > 0) {
+        this.loginForm.get('roleId')?.enable();
+      }
+    },
+      error: () => (this.error = 'Failed to fetch roles'),
+    });
+  }
+
+  // -------------------------------------------------------------------
+  // HELPERS
+  // -------------------------------------------------------------------
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
   }
 
   private markFormGroupTouched(formGroup: FormGroup): void {
     Object.keys(formGroup.controls).forEach((key) => {
-      const control = formGroup.get(key);
-      control?.markAsTouched();
+      formGroup.get(key)?.markAsTouched();
     });
   }
 
+  // Form getters for template
   get username() {
     return this.loginForm.get('username');
   }
@@ -162,26 +190,5 @@ export class Login implements OnInit {
   }
   get otpCode() {
     return this.otpForm.get('otpCode');
-  }
-
-  onFieldEntered() {
-    const username = this.loginForm.get('username')?.value;
-    const password = this.loginForm.get('password')?.value;
-    if (username && password) {
-      const roleData = { username, password };
-      this.getRoles(roleData);
-   
-    }
-  }
-
-  getRoles(roleData: { username: string; password: string }) {
-    this.authService.getloggeduserRoles(roleData).subscribe((result) => {
-      this.roles = result;
-         if (!this.roles || this.roles.length === 0) {
-  this.loginForm.get('roleId')?.disable();
-} else {
-  this.loginForm.get('roleId')?.enable();
-}
-    });
   }
 }

@@ -1,88 +1,45 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
+import { tap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { environment } from '../../environments/environment';
-
-interface LoginRequest {
-  username: string;
-  password: string;
-  roleId: number;
-  deviceFingerprint?: string;
-  deviceName?: string;
-  browserInfo?: string;
-  ipAddress?: string;
-}
-
-interface LoginUserRoleRequest {
-  username: string;
-  password: string;
-}
-
-interface LoginResponseData {
-  accessToken?: string;
-  message: string;
-  refreshToken?: string;
-  newDevice?: boolean;
-}
-
-interface RoleResponseData {
-  id: number;
-  roleNameEng: string;
-  roleNameNep: string;
-}
-
-interface OtpVerificationRequest {
-  otpCode: string;
-  username: string;
-  deviceFingerprint?: string;
-  roleId: number
-}
+import {
+  LoginRequest,
+  LoginResponseData,
+  LoginUserRoleRequest,
+  OtpVerificationRequest,
+  Role,
+} from './interfaces';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = `${environment.apiUrl}/auth`
+  private apiUrl = `${environment.apiUrl}/auth`;
+
   private currentUserSubject = new BehaviorSubject<any>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
+
   private isLoggedInSubject = new BehaviorSubject<boolean>(false);
   public isLoggedIn$ = this.isLoggedInSubject.asObservable();
 
-  constructor(
-    private http: HttpClient,
-    private router: Router
-  ) {
-    // On startup, check for existing tokens and user data in local storage
-    const token = this.getToken();
-    const user = localStorage.getItem('currentUser');
-
-    if (token && user) {
-      try {
-        const parsedUser = JSON.parse(user);
-        this.currentUserSubject.next(parsedUser);
-        this.isLoggedInSubject.next(true);
-      } catch (e) {
-        console.error("Failed to parse stored user data, logging out.", e);
-        this.handleLogout(); // Clear corrupt data
-      }
-    }
+  constructor(private http: HttpClient, private router: Router) {
+    this.restoreSession();
   }
 
+  // ================================================
+  // LOGIN / REGISTER / LOGOUT
+  // ================================================
   login(credentials: LoginRequest): Observable<LoginResponseData> {
-    // Generate and attach device-specific information for security
     credentials.deviceFingerprint = this.generateDeviceFingerprint();
     credentials.deviceName = this.getDeviceName();
     credentials.browserInfo = this.getBrowserInfo();
 
-    return this.http.post<LoginResponseData>(`${this.apiUrl}/login`, credentials, {
-      withCredentials: true // Important for session handling
-    }).pipe(
+    return this.http.post<LoginResponseData>(`${this.apiUrl}/login`, credentials).pipe(
       tap(response => {
-        // If login is successful and an access token is provided, handle it
         if (response.accessToken) {
-          this.handleSuccessfulLogin(response);
+          this.storeSession(response);
         }
       })
     );
@@ -91,12 +48,10 @@ export class AuthService {
   verifyOtp(otpData: OtpVerificationRequest): Observable<LoginResponseData> {
     otpData.deviceFingerprint = this.generateDeviceFingerprint();
 
-    return this.http.post<LoginResponseData>(`${this.apiUrl}/otp-verification`, otpData, {
-      withCredentials: true
-    }).pipe(
+    return this.http.post<LoginResponseData>(`${this.apiUrl}/otp-verification`, otpData).pipe(
       tap(response => {
         if (response.accessToken) {
-          this.handleSuccessfulLogin(response);
+          this.storeSession(response);
         }
       })
     );
@@ -107,48 +62,111 @@ export class AuthService {
     registrationData.deviceName = this.getDeviceName();
     registrationData.browserInfo = this.getBrowserInfo();
 
-    return this.http.post<any>(`${this.apiUrl}/register`, registrationData, {
-      withCredentials: true
-    });
+    return this.http.post<any>(`${this.apiUrl}/register`, registrationData);
   }
 
-  private handleSuccessfulLogin(data: LoginResponseData): void {
-    // Store tokens and user data in local storage
-    localStorage.setItem('accessToken', data.accessToken!);
-    localStorage.setItem('refreshToken', data.refreshToken!);
-    // localStorage.setItem('currentUser', JSON.stringify(data.user));
+  logout(): void {
+    this.clearAuthState();
+    this.router.navigate(['/login']);
+  }
 
-    // Update BehaviorSubjects to notify subscribers
-    // this.currentUserSubject.next(data.user);
+
+  // ================================================
+  // ROLES (PUBLIC ENDPOINT)
+  // ================================================
+  getLoggedUserRoles(roleData: LoginUserRoleRequest): Observable<Role[]> {
+    // ⚠️ No auth headers → avoid Invalid JWT
+    return this.http.post<Role[]>(`${this.apiUrl}/my-roles`, roleData);
+  }
+
+  // ================================================
+  // SESSION MANAGEMENT
+  // ================================================
+  private storeSession(data: LoginResponseData): void {
+    localStorage.setItem('accessToken', data.accessToken!);
+    if (data.refreshToken) {
+      localStorage.setItem('refreshToken', data.refreshToken);
+    }
     this.isLoggedInSubject.next(true);
   }
 
-  logout(): Observable<any> {
-    return this.http.post(`${this.apiUrl}/logout`, {}, {
-      withCredentials: true
-    }).pipe(
-      tap(() => {
-        this.handleLogout();
-      })
-    );
+  private restoreSession(): void {
+    const token = this.getToken();
+    if (token) {
+      this.isLoggedInSubject.next(true);
+    }
   }
 
-  private handleLogout(): void {
-    // Clear all session-related data
+  clearAuthState(): void {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('currentUser');
-
     this.currentUserSubject.next(null);
     this.isLoggedInSubject.next(false);
-
-    // Redirect to login page
-    this.router.navigate(['/login']);
   }
 
   getToken(): string | null {
     return localStorage.getItem('accessToken');
   }
+
+  isAuthenticated(): boolean {
+    const token = this.getToken();
+    return !!token && !this.isTokenExpired(token);
+  }
+
+  private isTokenExpired(token: string): boolean {
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return payload.exp * 1000 < Date.now();
+    } catch {
+      return true;
+    }
+  }
+
+  // ================================================
+  // DEVICE FINGERPRINTING (optional, keep it light)
+  // ================================================
+  private generateDeviceFingerprint(): string {
+    const base = [
+      navigator.userAgent,
+      navigator.language,
+      `${screen.width}x${screen.height}`,
+      new Date().getTimezoneOffset(),
+      navigator.platform
+    ].join('|');
+    return this.simpleHash(base);
+  }
+
+  private getDeviceName(): string {
+    const ua = navigator.userAgent;
+    if (ua.includes('Windows')) return 'Windows PC';
+    if (ua.includes('Mac')) return 'Mac';
+    if (ua.includes('Linux')) return 'Linux PC';
+    if (ua.includes('Android')) return 'Android Device';
+    if (ua.includes('iPhone') || ua.includes('iPad')) return 'iOS Device';
+    return 'Unknown Device';
+  }
+
+  private getBrowserInfo(): string {
+    const ua = navigator.userAgent;
+    if (ua.includes('Chrome') && !ua.includes('Edge')) return 'Chrome';
+    if (ua.includes('Safari') && !ua.includes('Chrome')) return 'Safari';
+    if (ua.includes('Firefox')) return 'Firefox';
+    if (ua.includes('Edge')) return 'Edge';
+    return 'Unknown';
+  }
+
+  private simpleHash(str: string): string {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = ((hash << 5) - hash) + str.charCodeAt(i);
+      hash |= 0;
+    }
+    return Math.abs(hash).toString(16);
+  }
+
+
+  ////later on
 
   /**
    * Retrieves the current user data, prioritizing the live BehaviorSubject,
@@ -177,9 +195,14 @@ export class AuthService {
     return null; // No user data available
   }
 
-  /**
-   * Calls the backend to get the latest user details using the current auth token.
-   */
+  private getAuthHeaders(): HttpHeaders {
+    const token = this.getToken();
+    return new HttpHeaders({
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    });
+  }
+
   getCurrentUserFromBackend(): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/user/current`, {
       headers: this.getAuthHeaders()
@@ -198,99 +221,6 @@ export class AuthService {
           this.currentUserSubject.next(response.data);
         }
       })
-    );
-  }
-
-  private getAuthHeaders(): HttpHeaders {
-    const token = this.getToken();
-    return new HttpHeaders({
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json'
-    });
-  }
-
-  isAuthenticated(): boolean {
-    const token = this.getToken();
-    return !!token && !this.isTokenExpired(token);
-  }
-
-  private isTokenExpired(token: string): boolean {
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      return payload.exp * 1000 < Date.now();
-    } catch (e) {
-      return true; // If token is malformed, treat as expired
-    }
-  }
-
-  // ===================================================================
-  // DEVICE FINGERPRINTING
-  // ===================================================================
-
-  private generateDeviceFingerprint(): string {
-    const baseComponents = [
-      navigator.userAgent.substring(0, 100),
-      navigator.language,
-      screen.width + 'x' + screen.height,
-      new Date().getTimezoneOffset(),
-      navigator.platform,
-      this.getBrowserName() + '-' + this.getBrowserVersion()
-    ];
-    return this.simpleHash(baseComponents.join('|'));
-  }
-
-  private getBrowserName(): string {
-    const ua = navigator.userAgent;
-    if (ua.includes('Chrome') && !ua.includes('Edge')) return 'Chrome';
-    if (ua.includes('Safari') && !ua.includes('Chrome')) return 'Safari';
-    if (ua.includes('Firefox')) return 'Firefox';
-    if (ua.includes('Edge')) return 'Edge';
-    return 'Unknown';
-  }
-
-  private getBrowserVersion(): string {
-    const ua = navigator.userAgent;
-    let version = 'unknown';
-
-    if (ua.includes('Chrome') && !ua.includes('Edge')) {
-      version = ua.match(/Chrome\/(\d+)/)?.[1] || 'unknown';
-    } else if (ua.includes('Safari') && !ua.includes('Chrome')) {
-      version = ua.match(/Safari\/(\d+)/)?.[1] || 'unknown';
-    } else if (ua.includes('Firefox')) {
-      version = ua.match(/Firefox\/(\d+)/)?.[1] || 'unknown';
-    }
-
-    return version;
-  }
-
-  private getDeviceName(): string {
-    const ua = navigator.userAgent;
-    if (ua.includes('Windows')) return 'Windows PC';
-    if (ua.includes('Mac')) return 'Mac';
-    if (ua.includes('Linux')) return 'Linux PC';
-    if (ua.includes('Android')) return 'Android Device';
-    if (ua.includes('iPhone') || ua.includes('iPad')) return 'iOS Device';
-    return 'Unknown Device';
-  }
-
-  private getBrowserInfo(): string {
-    return this.getBrowserName();
-  }
-
-  private simpleHash(str: string): string {
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-      const char = str.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
-      hash = hash & hash;
-    }
-    return Math.abs(hash).toString(16).padStart(8, '0').substring(0, 32);
-  }
-
-  getloggeduserRoles(roleData: LoginUserRoleRequest): Observable<RoleResponseData> {
-    return this.http.post<RoleResponseData>(
-      `${this.apiUrl}/my-roles`,
-      roleData
     );
   }
 
