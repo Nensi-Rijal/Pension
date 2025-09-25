@@ -58,4 +58,4 @@ import { MatSelectModule } from '@angular/material/select';
     MatCheckboxModule,
   ],
 })
-export class SharedModule {}
+export class SharedModule { }

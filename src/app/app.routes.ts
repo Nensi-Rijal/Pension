@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-// NEW: Import the functional guard. All other component imports are removed.
 import { authGuard } from './guards/auth.guard';
 import { Dashboard } from './home/dashboard/dashboard';
 import { Home } from './home/home';
@@ -14,7 +13,6 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    // FIX: Use loadComponent for lazy loading.
     loadComponent: () =>
       import('./auth/login/login').then((m) => m.LoginComponent),
   },
@@ -31,13 +29,13 @@ export const routes: Routes = [
       { path: 'dashboard', component: Dashboard },
       { path: 'role-menu-mapping', component: RoleMenuMapping },
       { path: 'users', component: UserList },
-      // {
-      //   path: '',
-      //   loadComponent: () =>
-      //     import('./pages/dashboard-home/dashboard-home').then(
-      //       (m) => m.DashboardHome
-      //     ),
-      // },
+       {
+        path: 'offices',
+        loadComponent: () =>
+          import(
+            './pages/offices/offices.component'
+          ).then((m) => m.OfficesComponent),
+      },
       {
         path: 'change-password',
         loadComponent: () =>

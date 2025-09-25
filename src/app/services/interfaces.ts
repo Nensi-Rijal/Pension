@@ -32,3 +32,25 @@ export interface OtpVerificationRequest {
   deviceFingerprint?: string;
   roleId: number
 }
+
+export interface OfficeTypes{
+id: number;
+name: string;
+description: string;
+}
+
+export interface DistrictList {
+  code: string;
+  name: string;
+  id: number;
+}
+
+export interface officeData{
+  officeTypeId: number,
+  officeCode: string,
+  officeNameNep: string;
+    officeNameEng: string;
+    districtCode:string;
+    remarks: string;
+    status: number
+}

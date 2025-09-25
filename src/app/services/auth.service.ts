@@ -28,9 +28,6 @@ export class AuthService {
     this.restoreSession();
   }
 
-  // ================================================
-  // LOGIN / REGISTER / LOGOUT
-  // ================================================
   login(credentials: LoginRequest): Observable<LoginResponseData> {
     credentials.deviceFingerprint = this.generateDeviceFingerprint();
     credentials.deviceName = this.getDeviceName();
@@ -70,18 +67,10 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
-
-  // ================================================
-  // ROLES (PUBLIC ENDPOINT)
-  // ================================================
   getLoggedUserRoles(roleData: LoginUserRoleRequest): Observable<Role[]> {
-    // ⚠️ No auth headers → avoid Invalid JWT
     return this.http.post<Role[]>(`${this.apiUrl}/my-roles`, roleData);
   }
 
-  // ================================================
-  // SESSION MANAGEMENT
-  // ================================================
   private storeSession(data: LoginResponseData): void {
     localStorage.setItem('accessToken', data.accessToken!);
     if (data.refreshToken) {
@@ -123,9 +112,6 @@ export class AuthService {
     }
   }
 
-  // ================================================
-  // DEVICE FINGERPRINTING (optional, keep it light)
-  // ================================================
   private generateDeviceFingerprint(): string {
     const base = [
       navigator.userAgent,
@@ -167,24 +153,17 @@ export class AuthService {
 
 
   ////later on
-
-  /**
-   * Retrieves the current user data, prioritizing the live BehaviorSubject,
-   * then falling back to local storage.
-   */
   getCurrentUser(): any {
-    // First, try to get the live data
     const stored = this.currentUserSubject.value;
     if (stored) {
       return stored;
     }
 
-    // If no live data, try to get from localStorage as a fallback
     const userJson = localStorage.getItem('currentUser');
     if (userJson) {
       try {
         const user = JSON.parse(userJson);
-        this.currentUserSubject.next(user); // Re-hydrate the subject
+        this.currentUserSubject.next(user); 
         return user;
       } catch (e) {
         console.error('Failed to parse stored user data', e);
@@ -192,7 +171,7 @@ export class AuthService {
       }
     }
 
-    return null; // No user data available
+    return null;
   }
 
   private getAuthHeaders(): HttpHeaders {
@@ -209,10 +188,6 @@ export class AuthService {
     });
   }
 
-  /**
-   * Refreshes the current user's data from the backend and updates local storage
-   * and the BehaviorSubject.
-   */
   refreshCurrentUser(): Observable<any> {
     return this.getCurrentUserFromBackend().pipe(
       tap(response => {

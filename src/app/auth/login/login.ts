@@ -68,9 +68,6 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  // -------------------------------------------------------------------
-  // LOGIN
-  // -------------------------------------------------------------------
   onLogin(): void {
     if (this.loginForm.invalid) {
       this.markFormGroupTouched(this.loginForm);
@@ -79,7 +76,6 @@ export class LoginComponent implements OnInit {
 
     this.isLoading = true;
     this.loginError = '';
-    this.error = null;
 
     this.authService.login(this.loginForm.value).subscribe({
       next: (response) => {
@@ -100,9 +96,6 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  // -------------------------------------------------------------------
-  // OTP VERIFICATION
-  // -------------------------------------------------------------------
   onVerifyOtp(): void {
     if (this.otpForm.invalid) {
       this.markFormGroupTouched(this.otpForm);
@@ -143,12 +136,9 @@ export class LoginComponent implements OnInit {
   }
 
   resendOtp(): void {
-    this.onLogin(); // Re-triggers login, which re-sends OTP
+    this.onLogin();
   }
 
-  // -------------------------------------------------------------------
-  // ROLE HANDLING
-  // -------------------------------------------------------------------
   onFieldEntered(): void {
     const { username, password } = this.loginForm.value;
     if (username && password) {
@@ -168,9 +158,6 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  // -------------------------------------------------------------------
-  // HELPERS
-  // -------------------------------------------------------------------
   togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
   }
@@ -181,7 +168,6 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  // Form getters for template
   get username() {
     return this.loginForm.get('username');
   }

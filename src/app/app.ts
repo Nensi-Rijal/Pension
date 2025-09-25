@@ -11,4 +11,5 @@ import { RouterOutlet } from '@angular/router';
 })
 export class App {
   protected title = 'pension-management-system';
+  
 }

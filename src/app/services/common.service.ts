@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { DistrictList } from './interfaces';
 
 @Injectable({ providedIn: 'root' })
 export class CommonService {
@@ -9,5 +11,9 @@ export class CommonService {
 
   getActiveRoles() {
     return this.http.get<any>(this.apiUrl + `/common/roles/active`);
+  }
+
+  getDistrictList(): Observable<DistrictList[]>{
+    return this.http.get<DistrictList[]>(`${this.apiUrl}/common/district/all`);
   }
 }

@@ -29,9 +29,9 @@
   }
 
   .custom_select:disabled {
-  background-color: #e0e0e0; /* light grey */
-  color: #666;              /* grey text */
-  cursor: not-allowed;      /* show disabled cursor */
+  background-color: #e0e0e0;
+  color: #666;             
+  cursor: not-allowed;      
 }
 
 
@@ -54,14 +54,13 @@
     background: #fff;
     border-radius: 15px;
     width: 100%;
-    /* Made wider for a more substantial feel */
     max-width: 460px;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
     animation: slideUp 0.4s ease-out;
     overflow: hidden;
   }
 
-  /* Added for better header alignment */
+  
   .modal-header-custom {
     display: flex;
     justify-content: space-between;
@@ -70,7 +69,7 @@
     border-bottom: 1px solid #dee2e6;
   }
 
-  /* New Icon Style */
+
   .otp-icon-wrapper {
     display: inline-flex;
     align-items: center;
@@ -83,10 +82,9 @@
     color: #0d6efd;
   }
 
-  /* Enhanced OTP Input */
   .otp-input {
-    letter-spacing: 0.75rem; /* Increased spacing */
-    font-weight: 700; /* Bolder font */
-    font-size: 1.75rem; /* Larger font size */
-    padding-left: 1.75rem !important; /* Center the text correctly with new spacing */
+    letter-spacing: 0.75rem; 
+    font-weight: 700;
+    font-size: 1.75rem; 
+    padding-left: 1.75rem !important;
   }
