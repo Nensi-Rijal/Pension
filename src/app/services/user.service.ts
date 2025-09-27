@@ -3,17 +3,17 @@ import { environment } from "../../environments/environment";
 import { HttpClient } from "@angular/common/http";
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
 
 export class UserService {
-    private apiUrl = environment.apiUrl;
+  private apiUrl = environment.apiUrl;
 
-    constructor(private http: HttpClient) {
-        
-    }
+  constructor(private http: HttpClient) {
 
-    // users 
+  }
+
+  // users 
   getAllUsers() {
     return this.http.get<any>(this.apiUrl + `/users/all/details`);
   }
@@ -30,15 +30,15 @@ export class UserService {
     return this.http.put<any>(this.apiUrl + `/users/${id}`, data);
   }
 
-   updateUserRole(data: any) {
-    return this.http.put<any>(this.apiUrl + `/users/update-user-role`, data);
+  updateUserRole(data: any) {
+    return this.http.post<any>(this.apiUrl + `/users/update-user-role`, data);
   }
 
   updatePassword(data: any) {
     return this.http.post<any>(this.apiUrl + `/users/change-password`, data);
   }
 
-  getAssignedRole(id: number){
+  getAssignedRole(id: number) {
     return this.http.get<any>(this.apiUrl + `/users/${id}/assigned-roles`);
   }
 

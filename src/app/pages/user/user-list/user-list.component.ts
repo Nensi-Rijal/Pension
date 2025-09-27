@@ -9,6 +9,7 @@ import { SharedModule } from '../../../shared/shared-module';
 import { UtilsService } from '../../../services/utils.service';
 import { defaultDialogConfig } from '../../../_configs/default_dialog_config';
 import { UserService } from '../../../services/user.service';
+import { AssignedRolesComponent } from '../assigned-roles/assigned-roles.component';
 
 @Component({
   selector: 'app-user-list',
@@ -82,6 +83,31 @@ export class UserListComponent {
 
   showDialogAdd(id: string, titleText: String, isEdit: boolean): void {
     const dialogRef = this.dialog.open(AddUserComponent, {
+      ...defaultDialogConfig,
+      width: '800px',
+      data: {
+        id: id,
+        isEdit: isEdit,
+        titleText: titleText,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result == 'Save') {
+        this.getAll();
+      }
+    });
+  }
+
+  showAssignedRolesdialog(id: number): void {
+    this.editId = id;
+    this.titleText = 'Update User Assigned Roles';
+    this.isEdit = true;
+    this.showAssignedRolesdialogBox(this.editId, this.titleText, this.isEdit);
+  }
+
+  showAssignedRolesdialogBox(id: string, titleText: String, isEdit: boolean): void {
+    const dialogRef = this.dialog.open(AssignedRolesComponent, {
       ...defaultDialogConfig,
       width: '800px',
       data: {
