@@ -1,0 +1,89 @@
+<div class="v2-loading-shade" *ngIf="isLoading">
+  <mat-spinner *ngIf="isLoading"></mat-spinner>
+  <span class="loading-text">Loading...</span>
+</div>
+<div class="card shadow-lg border-0">
+   <div class="card-header card-bg text-white py-3">
+    <div class="d-flex align-items-center">
+      <div>
+        <p class="mb-0 opacity-75 small">
+          {{ titleText }}
+        </p>
+      </div>
+    </div>
+   </div>
+    <div class="card-body">
+      <form [formGroup]="entryForm">
+      <div class="row">
+        <div class="col-4">
+          <mat-label>Role</mat-label>
+          <ng-select
+            [items]="roleList"
+            bindLabel="name"
+            bindValue="id"
+            formControlName="roleId"
+          >
+          </ng-select>
+        </div>
+
+          <div class="col-4">
+          <mat-label>Office Code</mat-label>
+          <input class="form-control" formControlName="officeCode" />
+        </div>
+
+         <div class="col-4">
+          <mat-label>UserName</mat-label>
+          <input class="form-control" formControlName="username" />
+        </div>
+
+        <div class="col-4">
+          <mat-label>Full Name</mat-label>
+          <input class="form-control" formControlName="fullName" />
+        </div>
+
+      
+
+        <div class="col-4">
+          <mat-label>Phone</mat-label>
+          <input class="form-control" formControlName="mobileNo" type="string" />
+        </div>
+
+        <div class="col-4">
+          <mat-label>Email </mat-label>
+          <input class="form-control" formControlName="email" type="email" />
+        </div>
+
+        <div class="col-4">
+          <mat-label>अवस्था</mat-label>
+          
+          <ng-select
+            [items]="statusList"
+            bindLabel="name"
+            bindValue="id"
+            formControlName="status"
+          >
+          </ng-select>
+        </div>
+        <div class="col-4">
+          <mat-label>अवस्था</mat-label>
+          
+          <ng-select
+            [items]="userGroupList"
+            bindLabel="name"
+            bindValue="id"
+            formControlName="userGroupId"
+          >
+          </ng-select>
+        </div>
+      </div>
+    </form>
+    </div>
+    <div class="card-footer">
+   <div mat-dialog-actions class="mt-2" align="end">
+    <button mat-raised-button color="primary" class="me-3" [disabled]="isLoading || !entryForm.valid" (click)="save()">
+      Save
+    </button>
+    <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>Close</button>
+  </div>
+  </div>
+</div>

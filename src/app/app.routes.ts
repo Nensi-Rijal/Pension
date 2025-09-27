@@ -4,6 +4,8 @@ import { Dashboard } from './home/dashboard/dashboard';
 import { Home } from './home/home';
 import { RoleMenuMapping } from './pages/system/role-menu-mapping/role-menu-mapping';
 import { UserList } from './pages/reports/user-list/user-list';
+import { UserListComponent } from './pages/user/user-list/user-list.component';
+import { OfficeListComponent } from './pages/offices/office-list/office-list.component';
 
 export const routes: Routes = [
   {
@@ -28,14 +30,8 @@ export const routes: Routes = [
     children: [
       { path: 'dashboard', component: Dashboard },
       { path: 'role-menu-mapping', component: RoleMenuMapping },
-      { path: 'users', component: UserList },
-       {
-        path: 'offices',
-        loadComponent: () =>
-          import(
-            './pages/offices/offices.component'
-          ).then((m) => m.OfficesComponent),
-      },
+      { path: 'users', component: UserListComponent },
+       { path: 'offices', component: OfficeListComponent },
       {
         path: 'change-password',
         loadComponent: () =>

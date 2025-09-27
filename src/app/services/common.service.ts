@@ -16,4 +16,12 @@ export class CommonService {
   getDistrictList(): Observable<DistrictList[]>{
     return this.http.get<DistrictList[]>(`${this.apiUrl}/common/district/all`);
   }
+
+   getStatusList(){
+    return this.http.get(`${this.apiUrl}/common/status/all`);
+  }
+
+  getActiveUserGroup(){
+    return this.http.get(`${this.apiUrl}/common/user-groups/active`)
+  }
 }

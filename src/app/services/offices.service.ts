@@ -28,4 +28,8 @@ export class OfficeService {
     updateOffice(id: number, formData: officeData): Observable<any> {
         return this.http.put<any>(`${this.apiUrl}/offices/${id}`, formData)
     }
+
+    getOfficeById(id: number) {
+    return this.http.get<any>(this.apiUrl + `/offices/${id}`);
+  }
 }
