@@ -12,6 +12,7 @@ import { MatMenu, MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
 import { CommonModule } from '@angular/common';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { ChangePasswordComponent } from '../auth/change-password/change-password.component';
 
 @Component({
   selector: 'app-home',
@@ -88,9 +89,9 @@ export class Home {
     this.router.navigate(['/login']);
   }
 
-  // showPasswordChangeDialog(): void {
-  //   this.dialog.open(ChangePasswordComponent, {
-  //     width: '500px',
-  //   });
-  // }
+  showPasswordChangeDialog(): void {
+    this.dialog.open(ChangePasswordComponent, {
+      width: '500px',
+    });
+  }
 }

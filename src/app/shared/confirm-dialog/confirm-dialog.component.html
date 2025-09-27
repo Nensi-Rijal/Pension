@@ -1,0 +1,13 @@
+<div class="dialog-title card-header">
+  <div>सन्देश</div>
+</div>
+<div class="container-fluid dialog-content">
+  <div style="color: red; text-align: center; font-weight: bold; font-size: larger; margin-top: 20px">
+    {{ message }}
+  </div>
+  <mat-divider style="background-color: grey; margin-top: 35px"> </mat-divider>
+  <div mat-dialog-actions align="center">
+    <button mat-raised-button btn-lg color="primary" style="width: 10em" (click)="confirmSave()">Yes</button>
+    <button mat-raised-button btn-lg color="warn" style="width: 10em" (click)="cancelSave()" cdkFocusInitial>No</button>
+  </div>
+</div>
