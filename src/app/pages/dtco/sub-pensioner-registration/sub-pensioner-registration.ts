@@ -28,7 +28,6 @@ interface MainPensioner {
 
 @Component({
   selector: 'app-sub-pensioner-registration',
-  standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './sub-pensioner-registration.html',
   styleUrl:'./sub-pensioner-registration.css'
