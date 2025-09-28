@@ -13,15 +13,26 @@ export class CommonService {
     return this.http.get<any>(this.apiUrl + `/common/roles/active`);
   }
 
-  getDistrictList(): Observable<DistrictList[]>{
+  getDistrictList(): Observable<DistrictList[]> {
     return this.http.get<DistrictList[]>(`${this.apiUrl}/common/district/all`);
   }
 
-   getStatusList(){
+  getStatusList() {
     return this.http.get(`${this.apiUrl}/common/status/all`);
   }
 
-  getActiveUserGroup(){
-    return this.http.get(`${this.apiUrl}/common/user-groups/active`)
+  getActiveUserGroup() {
+    return this.http.get(`${this.apiUrl}/common/user-groups/active`);
+  }
+
+  getActivePensionerTypes() {
+    return this.http.get<any>(this.apiUrl + `/common/pensioner-types/active`);
+  }
+
+  getActivePensionerCategoriesByType(ptCode: string) {
+    return this.http.get<any>(
+      this.apiUrl +
+        `/common/pensioner-categories/active-by-type?ptCode=${ptCode}`
+    );
   }
 }

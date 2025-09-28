@@ -6,6 +6,9 @@ import { RoleMenuMapping } from './pages/system/role-menu-mapping/role-menu-mapp
 import { UserList } from './pages/reports/user-list/user-list';
 import { UserListComponent } from './pages/user/user-list/user-list.component';
 import { OfficeListComponent } from './pages/offices/office-list/office-list.component';
+import { PensionerLevelList } from './pages/system/pensioner-level/pensioner-level-list/pensioner-level-list';
+import { PensionerPostList } from './pages/system/pensioner-post/pensioner-post-list/pensioner-post-list';
+import { PensionerSchemeList } from './pages/system/pensioner-schemes/pensioner-scheme-list/pensioner-scheme-list';
 
 export const routes: Routes = [
   {
@@ -31,7 +34,10 @@ export const routes: Routes = [
       { path: 'dashboard', component: Dashboard },
       { path: 'role-menu-mapping', component: RoleMenuMapping },
       { path: 'users', component: UserListComponent },
-       { path: 'offices', component: OfficeListComponent },
+      { path: 'offices', component: OfficeListComponent },
+      { path: 'pensioner-levels', component: PensionerLevelList },
+      { path: 'pensioner-posts', component: PensionerPostList },
+      { path: 'pensioner-schemes', component: PensionerSchemeList },
       {
         path: 'change-password',
         loadComponent: () =>
