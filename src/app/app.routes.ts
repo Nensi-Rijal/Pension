@@ -9,6 +9,8 @@ import { OfficeListComponent } from './pages/offices/office-list/office-list.com
 import { PensionerLevelList } from './pages/system/pensioner-level/pensioner-level-list/pensioner-level-list';
 import { PensionerPostList } from './pages/system/pensioner-post/pensioner-post-list/pensioner-post-list';
 import { PensionerSchemeList } from './pages/system/pensioner-schemes/pensioner-scheme-list/pensioner-scheme-list';
+import { MainPensionerListComponent } from './pages/pension/main-pensioner-registration/main-pensioner-list/main-pensioner-list.component';
+import { MainPensionerRegistration } from './pages/pension/main-pensioner-registration/main-pensioner-registration';
 
 export const routes: Routes = [
   {
@@ -38,6 +40,8 @@ export const routes: Routes = [
       { path: 'pensioner-levels', component: PensionerLevelList },
       { path: 'pensioner-posts', component: PensionerPostList },
       { path: 'pensioner-schemes', component: PensionerSchemeList },
+      { path: 'main-pensioners', component: MainPensionerListComponent },
+      { path: 'add-main-pensioners', component: MainPensionerRegistration },
       {
         path: 'change-password',
         loadComponent: () =>
