@@ -16,6 +16,10 @@ export class OfficeService {
     return this.http.get<OfficeTypes[]>(`${this.apiUrl}/offices/office-types`);
   }
 
+  getMainBanks(): Observable<OfficeTypes[]> {
+    return this.http.get<OfficeTypes[]>(`${this.apiUrl}/offices/main-banks`);
+  }
+
   getActiveOfficeSummariesByType(type: number) {
     return this.http.get<any>(
       this.apiUrl + `/offices/active/summaries?type=${type}`

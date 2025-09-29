@@ -20,7 +20,7 @@ export interface LoginResponseData {
   newDevice?: boolean;
 }
 
-export interface Role  {
+export interface Role {
   id: number;
   roleNameEng: string;
   roleNameNep: string;
@@ -30,27 +30,21 @@ export interface OtpVerificationRequest {
   otpCode: string;
   username: string;
   deviceFingerprint?: string;
-  roleId: number
+  roleId: number;
 }
 
-export interface OfficeTypes{
-id: number;
-name: string;
-description: string;
-}
-
-export interface DistrictList {
-  code: string;
-  name: string;
+export interface OfficeTypes {
   id: number;
+  name: string;
+  description: string;
 }
 
-export interface officeData{
-  officeTypeId: number,
-  officeCode: string,
+export interface officeData {
+  officeTypeId: number;
+  officeCode: string;
   officeNameNep: string;
-    officeNameEng: string;
-    districtCode:string;
-    remarks: string;
-    status: number
+  officeNameEng: string;
+  districtCode: string;
+  remarks: string;
+  status: number;
 }

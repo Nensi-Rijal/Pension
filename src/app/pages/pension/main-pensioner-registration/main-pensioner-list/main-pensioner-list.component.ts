@@ -1,15 +1,15 @@
 import { Component, ViewChild } from '@angular/core';
-import { MatMenuModule } from '@angular/material/menu';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { MatSort, Sort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { SharedModule } from '../../../../shared/shared-module';
 import { UtilsService } from '../../../../services/utils.service';
 import { Router } from '@angular/router';
+import { MainPensionerService } from '../../../../services/main-pensioner.service';
 
 @Component({
   selector: 'app-main-pensioner-list',
-  imports: [SharedModule, MatMenuModule],
+  imports: [SharedModule],
   templateUrl: './main-pensioner-list.component.html',
   styleUrl: './main-pensioner-list.component.css',
 })
@@ -19,14 +19,22 @@ export class MainPensionerListComponent {
   isEdit = false;
   titleText = '';
   dataSource = new MatTableDataSource<any>();
-  tableColumnNames = ['sn', 'office_name_eng', 'office_name_nep', 'district_name', 'office_type_name', 'office_code', 'status', 'Action'];
+  tableColumnNames = [
+    'sn',
+    'pensionId',
+    'nameNep',
+    'nameEng',
+    'retiredOffice',
+    'retiredDate',
+    'Action',
+  ];
 
   @ViewChild(MatSort)
   sort: MatSort = new MatSort();
 
   constructor(
     private liveAnnouncer: LiveAnnouncer,
-    // private officeService: OfficeService,
+    private mainPensionerService: MainPensionerService,
     private utilsService: UtilsService,
     private router: Router
   ) {}
@@ -49,25 +57,22 @@ export class MainPensionerListComponent {
   }
 
   getAll() {
-    // this.isLoading = true;
-    // this.officeService.getallOfficeData().subscribe({
-    //   next: (data) => {
-    //     console.log(data);
-    //     this.dataSource = new MatTableDataSource<any>(data);
-    //     this.isLoading = false;
-    //   },
-    //   error: (err) => {
-    //     this.isLoading = false;
-    //     this.utilsService.handleError(err);
-    //   },
-    // });
+    this.isLoading = true;
+    this.mainPensionerService.getAllMainPensioners().subscribe({
+      next: (data) => {
+        this.dataSource = new MatTableDataSource<any>(data);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.utilsService.handleError(err);
+      },
+    });
   }
 
-  addNewPension(){
+  addNewPension() {
     this.router.navigate(['/add-main-pensioners']);
   }
 
-  openEdit(id:number){
-
-  }
+  openEdit(id: number) {}
 }

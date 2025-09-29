@@ -55,86 +55,74 @@
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="office_name_eng">
+          <ng-container matColumnDef="pensionId">
             <th
               mat-header-cell
               *matHeaderCellDef
               mat-sort-header
               sortActionDescription="Sort by id"
             >
-              Office Name (Eng)
+              Pension Id
             </th>
             <td mat-cell *matCellDef="let element">
-              {{ element.office_name_eng }}
+              {{ element.pension_id }}
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="office_name_nep">
+          <ng-container matColumnDef="nameNep">
             <th
               mat-header-cell
               *matHeaderCellDef
               mat-sort-header
               sortActionDescription="Sort by id"
             >
-              Office Name (Nep)
+              Name (Nep)
             </th>
             <td mat-cell *matCellDef="let element">
-              {{ element.office_name_nep }}
+              {{ element.name_nep }}
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="district_name">
+          <ng-container matColumnDef="nameEng">
             <th
               mat-header-cell
               *matHeaderCellDef
               mat-sort-header
               sortActionDescription="Sort by id"
             >
-              District Name
+              Name (Eng)
             </th>
             <td mat-cell *matCellDef="let element">
-              {{ element.district_name }}
+              {{ element.name_eng }}
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="office_type_name">
+          <ng-container matColumnDef="retiredOffice">
             <th
               mat-header-cell
               *matHeaderCellDef
               mat-sort-header
               sortActionDescription="Sort by id"
             >
-              Office Type Name
+              Retired Office
             </th>
             <td mat-cell *matCellDef="let element">
-              {{ element.office_type_name }}
+              {{ element.retired_office }}
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="office_code">
+          <ng-container matColumnDef="retiredDate">
             <th
               mat-header-cell
               *matHeaderCellDef
               mat-sort-header
               sortActionDescription="Sort by id"
             >
-              Office Code
+              Retired Date
             </th>
             <td mat-cell *matCellDef="let element">
-              {{ element.office_code }}
+              {{ element.retired_date }}
             </td>
-          </ng-container>
-
-          <ng-container matColumnDef="status">
-            <th
-              mat-header-cell
-              *matHeaderCellDef
-              mat-sort-header
-              sortActionDescription="Sort by id"
-            >
-              Status
-            </th>
-            <td mat-cell *matCellDef="let element">{{ element.status }}</td>
           </ng-container>
 
           <ng-container matColumnDef="Action">
@@ -147,9 +135,9 @@
               >
                 <mat-icon>more_vert</mat-icon>
                 <mat-menu #mainmenu="matMenu">
-                  <button mat-menu-item (click)="openEdit(element.id)">
+                  <!-- <button mat-menu-item (click)="openEdit(element.id)">
                     Edit<mat-icon style="color: green">edit</mat-icon>
-                  </button>
+                  </button> -->
                 </mat-menu>
               </button>
             </td>

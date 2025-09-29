@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { DistrictList } from './interfaces';
 
 @Injectable({ providedIn: 'root' })
 export class CommonService {
@@ -19,8 +18,24 @@ export class CommonService {
     );
   }
 
-  getDistrictList(): Observable<DistrictList[]> {
-    return this.http.get<DistrictList[]>(`${this.apiUrl}/common/district/all`);
+  getAllProvince() {
+    return this.http.get<any>(this.apiUrl + `/common/province/all`);
+  }
+
+  getDistrictList() {
+    return this.http.get<any>(`${this.apiUrl}/common/district/all`);
+  }
+
+  getDistrictsByProvince(provinceCode: string) {
+    return this.http.get<any>(
+      this.apiUrl + `/common/district/filter?provinceCode=${provinceCode}`
+    );
+  }
+
+  getPalikaByDistrict(districtCode: string) {
+    return this.http.get<any>(
+      this.apiUrl + `/common/palika/filter?districtCode=${districtCode}`
+    );
   }
 
   getStatusList() {
@@ -40,5 +55,9 @@ export class CommonService {
       this.apiUrl +
         `/common/pensioner-categories/active-by-type?ptCode=${ptCode}`
     );
+  }
+
+  getAllGenders() {
+    return this.http.get<any>(this.apiUrl + `/common/genders/all`);
   }
 }

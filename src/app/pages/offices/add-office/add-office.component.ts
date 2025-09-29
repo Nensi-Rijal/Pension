@@ -1,5 +1,10 @@
 import { Component, Inject } from '@angular/core';
-import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormGroup,
+  FormBuilder,
+  Validators,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatSelectModule } from '@angular/material/select';
@@ -7,12 +12,17 @@ import { forkJoin } from 'rxjs';
 import { SharedModule } from '../../../shared/shared-module';
 import { CommonService } from '../../../services/common.service';
 import { UtilsService } from '../../../services/utils.service';
-import { DistrictList, OfficeTypes } from '../../../services/interfaces';
 import { OfficeService } from '../../../services/offices.service';
+import { OfficeTypes } from '../../../services/interfaces';
 
 @Component({
   selector: 'app-add-office',
-  imports: [SharedModule, ReactiveFormsModule, MatDividerModule, MatSelectModule],
+  imports: [
+    SharedModule,
+    ReactiveFormsModule,
+    MatDividerModule,
+    MatSelectModule,
+  ],
   templateUrl: './add-office.component.html',
   styleUrl: './add-office.component.css',
 })
@@ -22,8 +32,8 @@ export class AddOfficeComponent {
   editId: any;
   isEdit = false;
   titleText: string = '';
-officesTypes: OfficeTypes[] = [];
-availableDistricts: DistrictList[] = [];
+  officesTypes: OfficeTypes[] = [];
+  availableDistricts: any[] = [];
   roleList: any[] = [];
   statusList: any;
   wardList: any[] = [];
@@ -43,7 +53,7 @@ availableDistricts: DistrictList[] = [];
       officeCode: ['', Validators.required],
       districtCode: ['', Validators.required],
       status: [0, Validators.required],
-      remarks: ['']
+      remarks: [''],
     });
 
     this.editId = dialogData.id;
@@ -54,12 +64,11 @@ availableDistricts: DistrictList[] = [];
   ngOnInit(): void {
     this.loadInitialData();
     this.getOfficeTypes();
-     this.getDistrictList();
+    this.getDistrictList();
     if (this.isEdit) {
       this.getById();
     }
   }
-
 
   private loadInitialData() {
     this.isLoading = true;
@@ -119,21 +128,21 @@ availableDistricts: DistrictList[] = [];
   }
 
   update() {
-
     this.isLoading = true;
-    this.officeService.updateOffice(this.editId, this.entryForm.value).subscribe({
-      next: (data) => {
-        this.utilsService.openSnackBar(data.message);
-        this.isLoading = false;
-        this.dialogRef.close('Save');
-      },
-      error: (err) => {
-        this.utilsService.handleError(err);
-        this.isLoading = false;
-      },
-    });
+    this.officeService
+      .updateOffice(this.editId, this.entryForm.value)
+      .subscribe({
+        next: (data) => {
+          this.utilsService.openSnackBar(data.message);
+          this.isLoading = false;
+          this.dialogRef.close('Save');
+        },
+        error: (err) => {
+          this.utilsService.handleError(err);
+          this.isLoading = false;
+        },
+      });
   }
-
 
   closeDialog() {
     this.dialogRef.close('Close');
@@ -142,12 +151,12 @@ availableDistricts: DistrictList[] = [];
   getOfficeTypes() {
     this.officeService.getOfficeTypes().subscribe((res) => {
       this.officesTypes = res;
-    })
+    });
   }
 
-   getDistrictList() {
+  getDistrictList() {
     this.commonService.getDistrictList().subscribe((res) => {
       this.availableDistricts = res;
-    })
+    });
   }
 }

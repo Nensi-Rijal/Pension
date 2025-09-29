@@ -1,3 +1,8 @@
+<div class="v2-loading-shade" *ngIf="isLoading">
+  <mat-spinner *ngIf="isLoading"></mat-spinner>
+  <span class="loading-text">Loading...</span>
+</div>
+
 <div class="container-fluid">
   <div class="card shadow-lg border-0">
     <div class="card-header card-bg text-white py-3">
@@ -12,31 +17,38 @@
       </div>
     </div>
     <div class="card-body">
-      <!-- information alert starts  -->
-      <div class="alert alert-info border-0 mb-4" role="alert">
-        <div class="d-flex align-items-center">
-          <i class="bi bi-info-circle-fill me-2"></i>
-          <small>
-            <strong>Instructions:</strong> Fill all required fields marked with
-            (*). Upload necessary documents for verification. All data will be
-            verified before pension approval.
-          </small>
-        </div>
-      </div>
       <!-- form start  -->
-      <form
-        [formGroup]="pensionerRegistrationForm"
-        (ngSubmit)="onSubmit()"
-        novalidate
-      >
+      <form [formGroup]="pensionerRegistrationForm" novalidate>
         <!--Basic Info starts-->
-        <div class="card shadow border-0 mb-4">
+        <div class="car d shadow border-0 mb-4">
           <div class="card-header bg-primary text-white">
             <i class="bi bi-card-text me-2"></i> Basic Information
           </div>
           <div class="card-body">
             <div class="row g-3 mb-3">
-              <div class="col-md-3">
+              <div class="col-md-2">
+                <label class="form-label fw-semibold">* Sanket No.</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="sanketNo"
+                  placeholder="Enter Sanket Number"
+                  [class.is-invalid]="isFieldInvalid('sanketNo')"
+                />
+              </div>
+
+              <div class="col-2 mt-4">
+                <button
+                  mat-raised-button
+                  color="primary"
+                  [disabled]="!pensionerRegistrationForm.get('sanketNo')?.value"
+                  (click)="searchWithPisNumber()"
+                >
+                  Search
+                </button>
+              </div>
+
+              <div class="col-md-2">
                 <label class="form-label fw-semibold">* Pension ID</label>
                 <input
                   type="text"
@@ -60,102 +72,55 @@
                   class="form-control"
                   formControlName="panNo"
                   placeholder="PAN Number (if available)"
-                  readonly
                 />
                 <small class="text-muted">PaN No is Empty</small>
               </div>
-              <div class="col-md-3">
-                <label class="form-label fw-semibold">* Sanket No.</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  formControlName="sanketNo"
-                  placeholder="Enter Sanket Number"
-                  [class.is-invalid]="isFieldInvalid('sanketNo')"
-                />
-                <div
-                  *ngIf="isFieldInvalid('sanketNo')"
-                  class="invalid-feedback"
-                >
-                  Sanket number is required
-                </div>
-              </div>
+
               <div class="col-md-3">
                 <label class="form-label fw-semibold">* Type</label>
-                <select
-                  class="form-select"
+                <ng-select
+                  appendTo="body"
+                  [items]="pensionerTypeList"
+                  bindLabel="name"
+                  bindValue="code"
                   formControlName="type"
-                  [class.is-invalid]="isFieldInvalid('type')"
-                >
-                  <option value="">-- Select Type --</option>
-                  <option value="Government Employee">
-                    Government Employee
-                  </option>
-                  <option value="Teacher">Teacher</option>
-                  <option value="Police">Police</option>
-                  <option value="Army">Army</option>
-                  <option value="Health Worker">Health Worker</option>
-                </select>
-                <div *ngIf="isFieldInvalid('type')" class="invalid-feedback">
-                  Type is required
-                </div>
+                  (change)="onPensionerTypeChange()"
+                ></ng-select>
               </div>
+
               <div class="col-md-3">
                 <label class="form-label fw-semibold">* Category</label>
-                <select
-                  class="form-select"
+                <ng-select
+                  appendTo="body"
+                  [items]="pensionerCategoryList"
+                  bindLabel="name"
+                  bindValue="code"
                   formControlName="category"
-                  [class.is-invalid]="isFieldInvalid('category')"
-                >
-                  <option value="">-- Select Category --</option>
-                  <option value="Officer">Officer</option>
-                  <option value="Assistant">Assistant</option>
-                  <option value="Clerk">Clerk</option>
-                  <option value="Teacher">Teacher</option>
-                  <option value="Other">Other</option>
-                </select>
-                <div
-                  *ngIf="isFieldInvalid('category')"
-                  class="invalid-feedback"
-                >
-                  Category is required
-                </div>
+                  (change)="loadPensionerPost()"
+                ></ng-select>
               </div>
-              <div class="col-md-3">
-                <label class="form-label fw-semibold">* Post</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  formControlName="post"
-                  placeholder="Job position"
-                  [class.is-invalid]="isFieldInvalid('post')"
-                />
-                <div *ngIf="isFieldInvalid('post')" class="invalid-feedback">
-                  Post is required
-                </div>
-              </div>
+
               <div class="col-md-3">
                 <label class="form-label fw-semibold">* Level</label>
-                <select
-                  class="form-select"
+                <ng-select
+                  appendTo="body"
+                  [items]="pensionerLevelList"
+                  bindLabel="name"
+                  bindValue="code"
                   formControlName="level"
-                  [class.is-invalid]="isFieldInvalid('level')"
-                >
-                  <option value="">-- Select Level --</option>
-                  <option value="Level 1">Level 1</option>
-                  <option value="Level 2">Level 2</option>
-                  <option value="Level 3">Level 3</option>
-                  <option value="Level 4">Level 4</option>
-                  <option value="Level 5">Level 5</option>
-                  <option value="Level 6">Level 6</option>
-                  <option value="Level 7">Level 7</option>
-                  <option value="Level 8">Level 8</option>
-                  <option value="Level 9">Level 9</option>
-                  <option value="Level 10">Level 10</option>
-                </select>
-                <div *ngIf="isFieldInvalid('level')" class="invalid-feedback">
-                  Level is required
-                </div>
+                  (change)="loadPensionerPost()"
+                ></ng-select>
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label fw-semibold">* Post</label>
+                <ng-select
+                  appendTo="body"
+                  [items]="pensionerPostList"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="post"
+                ></ng-select>
               </div>
             </div>
           </div>
@@ -180,22 +145,7 @@
                   Nepali name is required
                 </div>
               </div>
-              <div class="col-md-3">
-                <label class="form-label fw-semibold">* Gender</label>
-                <select
-                  class="form-select"
-                  formControlName="gender"
-                  [class.is-invalid]="isFieldInvalid('gender')"
-                >
-                  <option value="">-- Select Gender --</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Other">Other</option>
-                </select>
-                <div *ngIf="isFieldInvalid('gender')" class="invalid-feedback">
-                  Gender is required
-                </div>
-              </div>
+
               <div class="col-md-3">
                 <label class="form-label fw-semibold">* Name Eng</label>
                 <input
@@ -209,13 +159,21 @@
                   English name is required
                 </div>
               </div>
+
               <div class="col-md-3">
-                <label class="form-label fw-semibold">Date of Birth</label>
-                <input
-                  type="date"
-                  class="form-control"
-                  formControlName="dateOfBirth"
-                />
+                <label class="form-label fw-semibold">* Gender</label>
+                <ng-select
+                  [items]="genderList"
+                  appendTo="body"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="gender"
+                ></ng-select>
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label fw-semibold">Date of Birth (BS)</label>
+                <input class="form-control" formControlName="dateOfBirth" />
               </div>
             </div>
           </div>
@@ -228,19 +186,40 @@
           <div class="card-body">
             <div class="row g-3 mb-3">
               <div class="col-md-3">
-                <label class="form-label fw-semibold"
-                  >Address - Province/District</label
-                >
-                <select class="form-select" formControlName="provinceDistrict">
-                  <option value="">-- Select Province/District --</option>
-                  <option
-                    *ngFor="let district of availableDistricts"
-                    [value]="district.code"
-                  >
-                    {{ district.name }}
-                  </option>
-                </select>
+                <label class="form-label fw-semibold">Province</label>
+                <ng-select
+                  [items]="provinceList"
+                  appendTo="body"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="province"
+                  (change)="onProvinceChange()"
+                ></ng-select>
               </div>
+
+              <div class="col-md-3">
+                <label class="form-label fw-semibold">District</label>
+                <ng-select
+                  [items]="districtList"
+                  appendTo="body"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="district"
+                  (change)="onDistrictChange()"
+                ></ng-select>
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label fw-semibold">Palika</label>
+                <ng-select
+                  [items]="palikaList"
+                  appendTo="body"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="localLevel"
+                ></ng-select>
+              </div>
+
               <div class="col-md-3">
                 <label class="form-label fw-semibold">Ward No.</label>
                 <input
@@ -252,6 +231,7 @@
                   max="35"
                 />
               </div>
+
               <div class="col-md-3">
                 <label class="form-label fw-semibold">Tole Name</label>
                 <input
@@ -261,15 +241,7 @@
                   placeholder="Tole/Area name"
                 />
               </div>
-              <div class="col-md-3">
-                <label class="form-label fw-semibold">स्थानिय तह</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  formControlName="localLevel"
-                  placeholder="स्थानिय तहको नाम"
-                />
-              </div>
+
               <div class="col-md-3">
                 <label class="form-label fw-semibold">Phone No.</label>
                 <input
@@ -302,10 +274,12 @@
                   placeholder="Office at retirement"
                 />
               </div>
+
               <div class="col-md-3">
-                <label class="form-label fw-semibold">* Retired Date</label>
+                <label class="form-label fw-semibold"
+                  >* Retired Date (BS)</label
+                >
                 <input
-                  type="date"
                   class="form-control"
                   formControlName="retiredDate"
                   [class.is-invalid]="isFieldInvalid('retiredDate')"
@@ -345,29 +319,20 @@
               </div>
               <div class="col-md-3">
                 <label class="form-label fw-semibold">* Pension Scheme</label>
-                <select
-                  class="form-select"
+                <ng-select
+                  appendTo="body"
+                  [items]="pensionerSchemeList"
+                  bindLabel="name"
+                  bindValue="code"
                   formControlName="pensionScheme"
-                  [class.is-invalid]="isFieldInvalid('pensionScheme')"
-                >
-                  <option value="">-- Select Scheme --</option>
-                  <option value="CPS">CPS</option>
-                  <option value="OPS">OPS</option>
-                  <option value="NPS">NPS</option>
-                </select>
-                <div
-                  *ngIf="isFieldInvalid('pensionScheme')"
-                  class="invalid-feedback"
-                >
-                  Pension scheme is required
-                </div>
+                ></ng-select>
               </div>
+
               <div class="col-md-3">
                 <label class="form-label fw-semibold"
                   >* Pension Start Date</label
                 >
                 <input
-                  type="date"
                   class="form-control"
                   formControlName="pensionStartDate"
                   [class.is-invalid]="isFieldInvalid('pensionStartDate')"
@@ -379,13 +344,10 @@
                   Pension start date is required
                 </div>
               </div>
+
               <div class="col-md-3">
                 <label class="form-label fw-semibold">End Date</label>
-                <input
-                  type="date"
-                  class="form-control"
-                  formControlName="endDate"
-                />
+                <input class="form-control" formControlName="endDate" />
               </div>
             </div>
           </div>
@@ -406,6 +368,7 @@
                   placeholder="PAN Number"
                 />
               </div>
+
               <div class="col-md-3">
                 <label class="form-label fw-semibold">Citizenship No.</label>
                 <input
@@ -415,6 +378,7 @@
                   placeholder="Citizenship number"
                 />
               </div>
+
               <div class="col-md-3">
                 <label class="form-label fw-semibold">National ID</label>
                 <input
@@ -436,15 +400,25 @@
             <div class="row g-3 mb-4">
               <div class="col-md-3">
                 <label class="form-label fw-semibold">Bank Name</label>
-                <select class="form-select" formControlName="bankName">
-                  <option value="">-- Select Bank --</option>
-                  <option
-                    *ngFor="let bank of availableBanks"
-                    [value]="bank.code"
-                  >
-                    {{ bank.name }}
-                  </option>
-                </select>
+                <ng-select
+                  appendTo="body"
+                  [items]="mainBankList"
+                  bindLabel="name"
+                  bindValue="id"
+                  formControlName="bankName"
+                  (change)="onMainBankChange()"
+                ></ng-select>
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label fw-semibold">Bank Branch</label>
+                <ng-select
+                  appendTo="body"
+                  [items]="bankBranchList"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="bankBranch"
+                ></ng-select>
               </div>
             </div>
           </div>
@@ -459,7 +433,6 @@
               <div class="col-md-3">
                 <label class="form-label fw-semibold">* Calculation Upto</label>
                 <input
-                  type="date"
                   class="form-control"
                   formControlName="calculationUpto"
                   [class.is-invalid]="isFieldInvalid('calculationUpto')"
@@ -510,7 +483,6 @@
                   >* New Pen Start Date</label
                 >
                 <input
-                  type="date"
                   class="form-control"
                   formControlName="newPenStartDate"
                   [class.is-invalid]="isFieldInvalid('newPenStartDate')"
@@ -588,7 +560,7 @@
           </div>
         </div>
         <!-- FILE UPLOAD information starts  -->
-        <div class="card shadow border-0 mb-4">
+        <!-- <div class="card shadow border-0 mb-4">
           <div class="card-header bg-primary text-white">
             <i class="bi bi-cloud-upload me-2"></i> Document Upload
           </div>
@@ -676,7 +648,7 @@
               </div>
             </div>
           </div>
-        </div>
+        </div> -->
         <div class="d-grid gap-3 d-md-flex justify-content-md-end">
           <button
             type="button"
@@ -687,7 +659,7 @@
             Cancel
           </button>
 
-          <button
+          <!-- <button
             type="button"
             class="btn btn-outline-info px-4 me-md-2"
             (click)="onGenerateVoucher()"
@@ -699,22 +671,12 @@
               *ngIf="isGeneratingVoucher"
               class="spinner-border spinner-border-sm ms-2"
             ></span>
-          </button>
+          </button> -->
 
           <button
-            type="button"
-            class="btn btn-outline-warning px-4 me-md-2"
-            (click)="onCreateNew()"
-            [disabled]="isProcessing"
-          >
-            <i class="bi bi-file-plus me-2"></i>
-            New
-          </button>
-
-          <button
-            type="submit"
             class="btn btn-primary px-4 position-relative"
-            [disabled]="pensionerRegistrationForm.invalid || isProcessing"
+            [disabled]="pensionerRegistrationForm.invalid"
+            (click)="saveMainPensioner()"
           >
             <i class="bi bi-check-circle me-2"></i>
             Save
@@ -727,6 +689,7 @@
       </form>
     </div>
   </div>
+  <!-- <div>{{ pensionerRegistrationForm.value | json }}</div> -->
   <div class="bg-light border-0 py-3">
     <div class="text-muted text-center small">
       <i class="bi bi-shield-check me-1"></i>

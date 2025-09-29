@@ -42,10 +42,13 @@ export const routes: Routes = [
       { path: 'pensioner-levels', component: PensionerLevelList },
       { path: 'pensioner-posts', component: PensionerPostList },
       { path: 'pensioner-schemes', component: PensionerSchemeList },
+      // ------------------------------------------------------------------
+      // Main & Sub Pensioner Setup
       { path: 'main-pensioners', component: MainPensionerListComponent },
       { path: 'add-main-pensioners', component: MainPensionerRegistration },
       { path: 'sub-pensioners', component: SubPensionerListComponent },
       { path: 'add-sub-pensioners', component: SubPensionerRegistration },
+      // ------------------------------------------------------------------
       {
         path: 'change-password',
         loadComponent: () =>
