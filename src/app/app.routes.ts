@@ -9,6 +9,10 @@ import { OfficeListComponent } from './pages/offices/office-list/office-list.com
 import { PensionerLevelList } from './pages/system/pensioner-level/pensioner-level-list/pensioner-level-list';
 import { PensionerPostList } from './pages/system/pensioner-post/pensioner-post-list/pensioner-post-list';
 import { PensionerSchemeList } from './pages/system/pensioner-schemes/pensioner-scheme-list/pensioner-scheme-list';
+import { MainPensionerListComponent } from './pages/pension/main-pensioner-registration/main-pensioner-list/main-pensioner-list.component';
+import { MainPensionerRegistration } from './pages/pension/main-pensioner-registration/main-pensioner-registration';
+import { SubPensionerListComponent } from './pages/dtco/sub-pensioner-registration/sub-pensioner-list/sub-pensioner-list.component';
+import { SubPensionerRegistration } from './pages/dtco/sub-pensioner-registration/sub-pensioner-registration';
 
 export const routes: Routes = [
   {
@@ -38,6 +42,10 @@ export const routes: Routes = [
       { path: 'pensioner-levels', component: PensionerLevelList },
       { path: 'pensioner-posts', component: PensionerPostList },
       { path: 'pensioner-schemes', component: PensionerSchemeList },
+      { path: 'main-pensioners', component: MainPensionerListComponent },
+      { path: 'add-main-pensioners', component: MainPensionerRegistration },
+      { path: 'sub-pensioners', component: SubPensionerListComponent },
+      { path: 'add-sub-pensioners', component: SubPensionerRegistration },
       {
         path: 'change-password',
         loadComponent: () =>
@@ -65,13 +73,6 @@ export const routes: Routes = [
           import('./pages/home/branch-user-transfer/branch-user-transfer').then(
             (m) => m.BranchUserTransfer
           ),
-      },
-      {
-        path: 'sub-pensioner-registration',
-        loadComponent: () =>
-          import(
-            './pages/dtco/sub-pensioner-registration/sub-pensioner-registration'
-          ).then((m) => m.SubPensionerRegistration),
       },
       {
         path: 'voucher-calculation',
