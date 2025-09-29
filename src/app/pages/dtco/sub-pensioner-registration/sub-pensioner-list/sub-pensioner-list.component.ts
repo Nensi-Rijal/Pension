@@ -6,10 +6,13 @@ import { MatTableDataSource } from '@angular/material/table';
 import { SharedModule } from '../../../../shared/shared-module';
 import { UtilsService } from '../../../../services/utils.service';
 import { Router } from '@angular/router';
+import { SubPensionerService } from '../../../../services/sub-pensioner.service';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { MainPensionerService } from '../../../../services/main-pensioner.service';
 
 @Component({
   selector: 'app-sub-pensioner-list',
-  imports: [SharedModule, MatMenuModule],
+  imports: [SharedModule],
   templateUrl: './sub-pensioner-list.component.html',
   styleUrl: './sub-pensioner-list.component.css',
 })
@@ -18,18 +21,25 @@ export class SubPensionerListComponent {
   editId: any;
   isEdit = false;
   titleText = '';
+  mainPensionerInfo: any;
+  searchForm: FormGroup;
+
   dataSource = new MatTableDataSource<any>();
-  tableColumnNames = ['sn', 'office_name_eng', 'office_name_nep', 'district_name', 'office_type_name', 'office_code', 'status', 'Action'];
+  tableColumnNames = ['sn', 'subPensionId', 'nameNep', 'nameEng', 'Action'];
 
   @ViewChild(MatSort)
   sort: MatSort = new MatSort();
 
   constructor(
+    private fb: FormBuilder,
     private liveAnnouncer: LiveAnnouncer,
-    // private officeService: OfficeService,
+    private mainPensionerService: MainPensionerService,
+    private subPensionerService: SubPensionerService,
     private utilsService: UtilsService,
     private router: Router
-  ) {}
+  ) {
+    this.searchForm = this.fb.group({ pensionId: ['', Validators.required] });
+  }
 
   applyFilter(input: HTMLInputElement) {
     const filterValue = input.value;
@@ -44,30 +54,50 @@ export class SubPensionerListComponent {
     }
   }
 
-  ngOnInit(): void {
-    this.getAll();
+  ngOnInit(): void {}
+
+  getDataForPensionId() {
+    const pensionId = this.searchForm.get('pensionId')?.value;
+    if (!pensionId) return;
+
+    this.getMainPensionerInfo(pensionId);
+    this.getAllSubPensionersByPensionId(pensionId);
   }
 
-  getAll() {
-    // this.isLoading = true;
-    // this.officeService.getallOfficeData().subscribe({
-    //   next: (data) => {
-    //     console.log(data);
-    //     this.dataSource = new MatTableDataSource<any>(data);
-    //     this.isLoading = false;
-    //   },
-    //   error: (err) => {
-    //     this.isLoading = false;
-    //     this.utilsService.handleError(err);
-    //   },
-    // });
+  private getMainPensionerInfo(pensionId: string) {
+    this.isLoading = true;
+    this.mainPensionerService.getMainPensionerByPensionId(pensionId).subscribe({
+      next: (data) => {
+        this.mainPensionerInfo = data;
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
-  addNewPension(){
-    this.router.navigate(['/add-sub-pensioners']);
+  private getAllSubPensionersByPensionId(pensionId: string) {
+    this.isLoading = true;
+    this.subPensionerService.getSubPensionersByPensionId(pensionId).subscribe({
+      next: (data) => {
+        this.dataSource = new MatTableDataSource<any>(data);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.utilsService.handleError(err);
+      },
+    });
   }
 
-  openEdit(id:number){
+  addNewPension() {
+    const pensionId = this.searchForm.get('pensionId')?.value;
+    if (!pensionId || !this.mainPensionerInfo) return;
 
+    this.router.navigate([`/add-sub-pensioners/${pensionId}`]);
   }
+
+  openEdit(id: number) {}
 }

@@ -47,7 +47,10 @@ export const routes: Routes = [
       { path: 'main-pensioners', component: MainPensionerListComponent },
       { path: 'add-main-pensioners', component: MainPensionerRegistration },
       { path: 'sub-pensioners', component: SubPensionerListComponent },
-      { path: 'add-sub-pensioners', component: SubPensionerRegistration },
+      {
+        path: 'add-sub-pensioners/:pensionId',
+        component: SubPensionerRegistration,
+      },
       // ------------------------------------------------------------------
       {
         path: 'change-password',
