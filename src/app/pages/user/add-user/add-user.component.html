@@ -3,7 +3,7 @@
   <span class="loading-text">Loading...</span>
 </div>
 <div class="card shadow-lg border-0">
-   <div class="card-header card-bg text-white py-3">
+  <div class="card-header card-bg text-white py-3">
     <div class="d-flex align-items-center">
       <div>
         <p class="mb-0 opacity-75 small">
@@ -11,11 +11,58 @@
         </p>
       </div>
     </div>
-   </div>
-    <div class="card-body">
-      <form [formGroup]="entryForm">
+  </div>
+  <div class="card-body">
+    <form [formGroup]="entryForm">
       <div class="row">
+        <div class="col-6">
+          <mat-label>Full Name</mat-label>
+          <input class="form-control" formControlName="fullName" />
+        </div>
+
+        <div class="col-3">
+          <mat-label>UserName</mat-label>
+          <input class="form-control" formControlName="username" />
+        </div>
+
+        <div class="col-3">
+          <mat-label>Phone</mat-label>
+          <input
+            class="form-control"
+            formControlName="mobileNo"
+            type="string"
+          />
+        </div>
+
         <div class="col-4">
+          <mat-label>Email </mat-label>
+          <input class="form-control" formControlName="email" type="email" />
+        </div>
+
+        <div class="col-2">
+          <mat-label>अवस्था</mat-label>
+          <ng-select
+            [items]="statusList"
+            bindLabel="name"
+            bindValue="id"
+            formControlName="status"
+          >
+          </ng-select>
+        </div>
+
+        <div class="col-2" *ngIf="!isEdit">
+          <mat-label>User Group</mat-label>
+          <ng-select
+            [items]="userGroupList"
+            bindLabel="name"
+            bindValue="id"
+            formControlName="userGroupId"
+            (close)="onUserGroupChange()"
+          >
+          </ng-select>
+        </div>
+
+        <div class="col-4" *ngIf="!isEdit">
           <mat-label>Role</mat-label>
           <ng-select
             [items]="roleList"
@@ -26,64 +73,51 @@
           </ng-select>
         </div>
 
-          <div class="col-4">
-          <mat-label>Office Code</mat-label>
-          <input class="form-control" formControlName="officeCode" />
-        </div>
-
-         <div class="col-4">
-          <mat-label>UserName</mat-label>
-          <input class="form-control" formControlName="username" />
-        </div>
-
-        <div class="col-4">
-          <mat-label>Full Name</mat-label>
-          <input class="form-control" formControlName="fullName" />
-        </div>
-
-      
-
-        <div class="col-4">
-          <mat-label>Phone</mat-label>
-          <input class="form-control" formControlName="mobileNo" type="string" />
-        </div>
-
-        <div class="col-4">
-          <mat-label>Email </mat-label>
-          <input class="form-control" formControlName="email" type="email" />
-        </div>
-
-        <div class="col-4">
-          <mat-label>अवस्था</mat-label>
-          
+        <div class="col-2">
+          <mat-label>Office Type</mat-label>
           <ng-select
-            [items]="statusList"
+            [items]="officeTypeList"
             bindLabel="name"
             bindValue="id"
-            formControlName="status"
+            formControlName="officeTypeId"
+            (close)="onOfficeTypeChange()"
           >
           </ng-select>
         </div>
-        <div class="col-4">
-          <mat-label>अवस्था</mat-label>
-          
+
+        <div class="col-10">
+          <mat-label>Office</mat-label>
           <ng-select
-            [items]="userGroupList"
+            [items]="officeList"
             bindLabel="name"
-            bindValue="id"
-            formControlName="userGroupId"
+            bindValue="code"
+            formControlName="officeCode"
           >
           </ng-select>
         </div>
       </div>
     </form>
-    </div>
-    <div class="card-footer">
-   <div mat-dialog-actions class="mt-2" align="end">
-    <button mat-raised-button color="primary" class="me-3" [disabled]="isLoading || !entryForm.valid" (click)="save()">
-      Save
-    </button>
-    <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>Close</button>
   </div>
+  <div class="card-footer">
+    <div mat-dialog-actions class="mt-2" align="end">
+      <button
+        mat-raised-button
+        color="primary"
+        class="me-3"
+        [disabled]="isLoading || !entryForm.valid"
+        (click)="save()"
+      >
+        Save
+      </button>
+      <button
+        mat-raised-button
+        color="warn"
+        [disabled]="isLoading"
+        (click)="closeDialog()"
+        cdkFocusInitial
+      >
+        Close
+      </button>
+    </div>
   </div>
 </div>

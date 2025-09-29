@@ -1,5 +1,10 @@
 import { Component, Inject } from '@angular/core';
-import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormGroup,
+  FormBuilder,
+  Validators,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatSelectModule } from '@angular/material/select';
@@ -8,10 +13,16 @@ import { SharedModule } from '../../../shared/shared-module';
 import { CommonService } from '../../../services/common.service';
 import { UtilsService } from '../../../services/utils.service';
 import { UserService } from '../../../services/user.service';
+import { OfficeService } from '../../../services/offices.service';
 
 @Component({
   selector: 'app-add-user',
-  imports: [SharedModule, ReactiveFormsModule, MatDividerModule, MatSelectModule],
+  imports: [
+    SharedModule,
+    ReactiveFormsModule,
+    MatDividerModule,
+    MatSelectModule,
+  ],
   templateUrl: './add-user.component.html',
   styleUrl: './add-user.component.css',
 })
@@ -22,6 +33,8 @@ export class AddUserComponent {
   isEdit = false;
   titleText: string = '';
 
+  officeTypeList: any[] = [];
+  officeList: any[] = [];
   roleList: any[] = [];
   statusList: any;
   userGroupList: any;
@@ -31,6 +44,7 @@ export class AddUserComponent {
     private dialogRef: MatDialogRef<AddUserComponent>,
     @Inject(MAT_DIALOG_DATA) public dialogData: any,
     private commonService: CommonService,
+    private officeService: OfficeService,
     private userService: UserService,
     private utilsService: UtilsService
   ) {
@@ -42,6 +56,7 @@ export class AddUserComponent {
       mobileNo: ['', Validators.required],
       email: [''],
       status: [null, Validators.required],
+      officeTypeId: [null, Validators.required],
       officeCode: ['', Validators.required],
     });
 
@@ -64,16 +79,59 @@ export class AddUserComponent {
   private loadInitialData() {
     this.isLoading = true;
     forkJoin([
-      this.commonService.getActiveRoles(),
       this.commonService.getStatusList(),
       this.commonService.getActiveUserGroup(),
+      this.officeService.getOfficeTypes(),
     ]).subscribe({
-      next: ([roleData, statusData, userGroupData]) => {
-        this.roleList = roleData;
+      next: ([statusData, userGroupData, officeTypeData]) => {
         this.statusList = statusData;
-
+        this.officeTypeList = officeTypeData;
         this.userGroupList = userGroupData;
-        // this.wardList.push({ id: 100, name: 'All' });
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
+  }
+
+  onUserGroupChange() {
+    const groupId = this.entryForm.get('userGroupId')?.value;
+    if (!groupId) return;
+
+    this.entryForm.get('roleId')?.setValue(null);
+    this.roleList = [];
+    this.getRolesByUserGroup(groupId);
+  }
+
+  private getRolesByUserGroup(groupId: number) {
+    this.isLoading = true;
+    this.commonService.getActiveRolesByUserGroup(groupId).subscribe({
+      next: (data) => {
+        this.roleList = data;
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
+  }
+
+  onOfficeTypeChange() {
+    const officeTypeId = this.entryForm.get('officeTypeId')?.value;
+    if (!officeTypeId) return;
+
+    this.entryForm.get('officeCode')?.setValue(null);
+    this.officeList = [];
+  }
+
+  private getOfficesByType(typeId: number) {
+    this.isLoading = true;
+    this.officeService.getActiveOfficeSummariesByType(typeId).subscribe({
+      next: (data) => {
+        this.officeList = data;
         this.isLoading = false;
       },
       error: (err) => {
@@ -106,11 +164,6 @@ export class AddUserComponent {
   }
 
   private add() {
-    if (!this.hasWardBeenAssignedForCreator()) {
-      this.utilsService.openSnackBar('Please Assign Ward To Creator Role');
-      return;
-    }
-
     this.isLoading = true;
     this.userService.addUser(this.entryForm.value).subscribe({
       next: (data) => {
@@ -126,11 +179,6 @@ export class AddUserComponent {
   }
 
   update() {
-    if (!this.hasWardBeenAssignedForCreator()) {
-      this.utilsService.openSnackBar('Please Assign Ward To Creator Role');
-      return;
-    }
-
     this.isLoading = true;
     this.userService.updateUser(this.editId, this.entryForm.value).subscribe({
       next: (data) => {
@@ -143,14 +191,6 @@ export class AddUserComponent {
         this.isLoading = false;
       },
     });
-  }
-
-  hasWardBeenAssignedForCreator() {
-    const roleId = this.entryForm.get('roleId')?.value;
-    const wardId = this.entryForm.get('wardId')?.value;
-
-    if (roleId == 2 && !wardId) return false;
-    return true;
   }
 
   closeDialog() {

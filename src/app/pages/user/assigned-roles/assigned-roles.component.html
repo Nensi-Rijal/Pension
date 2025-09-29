@@ -7,17 +7,32 @@
     <div class="d-flex align-items-center">
       <div>
         <p class="mb-0 opacity-75 small">
-          {{ titleText }} for {{ currentusername }}
+          {{ titleText }}: {{ userFullName }} ({{ username }})
         </p>
       </div>
     </div>
   </div>
+
   <div class="card-body">
     <form [formGroup]="entryForm" class="pb-2 mb-3">
       <div class="row">
-        <div class="col-4">
+        <div class="col-2">
+          <mat-label>User Group</mat-label>
+          <ng-select
+            appendTo="body"
+            [items]="userGroupList"
+            bindLabel="name"
+            bindValue="id"
+            formControlName="userGroupId"
+            (change)="onUserGroupChange()"
+          >
+          </ng-select>
+        </div>
+
+        <div class="col-2">
           <mat-label>Role</mat-label>
           <ng-select
+            appendTo="body"
             [items]="roleList"
             bindLabel="name"
             bindValue="id"
@@ -26,145 +41,152 @@
           </ng-select>
         </div>
 
-        <div class="col-4">
-          <mat-label>Office Code</mat-label>
-          <input class="form-control" formControlName="officeCode" />
-        </div>
-
-        <div class="col-4">
-          <mat-label>अवस्था</mat-label>
-
+        <div class="col-2">
+          <mat-label>Office Type</mat-label>
           <ng-select
-            [items]="statusList"
+            appendTo="body"
+            [items]="officeTypeList"
             bindLabel="name"
             bindValue="id"
-            formControlName="status"
+            formControlName="officeTypeId"
+            (change)="onOfficeTypeChange()"
           >
           </ng-select>
         </div>
+
+        <div class="col-5">
+          <mat-label>Office</mat-label>
+          <ng-select
+            appendTo="body"
+            [items]="officeList"
+            bindLabel="name"
+            bindValue="code"
+            formControlName="officeCode"
+          >
+          </ng-select>
+        </div>
+
+        <button
+          mat-icon-button
+          color="primary"
+          class="mt-3"
+          [disabled]="isLoading || !entryForm.valid"
+          (click)="addRole()"
+        >
+          <mat-icon style="color: green">add</mat-icon>
+        </button>
       </div>
     </form>
-    <div class="mat-elevation-z0 mat-elevation mt-3" style="overflow: scroll;">
-        <table
-          mat-table
-          [dataSource]="dataSource"
-          matSort
-          (matSortChange)="announceSortChange($event)"
-        >
-          <ng-container matColumnDef="sn">
-            <th
-              mat-header-cell
-              *matHeaderCellDef
-              mat-sort-header
-              sortActionDescription="Sort by id"
-            >
-              S.N.
-            </th>
-            <td mat-cell *matCellDef="let element; let i = index">
-              {{ i + 1 }}
-            </td>
-          </ng-container>
+    <div class="mat-elevation-z0 mat-elevation mt-3" style="overflow: scroll">
+      <table
+        mat-table
+        [dataSource]="dataSource"
+        matSort
+        (matSortChange)="announceSortChange($event)"
+      >
+        <ng-container matColumnDef="sn">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header
+            sortActionDescription="Sort by id"
+          >
+            S.N.
+          </th>
+          <td mat-cell *matCellDef="let element; let i = index">
+            {{ i + 1 }}
+          </td>
+        </ng-container>
 
-          <ng-container matColumnDef="groupNameNep">
-            <th
-              mat-header-cell
-              *matHeaderCellDef
-              mat-sort-header
-              sortActionDescription="Sort by id"
-            >
-              groupNameNep
-            </th>
-            <td mat-cell *matCellDef="let element">{{ element.groupNameNep }}</td>
-          </ng-container>
+        <ng-container matColumnDef="group">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header
+            sortActionDescription="Sort by id"
+          >
+            User Group
+          </th>
+          <td mat-cell *matCellDef="let element">{{ element.groupNameNep }}</td>
+        </ng-container>
 
-          <ng-container matColumnDef="officeCode">
-            <th
-              mat-header-cell
-              *matHeaderCellDef
-              mat-sort-header
-              sortActionDescription="Sort by id"
-            >
-              officeCode
-            </th>
-            <td mat-cell *matCellDef="let element">
-              {{ element.officeCode }}
-            </td>
-          </ng-container>
+        <ng-container matColumnDef="role">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header
+            sortActionDescription="Sort by id"
+          >
+            Role Name
+          </th>
+          <td mat-cell *matCellDef="let element">
+            {{ element.roleNameEng }}
+          </td>
+        </ng-container>
 
-          <ng-container matColumnDef="roleNameNep">
-            <th
-              mat-header-cell
-              *matHeaderCellDef
-              mat-sort-header
-              sortActionDescription="Sort by id"
-            >
-              status
-            </th>
-            <td mat-cell *matCellDef="let element">
-              {{ element.roleNameNep }}
-            </td>
-          </ng-container>
-          <ng-container matColumnDef="roleNameEng">
-            <th
-              mat-header-cell
-              *matHeaderCellDef
-              mat-sort-header
-              sortActionDescription="Sort by id"
-            >
-              roleNameEng
-            </th>
-            <td mat-cell *matCellDef="let element">{{ element.roleNameEng }}</td>
-          </ng-container>
+        <ng-container matColumnDef="officeCode">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header
+            sortActionDescription="Sort by id"
+          >
+            Office Code
+          </th>
+          <td mat-cell *matCellDef="let element">
+            {{ element.officeCode }}
+          </td>
+        </ng-container>
 
-          <ng-container matColumnDef="officeNameNep">
-            <th
-              mat-header-cell
-              *matHeaderCellDef
-              mat-sort-header
-              sortActionDescription="Sort by id"
-            >
-              officeNameNep
-            </th>
-            <td mat-cell *matCellDef="let element">{{ element.officeNameNep }}</td>
-          </ng-container>
+        <ng-container matColumnDef="officeName">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header
+            sortActionDescription="Sort by id"
+          >
+            Office
+          </th>
+          <td mat-cell *matCellDef="let element">
+            {{ element.officeNameNep }}
+          </td>
+        </ng-container>
 
-            <ng-container matColumnDef="statusNameNep">
-            <th
-              mat-header-cell
-              *matHeaderCellDef
-              mat-sort-header
-              sortActionDescription="Sort by id"
+        <ng-container matColumnDef="Action">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header
+            sortActionDescription="Sort by id"
+          >
+            Action
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <button
+              mat-icon-button
+              color="primary"
+              class="mt-3"
+              (click)="removeRole(element)"
             >
-              statusNameNep
-            </th>
-            <td mat-cell *matCellDef="let element">
-              {{ element.statusNameNep }}
-            </td>
-          </ng-container>
+              <mat-icon style="color: red">delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
 
-          <tr
-            style="font-weight: bold; height: inherit"
-            mat-header-row
-            *matHeaderRowDef="tableColumnNames; sticky: true"
-          ></tr>
-          <tr mat-row *matRowDef="let row; columns: tableColumnNames"></tr>
-          <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell" colspan="9"></td>
-          </tr>
-        </table>
-      </div>
+        <tr
+          style="font-weight: bold; height: inherit"
+          mat-header-row
+          *matHeaderRowDef="tableColumnNames; sticky: true"
+        ></tr>
+        <tr mat-row *matRowDef="let row; columns: tableColumnNames"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" colspan="9"></td>
+        </tr>
+      </table>
+    </div>
   </div>
   <div class="card-footer">
     <div mat-dialog-actions class="mt-2" align="end">
-      <button
-        mat-raised-button
-        color="primary"
-        class="me-3"
-        [disabled]="isLoading || !entryForm.valid"
-        (click)="save()"
-      >
-        Save
-      </button>
       <button
         mat-raised-button
         color="warn"

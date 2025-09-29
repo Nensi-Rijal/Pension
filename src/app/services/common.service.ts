@@ -13,6 +13,12 @@ export class CommonService {
     return this.http.get<any>(this.apiUrl + `/common/roles/active`);
   }
 
+  getActiveRolesByUserGroup(userGroupId: number) {
+    return this.http.get<any>(
+      this.apiUrl + `/common/roles/active?groupId=${userGroupId}`
+    );
+  }
+
   getDistrictList(): Observable<DistrictList[]> {
     return this.http.get<DistrictList[]>(`${this.apiUrl}/common/district/all`);
   }

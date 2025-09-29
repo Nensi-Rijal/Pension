@@ -1,5 +1,4 @@
 import { Component, ViewChild } from '@angular/core';
-import { MatMenuModule } from '@angular/material/menu';
 import { AddUserComponent } from '../add-user/add-user.component';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { MatDialog } from '@angular/material/dialog';
@@ -13,7 +12,7 @@ import { AssignedRolesComponent } from '../assigned-roles/assigned-roles.compone
 
 @Component({
   selector: 'app-user-list',
-  imports: [SharedModule, MatMenuModule],
+  imports: [SharedModule],
   templateUrl: './user-list.component.html',
   styleUrl: './user-list.component.css',
 })
@@ -23,7 +22,15 @@ export class UserListComponent {
   isEdit = false;
   titleText = '';
   dataSource = new MatTableDataSource<any>();
-  tableColumnNames = ['sn', 'username', 'office_name_nep', 'status_name_nep', 'group_name_nep', 'mobile_no', 'email', 'Action'];
+  tableColumnNames = [
+    'sn',
+    'username',
+    'fullName',
+    'office_name_nep',
+    'mobile_no',
+    'status_name_nep',
+    'Action',
+  ];
 
   @ViewChild(MatSort)
   sort: MatSort = new MatSort();
@@ -52,7 +59,7 @@ export class UserListComponent {
     this.getAll();
   }
 
-  getAll() {
+  private getAll() {
     this.isLoading = true;
     this.userService.getAllUsers().subscribe({
       next: (data) => {
@@ -84,7 +91,7 @@ export class UserListComponent {
   showDialogAdd(id: string, titleText: String, isEdit: boolean): void {
     const dialogRef = this.dialog.open(AddUserComponent, {
       ...defaultDialogConfig,
-      width: '800px',
+      width: '75vw',
       data: {
         id: id,
         isEdit: isEdit,
@@ -99,21 +106,39 @@ export class UserListComponent {
     });
   }
 
-  showAssignedRolesdialog(id: number): void {
+  showAssignedRolesdialog(
+    id: number,
+    fullName: string,
+    username: string
+  ): void {
     this.editId = id;
-    this.titleText = 'Update User Assigned Roles';
+    this.titleText = 'Manage Roles';
     this.isEdit = true;
-    this.showAssignedRolesdialogBox(this.editId, this.titleText, this.isEdit);
+    this.showAssignedRolesdialogBox(
+      this.editId,
+      this.titleText,
+      this.isEdit,
+      fullName,
+      username
+    );
   }
 
-  showAssignedRolesdialogBox(id: string, titleText: String, isEdit: boolean): void {
+  showAssignedRolesdialogBox(
+    id: string,
+    titleText: String,
+    isEdit: boolean,
+    fullName: string,
+    username: string
+  ): void {
     const dialogRef = this.dialog.open(AssignedRolesComponent, {
       ...defaultDialogConfig,
-      width: '800px',
+      width: '75vw',
       data: {
         id: id,
         isEdit: isEdit,
         titleText: titleText,
+        fullName: fullName,
+        username: username,
       },
     });
 
