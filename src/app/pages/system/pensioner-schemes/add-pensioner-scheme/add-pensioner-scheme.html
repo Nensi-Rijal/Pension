@@ -3,10 +3,10 @@
   <span class="loading-text">Loading...</span>
 </div>
 <div class="card shadow-lg border-0">
-  <div class="card-header card-bg text-white py-3">
+  <div class="card-header card-bg text-white py-2">
     <div class="d-flex align-items-center">
       <div>
-        <p class="mb-0 opacity-75 small">
+        <p class="mb-0 larger fw-bold">
           {{ titleText }}
         </p>
       </div>
@@ -15,65 +15,44 @@
   <div class="card-body">
     <form [formGroup]="entryForm">
       <div class="row">
-        <div class="col-4">
-          <mat-label>Pensioner Type</mat-label>
-          <ng-select
-            appendTo="body"
-            [items]="pensionerTypeList"
-            bindLabel="name"
-            bindValue="code"
-            formControlName="typeCode"
-          >
+        <div class="col-3">
+          <label>Pensioner Type</label>
+          <ng-select appendTo="body" [items]="pensionerTypeList" bindLabel="name" bindValue="code"
+            formControlName="typeCode">
           </ng-select>
         </div>
 
-        <div class="col-4">
-          <mat-label>Scheme Code</mat-label>
+        <div class="col-2">
+          <label>Scheme Code</label>
           <input class="form-control" formControlName="schemeCode" />
         </div>
 
-        <div class="col-4">
-          <mat-label>Scheme Name Nep</mat-label>
+        <div class="col-7">
+          <label>Scheme Name Nep</label>
           <input class="form-control" formControlName="schemeNameNep" />
         </div>
 
-        <div class="col-4">
-          <mat-label>Scheme Name Eng</mat-label>
+        <div class="col-7">
+          <label>Scheme Name Eng</label>
           <input class="form-control" formControlName="schemeNameEng" />
         </div>
 
-        <div class="col-4">
-          <mat-label>अवस्था</mat-label>
-          <ng-select
-            [items]="statusList"
-            bindLabel="name"
-            bindValue="id"
-            formControlName="status"
-          >
+        <div class="col-5">
+          <label>Status</label>
+          <ng-select [items]="statusList" bindLabel="name" bindValue="id" formControlName="status">
           </ng-select>
         </div>
       </div>
     </form>
   </div>
-  <div class="card-footer">
-    <div mat-dialog-actions class="mt-2" align="end">
-      <button
-        mat-raised-button
-        color="primary"
-        class="me-3"
-        [disabled]="isLoading || !entryForm.valid"
-        (click)="save()"
-      >
+    <div class="card-footer">
+    <div mat-dialog-actions class="mt-1" align="end">
+      <button mat-raised-button color="primary" class="me-1" [disabled]="isLoading || !entryForm.valid"
+        (click)="save()"> <mat-icon>save</mat-icon>
         Save
       </button>
-      <button
-        mat-raised-button
-        color="warn"
-        [disabled]="isLoading"
-        (click)="closeDialog()"
-        cdkFocusInitial
-      >
-        Close
+      <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>
+        Close <mat-icon>close</mat-icon>
       </button>
     </div>
   </div>

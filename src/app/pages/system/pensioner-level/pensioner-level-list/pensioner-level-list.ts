@@ -6,12 +6,13 @@ import { MatTableDataSource } from '@angular/material/table';
 import { MatSort, Sort } from '@angular/material/sort';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { MatDialog } from '@angular/material/dialog';
-import { UtilsService } from '../../../../services/utils.service';
-import { PensionerLevelService } from '../../../../services/pensioner-level.service';
+import { UtilsService } from '../../../../_services/utils.service';
+import { PensionerLevelService } from '../../../../_services/pensioner-level.service';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-pensioner-level-list',
-  imports: [SharedModule],
+  imports: [SharedModule,CommonModule],
   templateUrl: './pensioner-level-list.html',
   styleUrl: './pensioner-level-list.css',
 })
@@ -89,7 +90,7 @@ export class PensionerLevelList {
   showDialogAdd(id: string, titleText: String, isEdit: boolean): void {
     const dialogRef = this.dialog.open(AddPensionerLevel, {
       ...defaultDialogConfig,
-      width: '800px',
+      width: '60vw',
       data: {
         id: id,
         isEdit: isEdit,

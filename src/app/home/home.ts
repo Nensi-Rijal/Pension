@@ -3,8 +3,8 @@ import { AppSidebar } from './app-sidebar/app-sidebar';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
-import { UtilsService } from '../services/utils.service';
-import { CommonService } from '../services/common.service';
+import { UtilsService } from '../_services/utils.service';
+import { CommonService } from '../_services/common.service';
 import { MatDialog } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -13,6 +13,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { CommonModule } from '@angular/common';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ChangePasswordComponent } from '../auth/change-password/change-password.component';
+
 
 @Component({
   selector: 'app-home',
@@ -27,8 +28,8 @@ import { ChangePasswordComponent } from '../auth/change-password/change-password
     MatIconModule,
     MatMenuModule,
     MatDividerModule,
-    AppSidebar,
-  ],
+    AppSidebar
+],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -37,8 +38,8 @@ export class Home {
   isLoading = false;
   roleName: string | null = null;
   userName: string | null = null;
+  officeName: string | null = null;
   isSidebarCollapsed = false;
-  fy: any;
   officeDetail: any;
 
   constructor(
@@ -48,9 +49,9 @@ export class Home {
     private commonService: CommonService,
     private utilsService: UtilsService
   ) {
-    this.roleName = sessionStorage.getItem('USER_ROLE');
-    this.userName = sessionStorage.getItem('USERNAME');
-    this.fy = sessionStorage.getItem('FY');
+    this.roleName = 'Root';
+    this.userName = 'Root';
+    this.officeName='Pension Management Office'
   }
 
   ngOnInit(): void {

@@ -1,0 +1,13 @@
+.small-icon-button {
+  width: 24px !important;   /* shrink button size */
+  height: 24px !important;
+  line-height: 24px !important;
+  padding: 0 !important;
+}
+
+.small-icon-button .mat-icon {
+  font-size: 15px !important; /* shrink icon size */
+  width: 15px !important;
+  height: 15px !important;
+  line-height: 15px !important;
+}

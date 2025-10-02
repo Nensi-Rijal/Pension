@@ -1,3 +1,5 @@
+
+
 <ul class="list-unstyled">
   <li *ngFor="let main of menus">
     <div
@@ -7,11 +9,11 @@
       <div class="d-flex align-items-center">
         <i class="bi {{ main.menu_main_icon }} icon-main me-2"></i>
         <span class="text-main" *ngIf="!isCollapsed">{{
-          main.menu_main_name_nep
+          main.menu_main_name_eng
         }}</span>
       </div>
       <i
-        class="bi bold-icon"
+        class="bi bold-icon text-light"
         *ngIf="!isCollapsed"
         [ngClass]="{
           'bi-chevron-down': openMainMenu === main.id,
@@ -32,10 +34,10 @@
         >
           <div class="text-sub">
             <i class=" bi {{ sub.menu_sub_icon }} icon-sub me-2"></i>
-            {{ sub.menu_sub_name_nep }}
+            {{ sub.menu_sub_name_eng }}
           </div>
           <i
-            class="bi"
+            class="bi text-light"
             [ngClass]="{
               'bi-chevron-down': openSubMenu === sub.id,
               'bi-chevron-right': openSubMenu !== sub.id
@@ -55,7 +57,7 @@
               class="text-button"
             >
               <i class="me-1 bi {{ btn.menu_button_icon }} icon-button"></i>
-              {{ btn.menu_button_name_nep }}
+              {{ btn.menu_button_name_eng }}
             </div>
           </li>
         </ul>

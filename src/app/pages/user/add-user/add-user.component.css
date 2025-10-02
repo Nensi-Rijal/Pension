@@ -1,0 +1,10 @@
+ng-select {
+  font-size: 13px;
+}
+ng-option {
+  font-size: 13px;
+}
+
+.ng-dropdown-panel {
+  margin-bottom: 5px; /* space between control and dropdown */
+}

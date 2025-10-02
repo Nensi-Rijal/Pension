@@ -2,31 +2,86 @@
   <mat-spinner *ngIf="isLoading"></mat-spinner>
   <span class="loading-text">Loading...</span>
 </div>
+
 <div class="card shadow-lg border-0">
-  <div class="card-header card-bg text-white py-3">
+  <div class="card-header card-bg text-white py-2">
     <div class="d-flex align-items-center">
       <div>
-        <p class="mb-0 opacity-75 small">
+        
+        <p class="mb-0 larger fw-bold">
           {{ titleText }}
         </p>
+        
       </div>
     </div>
   </div>
   <div class="card-body">
     <form [formGroup]="entryForm">
       <div class="row">
+        <div class="col-2">
+          <label>User Group*</label>
+          <ng-select
+            [items]="userGroupList"
+            bindLabel="name"
+            bindValue="id"
+             appendTo="body"
+            formControlName="userGroupId"
+            (close)="onUserGroupChange()"
+          >
+          </ng-select>
+        </div>
+
+        <div class="col-2">
+          <label>Role*</label>
+          <ng-select
+            [items]="roleList"
+            bindLabel="name"
+            bindValue="id"
+             appendTo="body"
+            formControlName="roleId"
+          >
+          </ng-select>
+        </div>
+
+        <div class="col-2">
+          <label>Office Type*</label>
+          <ng-select
+            [items]="officeTypeList"
+            bindLabel="name"
+            bindValue="id"
+             appendTo="body"
+            formControlName="officeTypeId"
+            (close)="onOfficeTypeChange()"
+          >
+          </ng-select>
+        </div>
+
         <div class="col-6">
-          <mat-label>Full Name</mat-label>
+          <label>Office*</label>
+          <ng-select
+            [items]="officeList"
+            bindLabel="name"
+            bindValue="code"
+            appendTo="body"
+            placeholder="Select office name"
+           
+            formControlName="officeCode"
+          >
+          </ng-select>
+        </div>
+
+         <div class="col-3">
+          <label>UserName*</label>
+          <input class="form-control" formControlName="username" />
+        </div>
+
+        <div class="col-6">
+          <label>Full Name*</label>
           <input class="form-control" formControlName="fullName" />
         </div>
 
         <div class="col-3">
-          <mat-label>UserName</mat-label>
-          <input class="form-control" formControlName="username" />
-        </div>
-
-        <div class="col-3">
-          <mat-label>Phone</mat-label>
+          <label>Mobile*</label>
           <input
             class="form-control"
             formControlName="mobileNo"
@@ -35,87 +90,47 @@
         </div>
 
         <div class="col-4">
-          <mat-label>Email </mat-label>
+          <label>Email </label>
           <input class="form-control" formControlName="email" type="email" />
         </div>
 
         <div class="col-2">
-          <mat-label>अवस्था</mat-label>
+          <label>अवस्था*</label>
           <ng-select
             [items]="statusList"
             bindLabel="name"
             bindValue="id"
+             appendTo="body"
             formControlName="status"
           >
           </ng-select>
         </div>
 
-        <div class="col-2" *ngIf="!isEdit">
-          <mat-label>User Group</mat-label>
-          <ng-select
-            [items]="userGroupList"
-            bindLabel="name"
-            bindValue="id"
-            formControlName="userGroupId"
-            (close)="onUserGroupChange()"
-          >
-          </ng-select>
-        </div>
-
-        <div class="col-4" *ngIf="!isEdit">
-          <mat-label>Role</mat-label>
-          <ng-select
-            [items]="roleList"
-            bindLabel="name"
-            bindValue="id"
-            formControlName="roleId"
-          >
-          </ng-select>
-        </div>
-
-        <div class="col-2">
-          <mat-label>Office Type</mat-label>
-          <ng-select
-            [items]="officeTypeList"
-            bindLabel="name"
-            bindValue="id"
-            formControlName="officeTypeId"
-            (close)="onOfficeTypeChange()"
-          >
-          </ng-select>
-        </div>
-
-        <div class="col-10">
-          <mat-label>Office</mat-label>
-          <ng-select
-            [items]="officeList"
-            bindLabel="name"
-            bindValue="code"
-            formControlName="officeCode"
-          >
-          </ng-select>
-        </div>
+        
       </div>
     </form>
   </div>
   <div class="card-footer">
-    <div mat-dialog-actions class="mt-2" align="end">
+    <div mat-dialog-actions class="mt-1" align="end">
       <button
         mat-raised-button
         color="primary"
-        class="me-3"
+        class="me-1"
         [disabled]="isLoading || !entryForm.valid"
         (click)="save()"
       >
+      <mat-icon> save </mat-icon>
         Save
       </button>
       <button
+      
         mat-raised-button
         color="warn"
         [disabled]="isLoading"
         (click)="closeDialog()"
         cdkFocusInitial
       >
+      <mat-icon> close </mat-icon>
         Close
       </button>
     </div>

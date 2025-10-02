@@ -8,17 +8,18 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { CommonService } from '../../../services/common.service';
-import { MenuService } from '../../../services/menu.service';
-import { UtilsService } from '../../../services/utils.service';
+import { CommonService } from '../../../_services/common.service';
+import { MenuService } from '../../../_services/menu.service';
+import { UtilsService } from '../../../_services/utils.service';
 import { MatSort, Sort } from '@angular/material/sort';
 import { forkJoin } from 'rxjs';
 import { MatTableDataSource } from '@angular/material/table';
 import { SharedModule } from '../../../shared/shared-module';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-role-menu-mapping',
-  imports: [SharedModule],
+  imports: [SharedModule,CommonModule],
   templateUrl: './role-menu-mapping.html',
   styleUrl: './role-menu-mapping.css',
 })

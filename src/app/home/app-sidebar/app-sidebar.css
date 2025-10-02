@@ -3,7 +3,7 @@
 }
 
 .hover-bg:hover {
-  background-color: lightsteelblue;
+  background-color: lightseagreen;
 }
 
 .cursor-pointer {
@@ -11,12 +11,12 @@
 }
 
 .button-menu {
-  color: brown;
+  color: white;
 }
 
 .sidebar {
   width: 250px;
-  background-color: #f8f9fa;
+  background-color: black;
   height: calc(100vh - 40px);
   position: fixed;
   left: 0;
@@ -37,17 +37,17 @@
 }
 
 .text-main {
-  color: black;
+  color: white;
   font-size: 14px;
   font-weight: bolder;
 }
 .text-sub {
-  color: black;
+  color: white;
   font-size: 13px;
   font-weight: bold;
 }
 .text-button {
-  color: black;
+  color: white;
   font-size: 12px;
   font-style: italic;
   font-weight: bold;
@@ -58,6 +58,6 @@
 }
 
 .btn-active {
-  background-color: white !important;
+  background-color:blue !important;
   font-weight: bold;
 }

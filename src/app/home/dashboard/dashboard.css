@@ -32,3 +32,349 @@
   top: 0;
   z-index: 999;
 }
+
+ .dashboard-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+  }
+
+  .dashboard-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .main-content {
+    flex: 1;
+    overflow-y: auto;
+    transition: all 0.3s ease;
+    background-color: var(--bs-gray-50);
+  }
+
+  .content-wrapper {
+    min-height: calc(100vh - 60px);
+    padding: 1rem;
+  }
+
+  /* --- Role-Specific Layout Adjustments --- */
+
+  /* Admin Layout - Full width, dense information */
+  .role-admin .content-wrapper {
+    max-width: 100%;
+    padding: 0.75rem;
+  }
+
+  .role-admin .main-content {
+    background-color: var(--bs-gray-100);
+  }
+
+  /* Employee Layout - Standard professional layout */
+  .role-employee .content-wrapper {
+    max-width: 100%;
+    padding: 1rem;
+  }
+
+  /* Pensioner Layout - Simplified, accessible layout */
+  .role-pensioner .content-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+
+  .role-pensioner .main-content {
+    background-color: var(--bs-white);
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  /* Future Role Layouts (uncomment as needed) */
+  /*
+.role-section_officer .content-wrapper {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.role-validator .content-wrapper,
+.role-checker .content-wrapper {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0.875rem;
+}
+
+.role-bank_admin .content-wrapper,
+.role-bank_officer .content-wrapper {
+  max-width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.role-manager .content-wrapper {
+  max-width: 100%;
+  padding: 1rem;
+}
+
+.role-auditor .content-wrapper {
+  max-width: 100%;
+  padding: 0.75rem;
+  font-family: 'Courier New', monospace;
+}
+
+.role-senior_employee .content-wrapper {
+  max-width: 1350px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.role-report_viewer .content-wrapper {
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+*/
+
+  /* --- Sidebar Visibility States --- */
+  .dashboard-content.sidebar-visible .main-content {
+    margin-left: 0;
+  }
+
+  .dashboard-content.sidebar-hidden .main-content {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  /* --- Role-Based Notifications --- */
+  .role-notifications {
+    margin-bottom: 1.5rem;
+    animation: slideInDown 0.5s ease-out;
+  }
+
+  .role-notifications .alert {
+    border-left: 4px solid;
+    border-radius: 0.375rem;
+    font-weight: 500;
+  }
+
+  .role-admin .role-notifications .alert {
+    border-left-color: var(--bs-danger);
+    background-color: rgba(220, 53, 69, 0.1);
+  }
+
+  .role-employee .role-notifications .alert {
+    border-left-color: var(--bs-success);
+    background-color: rgba(40, 167, 69, 0.1);
+  }
+
+  .role-pensioner .role-notifications .alert {
+    border-left-color: var(--bs-primary);
+    background-color: rgba(13, 110, 253, 0.1);
+  }
+
+  /* Future Role Notification Styles (uncomment as needed) */
+  /*
+.role-section_officer .role-notifications .alert {
+  border-left-color: var(--bs-warning);
+  background-color: rgba(255, 193, 7, 0.1);
+}
+
+.role-validator .role-notifications .alert,
+.role-checker .role-notifications .alert {
+  border-left-color: var(--bs-info);
+  background-color: rgba(13, 202, 240, 0.1);
+}
+
+.role-bank_admin .role-notifications .alert,
+.role-bank_officer .role-notifications .alert {
+  border-left-color: #20c997;
+  background-color: rgba(32, 201, 151, 0.1);
+}
+
+.role-auditor .role-notifications .alert {
+  border-left-color: var(--bs-dark);
+  background-color: rgba(33, 37, 41, 0.1);
+}
+*/
+
+  /* --- Layout Variations --- */
+
+  /* Simplified Layout for Pensioners */
+  .simplified-layout {
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  .simplified-layout .card {
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.5rem;
+  }
+
+  .simplified-layout .btn {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    border-radius: 8px;
+  }
+
+  /* Admin Layout - Dense Information Display */
+  .admin-layout .card {
+    margin-bottom: 1rem;
+    border-radius: 6px;
+  }
+
+  .admin-layout .table {
+    font-size: 0.9rem;
+  }
+
+  .admin-layout .btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  /* Employee Layout - Standard Professional */
+  .employee-layout .card {
+    margin-bottom: 1.25rem;
+    border-radius: 8px;
+  }
+
+  /* --- Responsive Adjustments for Roles --- */
+
+  /* Mobile optimizations for different roles */
+  @media (max-width: 768px) {
+    .role-admin .content-wrapper {
+      padding: 0.5rem;
+    }
+
+    .role-employee .content-wrapper {
+      padding: 0.75rem;
+    }
+
+    .role-pensioner .content-wrapper {
+      padding: 1rem;
+      font-size: 1.2rem; /* Larger text for mobile accessibility */
+    }
+
+    /* Future mobile role adjustments (uncomment as needed) */
+    /*
+  .role-section_officer .content-wrapper,
+  .role-manager .content-wrapper {
+    padding: 0.75rem;
+  }
+  
+  .role-validator .content-wrapper,
+  .role-checker .content-wrapper {
+    padding: 0.625rem;
+  }
+  
+  .role-bank_admin .content-wrapper,
+  .role-bank_officer .content-wrapper {
+    padding: 0.75rem;
+  }
+  */
+  }
+
+  /* Tablet optimizations */
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .role-pensioner .content-wrapper {
+      max-width: 95%;
+      padding: 1.25rem;
+    }
+
+    .role-admin .content-wrapper {
+      padding: 1rem;
+    }
+
+    /* Future tablet role adjustments (uncomment as needed) */
+    /*
+  .role-section_officer .content-wrapper {
+    max-width: 95%;
+  }
+  
+  .role-manager .content-wrapper {
+    max-width: 98%;
+  }
+  */
+  }
+
+  /* --- Page Content Enhancements --- */
+  .page-content {
+    min-height: calc(100vh - 120px);
+  }
+
+  
+
+  /* --- Animations --- */
+  @keyframes slideInDown {
+    from {
+      transform: translateY(-20px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeInUp {
+    from {
+      transform: translateY(20px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeInLeft {
+    from {
+      transform: translateX(-20px);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* --- Accessibility Enhancements --- */
+  .role-pensioner * {
+    /* Enhanced accessibility for pensioners */
+  }
+
+  .role-pensioner .btn {
+    min-height: 44px; /* Touch target size */
+    min-width: 44px;
+  }
+
+  .role-pensioner .form-control {
+    min-height: 44px;
+    font-size: 1.1rem;
+  }
+
+  /* High contrast mode support */
+  @media (prefers-contrast: high) {
+    .role-notifications .alert {
+      border-width: 3px;
+      font-weight: 600;
+    }
+  }
+
+  /* Reduced motion support */
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }

@@ -2,9 +2,9 @@ import { Component, Inject } from '@angular/core';
 import { SharedModule } from '../../../../shared/shared-module';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { CommonService } from '../../../../services/common.service';
-import { PensionerLevelService } from '../../../../services/pensioner-level.service';
-import { UtilsService } from '../../../../services/utils.service';
+import { CommonService } from '../../../../_services/common.service';
+import { PensionerLevelService } from '../../../../_services/pensioner-level.service';
+import { UtilsService } from '../../../../_services/utils.service';
 import { forkJoin } from 'rxjs';
 
 @Component({

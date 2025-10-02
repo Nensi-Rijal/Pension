@@ -1,16 +1,18 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MenuService } from '../../services/menu.service';
+import { MenuService } from '../../_services/menu.service';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
 
+
 @Component({
   selector: 'app-app-sidebar',
-  imports: [CommonModule, NgSelectModule],
+  imports: [CommonModule, NgSelectModule, CommonModule],
   templateUrl: './app-sidebar.html',
   styleUrl: './app-sidebar.css',
 })
 export class AppSidebar {
+ 
   isCollapsed = false;
   openMainMenu: number | null = null;
   openSubMenu: number | null = null;
@@ -18,6 +20,7 @@ export class AppSidebar {
   @Input() menus: any[] = [];
 
   @Output() toggle = new EventEmitter<boolean>();
+isLoading: any;
 
   toggleSidebar() {
     this.isCollapsed = !this.isCollapsed;

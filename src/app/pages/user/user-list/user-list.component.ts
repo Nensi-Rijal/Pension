@@ -5,14 +5,15 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSort, Sort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { SharedModule } from '../../../shared/shared-module';
-import { UtilsService } from '../../../services/utils.service';
+import { UtilsService } from '../../../_services/utils.service';
 import { defaultDialogConfig } from '../../../_configs/default_dialog_config';
-import { UserService } from '../../../services/user.service';
+import { UserService } from '../../../_services/user.service';
 import { AssignedRolesComponent } from '../assigned-roles/assigned-roles.component';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-user-list',
-  imports: [SharedModule],
+  imports: [SharedModule, CommonModule],
   templateUrl: './user-list.component.html',
   styleUrl: './user-list.component.css',
 })
@@ -40,7 +41,7 @@ export class UserListComponent {
     private dialog: MatDialog,
     private userService: UserService,
     private utilsService: UtilsService
-  ) {}
+  ) { }
 
   applyFilter(input: HTMLInputElement) {
     const filterValue = input.value;
@@ -91,7 +92,7 @@ export class UserListComponent {
   showDialogAdd(id: string, titleText: String, isEdit: boolean): void {
     const dialogRef = this.dialog.open(AddUserComponent, {
       ...defaultDialogConfig,
-      width: '75vw',
+      width: '65vw',
       data: {
         id: id,
         isEdit: isEdit,
@@ -132,7 +133,7 @@ export class UserListComponent {
   ): void {
     const dialogRef = this.dialog.open(AssignedRolesComponent, {
       ...defaultDialogConfig,
-      width: '75vw',
+      width: '65vw',
       data: {
         id: id,
         isEdit: isEdit,

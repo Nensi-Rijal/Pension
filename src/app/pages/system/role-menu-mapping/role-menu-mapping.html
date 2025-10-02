@@ -1,68 +1,47 @@
-<div class="v2-loading-shade" *ngIf="isLoading">
-  <mat-spinner *ngIf="isLoading"></mat-spinner>
-  <span class="loading-text">Loading...</span>
-</div>
-
-<div class="container-fluid dialog-content">
-  <div class="card border-1 bg-transparent">
-    <div class="card-header border-1 bg-transparent card-title">
-      <div class="row align-items-center g-2">
-        <div class="col-md-10 col-sm-12 position-relative">
-          <span class="card-title-text">भूमिका अनुसार मेनु व्यवस्थापन</span>
+<div class="container-fluid p-0">
+  <div class="card shadow-0 border-1">
+    <div class="v2-loading-shade" *ngIf="isLoading">
+      <mat-spinner *ngIf="isLoading"></mat-spinner>
+      <span class="loading-text">Loading...</span>
+    </div>
+    <div class="card-header card-bg text-white py-2">
+      <div class="d-flex align-items-center">
+      <i class="bi bi bi-arrow-right-circle-fill me-3 icon-block"></i>
+        <div>
+          <h6 class="card-title mb-1 mt-1 fw-bold">भूमिका अनुसार मेनु म्यापिङ्ग</h6>
         </div>
       </div>
     </div>
-
-    <div class="container-fluid">
+    <div class="card-body">
       <form [formGroup]="tableForm">
-        <div class="row mb-2 mt-2">
+        <div class="row mb-2">
           <div class="col-4">
             <label class="me-2">भूमिका</label>
-            <ng-select
-              formControlName="roleId"
-              [items]="roleList"
-              bindLabel="name"
-              bindValue="id"
-              (change)="getButtonMenuForRole()"
-            >
+            <ng-select formControlName="roleId" [items]="roleList" bindLabel="name" bindValue="id"
+              (change)="getButtonMenuForRole()">
             </ng-select>
           </div>
 
           <div class="col-4">
             <label class="me-2">मुख्य मेनु</label>
-            <ng-select
-              formControlName="menuMainId"
-              [items]="mainMenuList"
-              bindLabel="name"
-              bindValue="id"
-              (change)="onMenuMainChange()"
-            >
+            <ng-select formControlName="menuMainId" [items]="mainMenuList" bindLabel="name" bindValue="id"
+              (change)="onMenuMainChange()">
             </ng-select>
           </div>
 
           <div class="col-4">
             <label class="me-2">सब मेनु</label>
-            <ng-select
-              formControlName="menuSubId"
-              [items]="subMenuList"
-              bindLabel="name"
-              bindValue="id"
-              (change)="getButtonMenuForRole()"
-            >
+            <ng-select formControlName="menuSubId" [items]="subMenuList" bindLabel="name" bindValue="id"
+              (change)="getButtonMenuForRole()">
             </ng-select>
           </div>
         </div>
       </form>
 
-      <div class="mat-elevation-z0 mat-elevation mt-2 mb-3">
+      <div class="mat-elevation-z0 mt-2 mb-3">
         <form [formGroup]="tableForm">
-          <table
-            mat-table
-            [dataSource]="dataSource"
-            matSort
-            (matSortChange)="announceSortChange($event)"
-            formArrayName="menu"
-          >
+          <table mat-table [dataSource]="dataSource" matSort (matSortChange)="announceSortChange($event)"
+            formArrayName="menu">
             <ng-container matColumnDef="SN">
               <th mat-header-cell *matHeaderCellDef class="sn-column">
                 सि.नं.
@@ -73,12 +52,7 @@
             </ng-container>
 
             <ng-container matColumnDef="buttonMenu">
-              <th
-                mat-header-cell
-                *matHeaderCellDef
-                mat-sort-header
-                sortActionDescription="Sort by eng"
-              >
+              <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by eng">
                 मेनु
               </th>
               <td mat-cell *matCellDef="let element">
@@ -90,25 +64,14 @@
               <th mat-header-cell *matHeaderCellDef class="action-column">
                 छनौट गर्नुहोस्
               </th>
-              <td
-                mat-cell
-                *matCellDef="let row; let index = index"
-                [formGroupName]="index"
-              >
-                <mat-checkbox
-                  [checked]="
+              <td mat-cell *matCellDef="let row; let index = index" [formGroupName]="index">
+                <mat-checkbox [checked]="
                     menuFormArray.at(index).get('statusId')?.value == 1
-                  "
-                  [indeterminate]="false"
-                  (change)="updateMenuMapping(index, $event.checked)"
-                >
+                  " [indeterminate]="false" (change)="updateMenuMapping(index, $event.checked)">
                 </mat-checkbox>
               </td>
             </ng-container>
-            <tr
-              mat-header-row
-              *matHeaderRowDef="displayedColumns; sticky: false"
-            ></tr>
+            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: false"></tr>
             <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
             <tr class="mat-row" *matNoDataRow>
               <td class="mat-cell" colspan="3"></td>
@@ -117,13 +80,8 @@
         </form>
 
         <div class="col-12 mt-3 text-end">
-          <button
-            mat-flat-button
-            color="primary"
-            class="me-1"
-            [disabled]="isLoading || menuFormArray.length < 1"
-            (click)="save()"
-          >
+          <button mat-flat-button color="primary" class="me-1" [disabled]="isLoading || menuFormArray.length < 1"
+            (click)="save()">
             Save All <mat-icon>save</mat-icon>
           </button>
         </div>

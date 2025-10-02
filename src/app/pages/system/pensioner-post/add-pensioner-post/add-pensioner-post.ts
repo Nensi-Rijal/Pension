@@ -3,10 +3,10 @@ import { SharedModule } from '../../../../shared/shared-module';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { forkJoin } from 'rxjs';
-import { CommonService } from '../../../../services/common.service';
-import { PensionerLevelService } from '../../../../services/pensioner-level.service';
-import { UtilsService } from '../../../../services/utils.service';
-import { PensionerPostService } from '../../../../services/pensioner-post.service';
+import { CommonService } from '../../../../_services/common.service';
+import { PensionerLevelService } from '../../../../_services/pensioner-level.service';
+import { UtilsService } from '../../../../_services/utils.service';
+import { PensionerPostService } from '../../../../_services/pensioner-post.service';
 
 @Component({
   selector: 'app-add-pensioner-post',

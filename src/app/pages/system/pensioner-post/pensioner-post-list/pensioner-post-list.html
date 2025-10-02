@@ -1,40 +1,32 @@
-<div class="container-fluid">
-  <div class="card shadow-lg border-0">
+<div class="container-fluid p-0">
+  <div class="card shadow-0 border-1">
     <div class="v2-loading-shade" *ngIf="isLoading">
       <mat-spinner *ngIf="isLoading"></mat-spinner>
       <span class="loading-text">Loading...</span>
     </div>
-    <div class="card-header card-bg text-white py-3">
+    <div class="card-header card-bg text-white py-२">
       <div class="d-flex align-items-center">
-        <i class="bi bi-person-plus-fill me-3 icon-block"></i>
+       <i class="bi bi bi-arrow-right-circle-fill me-3 icon-block"></i>
         <div>
-          <h3 class="card-title mb-1 fw-bold">Pensioner Posts</h3>
+          <h6 class="card-title mb-1 mt-1 fw-bold">निवृत्तभरकको पद</h6>
         </div>
       </div>
     </div>
     <div class="card-body">
-      <div class="row search_bar_box">
-        <div class="col-10">
-          <mat-label>Search</mat-label>
-          <input
-            class="form-control"
-            (keyup)="applyFilter(searchInput)"
-            placeholder="Search Term"
-            #searchInput
-          />
+      <div class="row">
+      <div class="col-10 position-relative">
+          <input type="text" class="form-control ps-5" placeholder="Search..." (keyup)="applyFilter(searchInput)"
+            #searchInput />
+          <span class="search-icon mt-1">
+            <mat-icon>search</mat-icon>
+          </span>
         </div>
-        <div class="col-2 mt-4" style="text-align: right">
-          <button
-            style="width: auto"
-            mat-raised-button
-            color="primary"
-            (click)="openSaveDialog()"
-          >
+         <div class="col-2 text-end">
+          <button style="width: auto" mat-raised-button color="primary" (click)="openSaveDialog()">
             <mat-icon>add</mat-icon> Add New
           </button>
         </div>
       </div>
-
       <div class="mat-elevation-z0 mat-elevation mt-2">
         <table
           mat-table

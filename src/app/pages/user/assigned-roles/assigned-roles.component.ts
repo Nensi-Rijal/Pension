@@ -10,13 +10,14 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatSelectModule } from '@angular/material/select';
 import { forkJoin } from 'rxjs';
 import { SharedModule } from '../../../shared/shared-module';
-import { CommonService } from '../../../services/common.service';
-import { UtilsService } from '../../../services/utils.service';
-import { UserService } from '../../../services/user.service';
+import { CommonService } from '../../../_services/common.service';
+import { UtilsService } from '../../../_services/utils.service';
+import { UserService } from '../../../_services/user.service';
 import { MatTableDataSource } from '@angular/material/table';
 import { Sort } from '@angular/material/sort';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { OfficeService } from '../../../services/offices.service';
+import { OfficeService } from '../../../_services/offices.service';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-assigned-roles',
@@ -25,6 +26,7 @@ import { OfficeService } from '../../../services/offices.service';
     ReactiveFormsModule,
     MatDividerModule,
     MatSelectModule,
+    CommonModule
   ],
   templateUrl: './assigned-roles.component.html',
   styleUrl: './assigned-roles.component.css',
@@ -42,10 +44,11 @@ export class AssignedRolesComponent {
 
   tableColumnNames = [
     'sn',
-    'group',
-    'role',
+   
     'officeCode',
     'officeName',
+     'group',
+    'role',
     'Action',
   ];
 

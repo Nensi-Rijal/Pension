@@ -5,8 +5,8 @@ import { defaultDialogConfig } from '../../../../_configs/default_dialog_config'
 import { MatTableDataSource } from '@angular/material/table';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { MatDialog } from '@angular/material/dialog';
-import { PensionerPostService } from '../../../../services/pensioner-post.service';
-import { UtilsService } from '../../../../services/utils.service';
+import { PensionerPostService } from '../../../../_services/pensioner-post.service';
+import { UtilsService } from '../../../../_services/utils.service';
 import { MatSort, Sort } from '@angular/material/sort';
 
 @Component({
@@ -90,7 +90,7 @@ export class PensionerPostList {
   showDialogAdd(id: string, titleText: String, isEdit: boolean): void {
     const dialogRef = this.dialog.open(AddPensionerPost, {
       ...defaultDialogConfig,
-      width: '800px',
+      width: '60vw',
       data: {
         id: id,
         isEdit: isEdit,

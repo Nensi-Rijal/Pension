@@ -1,213 +1,72 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { UserInfo, UserRole } from '../../interfaces/user-roles.interface';
-import { AuthService } from '../../services/auth.service';
-import { RoleService } from '../../services/role.service';
+import { AuthService } from '../../_services/auth.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterOutlet, CommonModule],
+  imports: [CommonModule],
   templateUrl: './dashboard.html',
   styleUrls: ['./dashboard.css'],
 })
 export class Dashboard implements OnInit {
-  sidebarVisible: boolean = true;
 
-  currentUser: UserInfo = {
-    id: 'loading',
-    name: 'Loading...',
-    email: 'loading@pension.com',
-    role: 'employee', // default fallback
-    permissions: [],
-    department: 'Loading...',
-    userId: 'loading',
-    userType: 'employee',
-  };
+  roleName: string | null = null;
+  groupName: string | null = null; 
 
   constructor(
-    private roleService: RoleService,
-    private authService: AuthService
-  ) {}
+    private router: Router
+  ) {
+     this.roleName = 'ROOT';
+     this.groupName='PMO'
+  }
 
   ngOnInit(): void {
-    this.loadCurrentUser();
-    this.setupResponsiveLayout();
+    
   }
 
-  // --- NEW DATA LOADING LOGIC ---
-  private loadCurrentUser(): void {
-    const user = this.authService.getCurrentUser();
-
-    if (user) {
-      this.updateUserInfo(user);
-      this.initializeLayoutForUser();
-    } else {
-      this.authService.refreshCurrentUser().subscribe({
-        next: (response) => {
-          if (response.success && response.data) {
-            this.updateUserInfo(response.data);
-          } else {
-            this.setDefaultUser();
-          }
-          this.initializeLayoutForUser();
-        },
-        error: (error) => {
-          console.error('Failed to get current user for dashboard', error);
-          this.setDefaultUser();
-          this.initializeLayoutForUser();
-        },
-      });
-    }
+  routePage(url:string){
+      this.router.navigate(['/dashboard']);
   }
 
-  private updateUserInfo(user: any): void {
-    const userRole = (user.role?.toLowerCase() || 'employee') as UserRole;
-    this.currentUser = {
-      id: user.id || user.userId || 'user',
-      name: user.fullName || user.name || 'User',
-      email: user.email || 'user@pension.com',
-      role: userRole,
-      permissions: this.roleService.getUserPermissions(userRole),
-      department: user.department || 'General',
-      userId: user.userId || user.id || 'user',
-      userType: userRole,
-    };
-  }
 
-  private setDefaultUser(): void {
-    this.currentUser = {
-      id: 'default',
-      name: 'User',
-      email: 'user@pension.com',
-      role: 'employee',
-      permissions: [],
-      department: 'General',
-      userId: 'default',
-      userType: 'employee',
-    };
-  }
+    systemStats = 
+    { viewGroup: 'PMO', totalUsers: 3, activeSessions: 1, systemUptime: '99.8%' };
 
-  private initializeLayoutForUser(): void {
-    this.initializeRoleBasedLayout();
-    this.configureSidebarForRole();
-    console.log('Dashboard initialized for user:', this.currentUser.name);
-  }
+   latestNewsList = [
+    { view_group: 'PMO', order_by:1, status:1, id:1, category_eng: 'Upload', title_eng: 'Supporting Document Upload गर्न', summary_eng: 'Document मेनु को Pensioner File Upload मा गएर गर्नु होला।', date_eng: '2025-07-08' },
+    { view_group: 'PMO', order_by:1, status:1,id:2, category_eng: 'Voucher', title_eng: 'Voucher Calculate', summary_eng:  '१. Voucher Calculate गर्दा Start Date र  Start Amount वा संसोधन भएको रकम राखि हिसाब गर्नु होला । २. २ (दुई) पत्‍नी र पारिवारीक वा असाधरण पारिवारीक एकिन गरेर मात्र हिसाव गर्नुहोला ।', date_eng: '2025-07-07' },
+    { view_group: 'DTCO',order_by:1, status:1,id:3, category_eng: 'Policy', title_eng: 'New Pension Increment Policy 2025', summary_eng: 'Government announces 8% increment in pension amounts effective from July 2025.', date_eng: '2025-07-08' },
+    { view_group: 'BANK', order_by:1,status:1, id:4, category_eng: 'System', title_eng: 'Online Verification System Launch', summary_eng: 'New biometric verification system for pensioners launched nationwide.', date_eng: '2025-07-07' },
+      
+  ];
 
-  // --- LAYOUT AND ROLE-BASED METHODS (RESTORED & COMPLETE) ---
+   importantAlertsList = [
+    { view_group: 'PMO', order_by:1, status:1, id:1, type: 'alert-warning', title_eng: 'जानकारी', message_eng: 'राष्ट्रिय परिचय पत्र नं. मात्र अनिवार्य भएको हो। PAN नं. अनिवार्य भएको होईन ।', date_eng: '2025-07-08' },
+    { view_group: 'PMO', order_by:2, status:1,id:2, type: 'alert-info', title_eng: 'जानकारी', message_eng: '९० वर्ष माथिका, अशक्त र भारतीय नागरिकको राष्ट्रिय परिचय पत्र नभएको विवरण Document मेनुको Pensioner Pan, Citizenship and National Id Update मा गई आद्यावधिक गरिदिनुहोला।', date_eng: '2025-07-07' },
+     { view_group: 'PMO', order_by:3,status:1, id:3, type: 'alert-dark', title_eng: 'यदी कुनै समस्या भएमा', message_eng: 'Hotline No:    9861490914, 9861490915, 01-5342285', date_eng: '2025-07-07' }
+  ];
 
-  private configureSidebarForRole(): void {
-    const width = window.innerWidth;
-    switch (this.currentUser.role) {
-      case 'pensioner':
-        this.sidebarVisible = width >= 1024;
-        break;
-      case 'admin':
-      case 'employee':
-      default:
-        this.sidebarVisible = width >= 768;
-    }
-  }
+    financialData =
+     { viewGroup: 'PMO', thisMonth: 298456, lastMonth: 282345, growth: 5.7 };
 
-  private initializeRoleBasedLayout(): void {
-    const bodyClasses = this.getRoleBasedBodyClasses();
-    document.body.className = '';
-    document.body.classList.add(...bodyClasses);
-    const roleConfig = this.roleService.getRoleConfig(this.currentUser.role);
-    document.title = `${roleConfig.displayName} - Pension Management System`;
-  }
+  pensionTypeList = [
+    { view_group: 'PMO',  code: 1, name_nep: 'निजामति', count: 5420, percentage: 35, color: 'bg-primary' },
+    { view_group: 'PMO',  code: 2, name_nep: 'नेपाली सेना', count: 3210, percentage: 25, color: 'bg-success' },
+    { view_group: 'PMO',  code: 3, name_nep: 'शिक्षक', count: 2890, percentage: 25, color: 'bg-info' },
+    { view_group: 'PMO',  code: 4, name_nep: 'प्रहरी र अनुसन्धान', count: 3400, percentage: 15, color: 'bg-dark' }
+  ];
 
-  private setupResponsiveLayout(): void {
-    window.addEventListener('resize', () => this.handleWindowResize());
-  }
-
-  private handleWindowResize(): void {
-    this.configureSidebarForRole();
-  }
-
-  private getRoleBasedBodyClasses(): string[] {
-    const classes: string[] = [
-      'dashboard-layout',
-      `role-${this.currentUser.role}`,
-    ];
-    if (this.roleService.canShowAdminPanel(this.currentUser.role))
-      classes.push('has-admin-access');
-    if (this.roleService.canManageUsers(this.currentUser.role))
-      classes.push('can-manage-users');
-    if (this.roleService.canViewReports(this.currentUser.role))
-      classes.push('can-view-reports');
-    return classes;
-  }
-
-  toggleSidebar(): void {
-    this.sidebarVisible = !this.sidebarVisible;
-  }
-
-  getLayoutConfiguration(): any {
-    const roleConfig = this.roleService.getRoleConfig(this.currentUser.role);
-    return {
-      showNotifications: roleConfig.showNotifications,
-      showSearch: roleConfig.showSearch,
-      showQuickActions: roleConfig.showQuickActions,
-      sidebarCollapsible: this.isSidebarCollapsible(),
-      maxWidth: this.getMaxLayoutWidth(),
-    };
-  }
-
-  // RESTORED: This method is required by your template
-  isSimplifiedLayout(): boolean {
-    // Example logic: A pensioner might have a simpler, centered layout
-    return this.currentUser.role === 'pensioner';
-  }
-
-  private isSidebarCollapsible(): boolean {
-    return this.currentUser.role !== 'pensioner';
-  }
-
-  private getMaxLayoutWidth(): string {
-    return this.isSimplifiedLayout() ? '1200px' : '100%';
-  }
-
-  getRoleBasedCSSVariables(): { [key: string]: string } {
-    return {
-      '--sidebar-width': this.getSidebarWidth(),
-      '--content-padding': this.getContentPadding(),
-      '--role-color': this.getRoleColor(),
-      '--layout-max-width': this.getMaxLayoutWidth(),
-    };
-  }
-
-  getSidebarWidth(): string {
-    switch (this.currentUser.role) {
-      case 'admin':
-        return '280px';
-      case 'pensioner':
-        return '240px';
-      default:
-        return '260px';
-    }
-  }
-
-  getContentPadding(): string {
-    return this.isSimplifiedLayout() ? '1rem' : '0.75rem';
-  }
-
-  private getRoleColor(): string {
-    switch (this.currentUser.role) {
-      case 'admin':
-        return '#dc3545';
-      case 'employee':
-        return '#28a745';
-      case 'pensioner':
-        return '#007bff';
-      default:
-        return '#6c757d';
-    }
-  }
-
-  isAdmin = (): boolean => this.currentUser.role === 'admin';
-  isEmployee = (): boolean => this.currentUser.role === 'employee';
-  isPensioner = (): boolean => this.currentUser.role === 'pensioner';
-  getRoleClass = (): string => `role-${this.currentUser.role}`;
+  pageButtonList=[
+    { view_role: 'ROOT', order_by:1, status:1, id:1, pages_name:'dashboard', name_eng: 'Pensioner Info.', url:'details-view',color: 'text-dark', icon:'bi-person' },
+    { view_role: 'ROOT',order_by:1, status:1,id:2, pages_name:'dashboard', name_eng: 'Calculation', url:'voucher-calculation', color: 'text-info', icon:'bi-calculator' },
+    { view_role: 'ROOT',order_by:1,status:1,id:3, pages_name:'dashboard', name_eng: 'Statement', url:'pensioner-statement',color: 'text-danger', icon:'bi-eye' },
+    { view_role: 'ROOT',order_by:1, status:1, id:4, pages_name:'dashboard', name_eng: 'Letter Print', url:'voucher-print', color: 'text-primary',icon:'bi-printer' },
+    { view_role: 'ROOT',order_by:1,status:1, id:5, pages_name:'dashboard', name_eng: 'RBB online banking', url:'voucher-calculation', color: 'text-info', icon:'bi-calculator' },
+    { view_role: 'ROOT',order_by:1,status:1,id:6, pages_name:'dashboard', name_eng: 'NBL online bakning', url:'pensioner-statement',color: 'text-danger', icon:'bi-eye' },
+    { view_role: 'ROOT', order_by:1,status:1,id:7, pages_name:'dashboard', name_eng: 'Foreign exchange Rate', url:'voucher-print', color: 'text-primary',icon:'bi-printer' },
+     { view_role: 'ROOT',order_by:1, status:1,id:8, pages_name:'dashboard', name_eng: 'Ranke list in English', url:'voucher-print', color: 'text-primary',icon:'bi-printer' }
+  ];
 }

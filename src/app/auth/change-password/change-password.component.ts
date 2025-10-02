@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { UtilsService } from '../../services/utils.service';
+import { UtilsService } from '../../_services/utils.service';
 import { SharedModule } from '../../shared/shared-module';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
-import { UserService } from '../../services/user.service';
+import { UserService } from '../../_services/user.service';
 
 @Component({
   selector: 'app-change-password',

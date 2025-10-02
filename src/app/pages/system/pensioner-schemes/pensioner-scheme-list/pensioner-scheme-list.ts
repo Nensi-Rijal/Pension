@@ -6,8 +6,8 @@ import { MatTableDataSource } from '@angular/material/table';
 import { MatSort, Sort } from '@angular/material/sort';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { MatDialog } from '@angular/material/dialog';
-import { PensionerSchemeService } from '../../../../services/pensioner-scheme.service';
-import { UtilsService } from '../../../../services/utils.service';
+import { PensionerSchemeService } from '../../../../_services/pensioner-scheme.service';
+import { UtilsService } from '../../../../_services/utils.service';
 
 @Component({
   selector: 'app-pensioner-scheme-list',

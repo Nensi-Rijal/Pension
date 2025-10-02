@@ -10,10 +10,11 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatSelectModule } from '@angular/material/select';
 import { forkJoin } from 'rxjs';
 import { SharedModule } from '../../../shared/shared-module';
-import { CommonService } from '../../../services/common.service';
-import { UtilsService } from '../../../services/utils.service';
-import { UserService } from '../../../services/user.service';
-import { OfficeService } from '../../../services/offices.service';
+import { CommonService } from '../../../_services/common.service';
+import { UtilsService } from '../../../_services/utils.service';
+import { UserService } from '../../../_services/user.service';
+import { OfficeService } from '../../../_services/offices.service';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-add-user',
@@ -22,6 +23,7 @@ import { OfficeService } from '../../../services/offices.service';
     ReactiveFormsModule,
     MatDividerModule,
     MatSelectModule,
+    CommonModule
   ],
   templateUrl: './add-user.component.html',
   styleUrl: './add-user.component.css',
@@ -125,6 +127,7 @@ export class AddUserComponent {
 
     this.entryForm.get('officeCode')?.setValue(null);
     this.officeList = [];
+    this.getOfficesByType(officeTypeId);
   }
 
   private getOfficesByType(typeId: number) {

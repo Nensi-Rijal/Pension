@@ -1,8 +1,8 @@
 import { Component, Inject } from '@angular/core';
 import { SharedModule } from '../../../../shared/shared-module';
-import { PensionerSchemeService } from '../../../../services/pensioner-scheme.service';
-import { UtilsService } from '../../../../services/utils.service';
-import { CommonService } from '../../../../services/common.service';
+import { PensionerSchemeService } from '../../../../_services/pensioner-scheme.service';
+import { UtilsService } from '../../../../_services/utils.service';
+import { CommonService } from '../../../../_services/common.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { forkJoin } from 'rxjs';
@@ -37,6 +37,7 @@ export class AddPensionerScheme {
       schemeCode: [null, Validators.required],
       schemeNameNep: ['', Validators.required],
       schemeNameEng: ['', Validators.required],
+      show_type:['0', Validators.required],
       status: [null, Validators.required],
     });
 

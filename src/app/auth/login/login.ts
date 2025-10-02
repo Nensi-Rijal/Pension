@@ -1,16 +1,12 @@
 import { Component, OnInit } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import {  FormBuilder,  FormGroup,  Validators,  ReactiveFormsModule} from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { AuthService } from '../../services/auth.service';
-import { Role } from '../../services/interfaces';
+import { AuthService } from '../../_services/auth.service';
+import { Role } from '../../_services/interfaces';
 import { debounce, debounceTime, distinctUntilChanged } from 'rxjs';
+
 
 @Component({
   selector: 'app-login',
@@ -57,7 +53,7 @@ export class LoginComponent implements OnInit {
   private initializeForms(): void {
     this.loginForm = this.fb.group({
       username: ['', Validators.required],
-      password: ['', [Validators.required, Validators.minLength(6)]],
+      password: ['', [Validators.required, Validators.minLength(1)]],
       roleId: [null, Validators.required],
     });
 
