@@ -4,18 +4,18 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatSort, Sort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { Router } from '@angular/router';
-import { MainPensionerService } from '../../../../../_services/main-pensioner.service';
+import { PensionerRegistrationService } from '../../../../../_services/pensioner-registration.service';
 import { SubPensionerService } from '../../../../../_services/sub-pensioner.service';
 import { UtilsService } from '../../../../../_services/utils.service';
 import { SharedModule } from '../../../../../shared/shared-module';
 
 @Component({
   selector: 'app-sub-pensioner-list-direct',
-   imports: [SharedModule],
+  imports: [SharedModule],
   templateUrl: './sub-pensioner-list-direct.html',
-  styleUrl: './sub-pensioner-list-direct.css'
+  styleUrl: './sub-pensioner-list-direct.css',
 })
-export class SubPensionerListDirect  {
+export class SubPensionerListDirect {
   isLoading = false;
   editId: any;
   isEdit = false;
@@ -25,10 +25,19 @@ export class SubPensionerListDirect  {
 
   dataSourceSub = new MatTableDataSource<any>();
   dataSourceMain = new MatTableDataSource<any>();
-  tableColumnNames = ['sn', 'subPensionId', 'subNameNep', 'subNameEng', 'scheme',  'status','stage', 'action'];
- tableColumnNamesMain = [
-   'sn', 
-   'pensionId', 
+  tableColumnNames = [
+    'sn',
+    'subPensionId',
+    'subNameNep',
+    'subNameEng',
+    'scheme',
+    'status',
+    'stage',
+    'action',
+  ];
+  tableColumnNamesMain = [
+    'sn',
+    'pensionId',
     'nameNep',
     'nameEng',
     'retiredOffice',
@@ -38,7 +47,7 @@ export class SubPensionerListDirect  {
     'bank',
     'status',
     'stage',
-    'action'
+    'action',
   ];
   @ViewChild(MatSort)
   sort: MatSort = new MatSort();
@@ -46,8 +55,7 @@ export class SubPensionerListDirect  {
   constructor(
     private fb: FormBuilder,
     private liveAnnouncer: LiveAnnouncer,
-    private mainPensionerService: MainPensionerService,
-    private subPensionerService: SubPensionerService,
+    private pensionerRegistrationService: PensionerRegistrationService,
     private utilsService: UtilsService,
     private router: Router
   ) {
@@ -71,41 +79,28 @@ export class SubPensionerListDirect  {
 
   getDataForPensionId() {
     this.dataSourceMain = new MatTableDataSource<any>();
-     this.dataSourceSub = new MatTableDataSource<any>();
+    this.dataSourceSub = new MatTableDataSource<any>();
     const pensionId = this.searchForm.get('pensionId')?.value;
     if (!pensionId) return;
 
     this.getMainPensionerInfo(pensionId);
-    this.getAllSubPensionersByPensionId(pensionId);
   }
 
   private getMainPensionerInfo(pensionId: string) {
     this.isLoading = true;
-    this.mainPensionerService.getMainPensionerByPensionId(pensionId).subscribe({
-      next: (data) => {
-        // console.log(data);
-         this.dataSourceMain = new MatTableDataSource<any>(data);
-        this.isLoading = false;
-      },
-      error: (err) => {
-        this.utilsService.handleError(err);
-        this.isLoading = false;
-      },
-    });
-  }
-
-  private getAllSubPensionersByPensionId(pensionId: string) {
-    this.isLoading = true;
-    this.subPensionerService.getSubPensionersByPensionId(pensionId).subscribe({
-      next: (data) => {
-        this.dataSourceSub = new MatTableDataSource<any>(data);
-        this.isLoading = false;
-      },
-      error: (err) => {
-        this.isLoading = false;
-        this.utilsService.handleError(err);
-      },
-    });
+    this.pensionerRegistrationService
+      .getDirectSubPensioner(pensionId)
+      .subscribe({
+        next: (data) => {
+          this.dataSourceMain = new MatTableDataSource<any>(data);
+          this.dataSourceSub = new MatTableDataSource<any>(data);
+          this.isLoading = false;
+        },
+        error: (err) => {
+          this.utilsService.handleError(err);
+          this.isLoading = false;
+        },
+      });
   }
 
   addNewPension() {
@@ -117,4 +112,3 @@ export class SubPensionerListDirect  {
 
   openEdit(id: number) {}
 }
-

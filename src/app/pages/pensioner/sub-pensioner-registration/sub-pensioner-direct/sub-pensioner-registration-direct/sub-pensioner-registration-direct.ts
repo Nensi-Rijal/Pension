@@ -10,13 +10,13 @@ import { PensionerSchemeService } from '../../../../../_services/pensioner-schem
 import { SubPensionerService } from '../../../../../_services/sub-pensioner.service';
 import { UtilsService } from '../../../../../_services/utils.service';
 import { SharedModule } from '../../../../../shared/shared-module';
-import { MainPensionerService } from '../../../../../_services/main-pensioner.service';
+import { PensionerRegistrationService } from '../../../../../_services/pensioner-registration.service';
 
 @Component({
   selector: 'app-sub-pensioner-registration-direct',
-   imports: [SharedModule],
+  imports: [SharedModule],
   templateUrl: './sub-pensioner-registration-direct.html',
-  styleUrl: './sub-pensioner-registration-direct.css'
+  styleUrl: './sub-pensioner-registration-direct.css',
 })
 export class SubPensionerRegistrationDirect implements OnInit {
   subPensionFormDirect!: FormGroup;
@@ -36,51 +36,50 @@ export class SubPensionerRegistrationDirect implements OnInit {
   genderList: any[] = [];
   mainBankList: any[] = [];
   bankBranchList: any[] = [];
-  otherTypeList:any[]=[];
-  relationList:any[]=[];
-  isOnline=false;
+  otherTypeList: any[] = [];
+  relationList: any[] = [];
+  isOnline = false;
   statusList = [
-  { value: "1-Active", id: 1 },
-  { value: "2-Inactive", id: 2 }
-];
+    { value: '1-Active', id: 1 },
+    { value: '2-Inactive', id: 2 },
+  ];
 
-maritalStatusList =[
-  { value: "1-Marrige", id: 1 },
-  { value: "2-Single", id: 2 }
-];
+  maritalStatusList = [
+    { value: '1-Marrige', id: 1 },
+    { value: '2-Single', id: 2 },
+  ];
 
-isIncrementList =[
-  { value: "1-Yes", id: 1 },
-  { value: "2-Fixed", id: 2 }
-];
+  isIncrementList = [
+    { value: '1-Yes', id: 1 },
+    { value: '2-Fixed', id: 2 },
+  ];
 
-festivalMonthList =[
-  { value: "01-Baisakh", id: 1 },
-  { value: "02-Jestha", id: 2 },
-  { value: "03-Ashadh", id: 3},
-  { value: "04-Shrawan", id: 4 },
-  { value: "05-Bhadra", id: 5 },
-  { value: "06-Ashwin", id: 6 },
-  { value: "07-Kartik", id: 7 },
-  { value: "08-Mangsir", id: 8 },
-  { value: "09-Poush", id: 9 },
-  { value: "10-Magh", id: 10 },
-  { value: "11-Falgun", id: 11 },
-  { value: "12-Chaitra", id: 12 }
-]
+  festivalMonthList = [
+    { value: '01-Baisakh', id: 1 },
+    { value: '02-Jestha', id: 2 },
+    { value: '03-Ashadh', id: 3 },
+    { value: '04-Shrawan', id: 4 },
+    { value: '05-Bhadra', id: 5 },
+    { value: '06-Ashwin', id: 6 },
+    { value: '07-Kartik', id: 7 },
+    { value: '08-Mangsir', id: 8 },
+    { value: '09-Poush', id: 9 },
+    { value: '10-Magh', id: 10 },
+    { value: '11-Falgun', id: 11 },
+    { value: '12-Chaitra', id: 12 },
+  ];
 
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
-    private mainPensionerService:MainPensionerService,
-    private subPensionerService: SubPensionerService,
+    private pensionerRegistrationService: PensionerRegistrationService,
     private pensionerSchemeService: PensionerSchemeService,
-    private pensionerLevelService:PensionerLevelService,
+    private pensionerLevelService: PensionerLevelService,
     private commonService: CommonService,
     private officeService: OfficeService,
     private utilsService: UtilsService,
-    private pensionerPostService:PensionerPostService
+    private pensionerPostService: PensionerPostService
   ) {
     this.initializeForm();
   }
@@ -102,12 +101,11 @@ festivalMonthList =[
       pensionGender: ['', Validators.required],
       pensionRelation: [0],
       pensionDobNep: ['', Validators.required],
-      pensionProvince: ['', Validators.required],
-      pensionDistrict: ['', Validators.required],
-      ward: ['', Validators.required],
-      pensionAddress: [''],
-      vdc: ['', Validators.required],
-
+      pensionProvince: [''],
+      pensionDistrict: [''],
+      ward: [''],
+      pensionAddress: ['', Validators.required],
+      vdc: [''],
 
       pensionRetireOffice: ['', Validators.required],
       pensionRetireNep: ['', Validators.required],
@@ -117,7 +115,10 @@ festivalMonthList =[
       pensionEndDateNep: [''],
 
       sanketNo: [''],
-      pensionPhoneNo: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
+      pensionPhoneNo: [
+        '',
+        [Validators.required, Validators.pattern(/^9[87]\d{8}$/)],
+      ],
       panNumber: [''],
       citizenshipNo: [''],
       nationalId: ['', Validators.required],
@@ -152,11 +153,9 @@ festivalMonthList =[
       pensionStatus: [1, Validators.required],
       nationalIdStatus: [0],
       virtualPresenceStatus: [0],
-      stage: [0]
+      stage: [0],
     });
   }
-
-
 
   private loadInitialData() {
     this.isLoading = true;
@@ -165,19 +164,26 @@ festivalMonthList =[
       this.commonService.getAllGenders(),
       this.officeService.getMainBanks(),
       this.commonService.getActivePensionerOtherTypes(),
+      this.commonService.getActivePensionerRelation(),
     ]).subscribe({
-      next: ([pensionerTypeData, genderData, mainBankData,otherTypeData]) => {
+      next: ([
+        pensionerTypeData,
+        genderData,
+        mainBankData,
+        otherTypeData,
+        relationData,
+      ]) => {
         this.pensionerTypeList = pensionerTypeData;
         this.genderList = genderData;
         this.mainBankList = mainBankData;
-        this.otherTypeList=otherTypeData
+        this.otherTypeList = otherTypeData;
+        this.relationList = relationData;
         this.isLoading = false;
       },
     });
   }
 
-
- onPensionerTypeChange() {
+  onPensionerTypeChange() {
     const type = this.subPensionFormDirect.get('pensionTypeCode')?.value;
     if (!type) return;
     this.subPensionFormDirect.reset({
@@ -186,10 +192,16 @@ festivalMonthList =[
       festivalMonth: this.subPensionFormDirect.get('festivalMonth')?.value,
       isIncrement: this.subPensionFormDirect.get('isIncrement')?.value,
       insuranceAmount: this.subPensionFormDirect.get('insuranceAmount')?.value,
-      pensionIncrementPercentage: this.subPensionFormDirect.get('pensionIncrementPercentage')?.value,
-      pensionReceivePercentage: this.subPensionFormDirect.get('pensionReceivePercentage')?.value,
-      pensionMaritalStatus: this.subPensionFormDirect.get('pensionMaritalStatus')?.value,
-      pensionStatus: this.subPensionFormDirect.get('pensionStatus')?.value
+      pensionIncrementPercentage: this.subPensionFormDirect.get(
+        'pensionIncrementPercentage'
+      )?.value,
+      pensionReceivePercentage: this.subPensionFormDirect.get(
+        'pensionReceivePercentage'
+      )?.value,
+      pensionMaritalStatus: this.subPensionFormDirect.get(
+        'pensionMaritalStatus'
+      )?.value,
+      pensionStatus: this.subPensionFormDirect.get('pensionStatus')?.value,
     });
     this.pensionerCategoryList = [];
     this.pensionerLevelList = [];
@@ -200,7 +212,7 @@ festivalMonthList =[
     this.subPensionFormDirect.get('pensionPostCode')?.setValue('');
     this.subPensionFormDirect.get('pensionSchemecode')?.setValue('');
     this.getPensionerCategoriesSchemesAndLevelsByType(type);
-    const is_online = this.pensionerTypeList.find(item => item.code === type);
+    const is_online = this.pensionerTypeList.find((item) => item.code === type);
     this.isOnline = is_online ? is_online.is_online : null;
   }
 
@@ -209,7 +221,7 @@ festivalMonthList =[
     forkJoin([
       this.commonService.getActivePensionerCategoriesByType(type),
       this.pensionerLevelService.getActiveSummariesByType(type),
-      this.pensionerSchemeService.getActiveSummariesByType(type),
+      this.pensionerSchemeService.getActiveSummaries(),
     ]).subscribe({
       next: ([categoryData, levelData, schemeData]) => {
         this.pensionerCategoryList = categoryData;
@@ -225,8 +237,10 @@ festivalMonthList =[
   }
 
   loadPensionerPost() {
-    const category = this.subPensionFormDirect.get('pensionCategoryCode')?.value;
-    const level = this.subPensionFormDirect.get('pensionlevelCode')?.value;
+    const category = this.subPensionFormDirect.get(
+      'pensionCategoryCode'
+    )?.value;
+    const level = this.subPensionFormDirect.get('pensionLevelCode')?.value;
     if (!category || !level) return;
 
     this.pensionerPostList = [];
@@ -250,16 +264,17 @@ festivalMonthList =[
       });
   }
 
-    searchWithPIDNumber() {
+  searchWithPIDNumber() {
     const pisNo = this.subPensionFormDirect.get('pensionNo')?.value;
     if (!pisNo) return;
 
     this.isLoading = true;
-    this.mainPensionerService.searchWithPIDNumber(pisNo).subscribe({
+    this.pensionerRegistrationService.searchWithPIDNumber(pisNo).subscribe({
       next: (data) => {
-        console.log(data);
-        this.utilsService.patchFormValues(this.subPensionFormDirect, {...data ,
-          retireDateNep: this.cleanDateOnly(data.retireDateNep)});
+        this.utilsService.patchFormValues(this.subPensionFormDirect, {
+          ...data,
+          retireDateNep: this.cleanDateOnly(data.retireDateNep),
+        });
         this.isLoading = false;
       },
       error: (err) => {
@@ -270,15 +285,15 @@ festivalMonthList =[
   }
 
   cleanDateOnly(value: string): string {
-  return value?.match(/^\d{4}\/\d{2}\/\d{2}/)?.[0] || "";
-}
+    return value?.match(/^\d{4}\/\d{2}\/\d{2}/)?.[0] || '';
+  }
 
   onMainBankChange() {
-    const bank = this.subPensionFormDirect.get('MainBankCode')?.value;
+    const bank = this.subPensionFormDirect.get('mainBankCode')?.value;
     if (!bank) return;
 
     this.bankBranchList = [];
-    this.subPensionFormDirect.get('PenionBankCode')?.setValue('');
+    this.subPensionFormDirect.get('penionBankCode')?.setValue('');
     this.getBankBranchesByMainBank(bank);
   }
 
@@ -303,7 +318,7 @@ festivalMonthList =[
 
   saveSubPensioner() {
     this.isLoading = true;
-    this.subPensionerService
+    this.pensionerRegistrationService
       .saveSubPensioner(this.subPensionFormDirect.value)
       .subscribe({
         next: (data) => {
@@ -371,7 +386,7 @@ festivalMonthList =[
   removeFile(index: number): void {
     this.uploadedFiles.splice(index, 1);
   }
-  
+
   formatFileSize(bytes: number): string {
     if (bytes === 0) return '0 Bytes';
     const k = 1024,
@@ -380,4 +395,3 @@ festivalMonthList =[
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   }
 }
-

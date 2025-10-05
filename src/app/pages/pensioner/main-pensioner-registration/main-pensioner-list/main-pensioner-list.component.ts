@@ -5,7 +5,7 @@ import { MatTableDataSource } from '@angular/material/table';
 import { SharedModule } from '../../../../shared/shared-module';
 import { UtilsService } from '../../../../_services/utils.service';
 import { Router } from '@angular/router';
-import { MainPensionerService } from '../../../../_services/main-pensioner.service';
+import { PensionerRegistrationService } from '../../../../_services/pensioner-registration.service';
 
 @Component({
   selector: 'app-main-pensioner-list',
@@ -20,7 +20,7 @@ export class MainPensionerListComponent {
   titleText = '';
   dataSource = new MatTableDataSource<any>();
   tableColumnNames = [
-   'sn',  
+    'sn',
     'pNo',
     'pNameNep',
     'pNameEng',
@@ -31,7 +31,7 @@ export class MainPensionerListComponent {
     'bankCode',
     'isDocument',
     'stage',
-    'action'
+    'action',
   ];
 
   @ViewChild(MatSort)
@@ -39,7 +39,7 @@ export class MainPensionerListComponent {
 
   constructor(
     private liveAnnouncer: LiveAnnouncer,
-    private mainPensionerService: MainPensionerService,
+    private mainPensionerService: PensionerRegistrationService,
     private utilsService: UtilsService,
     private router: Router
   ) {}

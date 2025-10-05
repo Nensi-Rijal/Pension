@@ -9,7 +9,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { SharedModule } from '../../../shared/shared-module';
-import { MainPensionerService } from '../../../_services/main-pensioner.service';
+import { PensionerRegistrationService } from '../../../_services/pensioner-registration.service';
 import { CommonService } from '../../../_services/common.service';
 import { UtilsService } from '../../../_services/utils.service';
 import { PensionerLevelService } from '../../../_services/pensioner-level.service';
@@ -68,39 +68,39 @@ export class MainPensionerRegistration implements OnInit {
   bankBranchList: any[] = [];
   otherTypeList: any[] = [];
   statusList = [
-    { value: "1-Active", id: 1 },
-    { value: "2-Inactive", id: 2 }
+    { value: '1-Active', id: 1 },
+    { value: '2-Inactive', id: 2 },
   ];
 
   maritalStatusList = [
-    { value: "1-Marrige", id: 1 },
-    { value: "2-Single", id: 2 }
+    { value: '1-Marrige', id: 1 },
+    { value: '2-Single', id: 2 },
   ];
 
   isIncrementList = [
-    { value: "1-Yes", id: 1 },
-    { value: "2-Fixed", id: 2 }
+    { value: '1-Yes', id: 1 },
+    { value: '2-Fixed', id: 2 },
   ];
 
   festivalMonthList = [
-    { value: "01-Baisakh", id: 1 },
-    { value: "02-Jestha", id: 2 },
-    { value: "03-Ashadh", id: 3 },
-    { value: "04-Shrawan", id: 4 },
-    { value: "05-Bhadra", id: 5 },
-    { value: "06-Ashwin", id: 6 },
-    { value: "07-Kartik", id: 7 },
-    { value: "08-Mangsir", id: 8 },
-    { value: "09-Poush", id: 9 },
-    { value: "10-Magh", id: 10 },
-    { value: "11-Falgun", id: 11 },
-    { value: "12-Chaitra", id: 12 }
-  ]
+    { value: '01-Baisakh', id: 1 },
+    { value: '02-Jestha', id: 2 },
+    { value: '03-Ashadh', id: 3 },
+    { value: '04-Shrawan', id: 4 },
+    { value: '05-Bhadra', id: 5 },
+    { value: '06-Ashwin', id: 6 },
+    { value: '07-Kartik', id: 7 },
+    { value: '08-Mangsir', id: 8 },
+    { value: '09-Poush', id: 9 },
+    { value: '10-Magh', id: 10 },
+    { value: '11-Falgun', id: 11 },
+    { value: '12-Chaitra', id: 12 },
+  ];
 
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private mainPensionerService: MainPensionerService,
+    private mainPensionerService: PensionerRegistrationService,
     private commonService: CommonService,
     private pensionerLevelService: PensionerLevelService,
     private pensionerPostService: PensionerPostService,
@@ -135,7 +135,6 @@ export class MainPensionerRegistration implements OnInit {
       pensionAddress: [''],
       vdc: ['', Validators.required],
 
-
       pensionRetireOffice: ['', Validators.required],
       pensionRetireNep: ['', Validators.required],
       pensionAmountPerMonth: ['', Validators.required],
@@ -144,7 +143,10 @@ export class MainPensionerRegistration implements OnInit {
       pensionEndDateNep: [''],
 
       sanketNo: [''],
-      pensionPhoneNo: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
+      pensionPhoneNo: [
+        '',
+        [Validators.required, Validators.pattern(/^\d{10}$/)],
+      ],
       panNumber: [''],
       citizenshipNo: [''],
       nationalId: ['', Validators.required],
@@ -179,12 +181,12 @@ export class MainPensionerRegistration implements OnInit {
       pensionStatus: [1, Validators.required],
       nationalIdStatus: [0],
       virtualPresenceStatus: [0],
-      stage: [0]
+      stage: [0],
     });
   }
 
   cleanDateOnly(value: string): string {
-    return value?.match(/^\d{4}\/\d{2}\/\d{2}/)?.[0] || "";
+    return value?.match(/^\d{4}\/\d{2}\/\d{2}/)?.[0] || '';
   }
 
   private loadInitialData() {
@@ -196,12 +198,18 @@ export class MainPensionerRegistration implements OnInit {
       this.officeService.getMainBanks(),
       this.commonService.getActivePensionerOtherTypes(),
     ]).subscribe({
-      next: ([pensionerTypeData, provinceData, genderData, mainBankData, otherTypeData]) => {
+      next: ([
+        pensionerTypeData,
+        provinceData,
+        genderData,
+        mainBankData,
+        otherTypeData,
+      ]) => {
         this.pensionerTypeList = pensionerTypeData;
         this.provinceList = provinceData;
         this.genderList = genderData;
         this.mainBankList = mainBankData;
-        this.otherTypeList = otherTypeData
+        this.otherTypeList = otherTypeData;
         this.isLoading = false;
       },
     });
@@ -211,15 +219,23 @@ export class MainPensionerRegistration implements OnInit {
     const type = this.pensionerRegistrationForm.get('pensionTypeCode')?.value;
     if (!type) return;
     this.pensionerRegistrationForm.reset({
-      pensionTypeCode: this.pensionerRegistrationForm.get('pensionTypeCode')?.value,
+      pensionTypeCode:
+        this.pensionerRegistrationForm.get('pensionTypeCode')?.value,
       otherTypeCode: this.pensionerRegistrationForm.get('otherTypeCode')?.value,
       festivalMonth: this.pensionerRegistrationForm.get('festivalMonth')?.value,
       isIncrement: this.pensionerRegistrationForm.get('isIncrement')?.value,
-      insuranceAmount: this.pensionerRegistrationForm.get('insuranceAmount')?.value,
-      pensionIncrementPercentage: this.pensionerRegistrationForm.get('pensionIncrementPercentage')?.value,
-      pensionReceivePercentage: this.pensionerRegistrationForm.get('pensionReceivePercentage')?.value,
-      pensionMaritalStatus: this.pensionerRegistrationForm.get('pensionMaritalStatus')?.value,
-      pensionStatus: this.pensionerRegistrationForm.get('pensionStatus')?.value
+      insuranceAmount:
+        this.pensionerRegistrationForm.get('insuranceAmount')?.value,
+      pensionIncrementPercentage: this.pensionerRegistrationForm.get(
+        'pensionIncrementPercentage'
+      )?.value,
+      pensionReceivePercentage: this.pensionerRegistrationForm.get(
+        'pensionReceivePercentage'
+      )?.value,
+      pensionMaritalStatus: this.pensionerRegistrationForm.get(
+        'pensionMaritalStatus'
+      )?.value,
+      pensionStatus: this.pensionerRegistrationForm.get('pensionStatus')?.value,
     });
     this.pensionerCategoryList = [];
     this.pensionerLevelList = [];
@@ -230,7 +246,7 @@ export class MainPensionerRegistration implements OnInit {
     this.pensionerRegistrationForm.get('pensionPostCode')?.setValue('');
     this.pensionerRegistrationForm.get('pensionSchemecode')?.setValue('');
     this.getPensionerCategoriesSchemesAndLevelsByType(type);
-    const is_online = this.pensionerTypeList.find(item => item.code === type);
+    const is_online = this.pensionerTypeList.find((item) => item.code === type);
     this.isOnline = is_online ? is_online.is_online : null;
   }
 
@@ -239,7 +255,7 @@ export class MainPensionerRegistration implements OnInit {
     forkJoin([
       this.commonService.getActivePensionerCategoriesByType(type),
       this.pensionerLevelService.getActiveSummariesByType(type),
-      this.pensionerSchemeService.getActiveSummariesByType(type),
+      this.pensionerSchemeService.getActiveSummaries(),
     ]).subscribe({
       next: ([categoryData, levelData, schemeData]) => {
         this.pensionerCategoryList = categoryData;
@@ -255,7 +271,9 @@ export class MainPensionerRegistration implements OnInit {
   }
 
   loadPensionerPost() {
-    const category = this.pensionerRegistrationForm.get('pensionCategoryCode')?.value;
+    const category = this.pensionerRegistrationForm.get(
+      'pensionCategoryCode'
+    )?.value;
     const level = this.pensionerRegistrationForm.get('pensionLevelCode')?.value;
     if (!category || !level) return;
 
@@ -281,7 +299,8 @@ export class MainPensionerRegistration implements OnInit {
   }
 
   onProvinceChange() {
-    const province = this.pensionerRegistrationForm.get('pensionProvince')?.value;
+    const province =
+      this.pensionerRegistrationForm.get('pensionProvince')?.value;
     if (!province) return;
 
     this.districtList = [];
@@ -306,7 +325,8 @@ export class MainPensionerRegistration implements OnInit {
   }
 
   onDistrictChange() {
-    const district = this.pensionerRegistrationForm.get('pensionDistrict')?.value;
+    const district =
+      this.pensionerRegistrationForm.get('pensionDistrict')?.value;
     if (!district) return;
 
     this.palikaList = [];
@@ -358,18 +378,19 @@ export class MainPensionerRegistration implements OnInit {
     this.isLoading = true;
     this.mainPensionerService.searchWithPIDNumber(pisNo).subscribe({
       next: (data) => {
-
         const patchedData = { ...data };
-        
 
         if (data.pensionRetireNep) {
-      patchedData.pensionRetireNep = this.cleanDateOnly(data.pensionRetireNep);
-    }
-      
+          patchedData.pensionRetireNep = this.cleanDateOnly(
+            data.pensionRetireNep
+          );
+        }
 
-    this.utilsService.patchFormValues(this.pensionerRegistrationForm, patchedData);
-    this.isLoading = false;
-        
+        this.utilsService.patchFormValues(
+          this.pensionerRegistrationForm,
+          patchedData
+        );
+        this.isLoading = false;
       },
       error: (err) => {
         this.utilsService.handleError(err);
@@ -455,7 +476,8 @@ export class MainPensionerRegistration implements OnInit {
 
   // --- Dynamic bank branch load ---
   onBankChange(): void {
-    const bankCode = this.pensionerRegistrationForm.get('pensionBankCode')?.value;
+    const bankCode =
+      this.pensionerRegistrationForm.get('pensionBankCode')?.value;
   }
 
   isFieldInvalid(fieldName: string): boolean {

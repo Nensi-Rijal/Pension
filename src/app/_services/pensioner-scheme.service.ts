@@ -12,7 +12,7 @@ export class PensionerSchemeService {
     return this.http.get<any>(this.apiUrl + `/pensioner-schemes/all/details`);
   }
 
-  getActiveSummariesByType(ptCode: string) {
+  getActiveSummaries() {
     return this.http.get<any>(
       this.apiUrl + `/pensioner-schemes/active/summaries`
     );
@@ -24,9 +24,10 @@ export class PensionerSchemeService {
     );
   }
 
-    getActiveSummariesByShowType(showType: string) {
+  getActiveSummariesByShowType(showType: string) {
     return this.http.get<any>(
-      this.apiUrl + `/pensioner-schemes/active/summaries/by-show-type?showType=${showType}`
+      this.apiUrl +
+        `/pensioner-schemes/active/summaries/by-show-type?showType=${showType}`
     );
   }
 
