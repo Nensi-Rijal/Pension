@@ -54,8 +54,10 @@ export class CommonService {
     return this.http.get<any>(this.apiUrl + `/common/pensioner-types/all`);
   }
 
-getActivePensionerOtherTypes() {
-    return this.http.get<any>(this.apiUrl + `/common/pensioner-other-type/active`);
+  getActivePensionerOtherTypes() {
+    return this.http.get<any>(
+      this.apiUrl + `/common/pensioner-other-type/active`
+    );
   }
 
   getAllPensionerOtherTypes() {
@@ -63,7 +65,9 @@ getActivePensionerOtherTypes() {
   }
 
   getActivePensionerRelation() {
-    return this.http.get<any>(this.apiUrl + `/common/pensioner-relation/active`);
+    return this.http.get<any>(
+      this.apiUrl + `/common/pensioner-relation/active`
+    );
   }
 
   getAllPensionerRelation() {
@@ -74,34 +78,42 @@ getActivePensionerOtherTypes() {
     return this.http.get<any>(this.apiUrl + `/common/pensioner-status/active`);
   }
 
- 
-    getAllPensionerStatus() {
+  getAllPensionerStatus() {
     return this.http.get<any>(this.apiUrl + `/common/pensioner-status/all`);
   }
 
   getActivePensionCalculationType() {
-    return this.http.get<any>(this.apiUrl + `/common/pension-calculation-type/active`);
+    return this.http.get<any>(
+      this.apiUrl + `/common/pension-calculation-type/active`
+    );
   }
 
   getAllPensionCalculationType() {
-    return this.http.get<any>(this.apiUrl + `/common/pension-calculation-type/all`);
+    return this.http.get<any>(
+      this.apiUrl + `/common/pension-calculation-type/all`
+    );
   }
 
   getActivePensionerCategoriesByType(ptCode: string) {
     return this.http.get<any>(
-      this.apiUrl + `/common/pensioner-categories/active-by-type?ptCode=${ptCode}`
+      this.apiUrl +
+        `/common/pensioner-categories/active-by-type?ptCode=${ptCode}`
     );
   }
 
   getAllPensionerCategories() {
-    return this.http.get<any>(this.apiUrl +`/common/pensioner-categories/all`);
+    return this.http.get<any>(this.apiUrl + `/common/pensioner-categories/all`);
   }
 
   getAllPensionIncrement() {
-    return this.http.get<any>(this.apiUrl +`/common/pension-increment/all`);
+    return this.http.get<any>(this.apiUrl + `/common/pension-increment/all`);
   }
 
   getAllGenders() {
     return this.http.get<any>(this.apiUrl + `/common/genders/all`);
+  }
+
+  getActiveDocumentTypes() {
+    return this.http.get<any>(this.apiUrl + `/common/document-types/active`);
   }
 }

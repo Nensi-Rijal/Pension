@@ -1,9 +1,7 @@
 .card-bg {
- background: linear-gradient(135deg, #093a71 0%, #2a8df0 100%);
+  background: linear-gradient(135deg, #093a71 0%, #2a8df0 100%);
   color: white;
 }
-
-
 
 .icon-block {
   font-size: 1rem;
@@ -15,11 +13,10 @@
   padding-bottom: 3px;
 }
 
-.search_bar_box{
-    padding-bottom: 11px;
-    margin-bottom: 20px;
+.search_bar_box {
+  padding-bottom: 11px;
+  margin-bottom: 20px;
 }
-
 
 .table-container {
   width: 100%;
@@ -72,13 +69,12 @@ body {
 
 .search-icon {
   position: absolute;
-  left: 20px;          /* distance from left edge */
-  top: 50%;            /* push to middle */
+  left: 20px; /* distance from left edge */
+  top: 50%; /* push to middle */
   transform: translateY(-50%); /* exact vertical center */
-  color: blue;         /* optional */
+  color: blue; /* optional */
   pointer-events: none; /* icon won’t block input clicks */
 }
-
 
 /* Chrome, Safari, Edge, Opera */
 input::-webkit-outer-spin-button,
@@ -91,7 +87,6 @@ input::-webkit-inner-spin-button {
 input[type="number"] {
   -moz-appearance: textfield;
 }
-
 
 .mat-mdc-table .mdc-data-table__row {
   height: 40px;
@@ -109,23 +104,22 @@ input[type="number"] {
 }
 
 .mat-mdc-header-cell {
-  background-color:rgb(195, 216, 247) !important;
-  color:black ;
+  background-color: rgb(195, 216, 247) !important;
+  color: black;
   border: 0px solid;
   font-size: 13px;
-  
 }
 
 .mat-mdc-row:hover .mat-mdc-cell {
   border-color: currentColor;
-  background-color:rgb(229, 230, 232);
+  background-color: rgb(229, 230, 232);
   border: 0px solid;
 }
 
 .mat-mdc-row .mat-mdc-cell {
   border: 0px solid black !important;
   border-bottom: 1px solid lightgray !important;
-  cursor: pointer; 
+  cursor: pointer;
 }
 
 .mat-mdc-header-row {
@@ -133,9 +127,9 @@ input[type="number"] {
   font-weight: bold !important;
 }
 
-.mat-mdc-footer-cell{
+.mat-mdc-footer-cell {
   border-bottom: 1px solid lightgray !important;
-  background-color:linen !important;
+  background-color: linen !important;
   font-weight: bold !important;
 }
 
@@ -164,7 +158,6 @@ ng-option {
 input {
   font-size: 13px !important;
   border-width: 2px !important;
-    
 }
 
 input.is-invalid {
@@ -178,12 +171,18 @@ input.is-invalid {
   padding-bottom: 4px !important;
 }
 
-label{
+label {
   font-size: 13px;
   font-weight: bold;
   margin-bottom: 2px;
-  color:darkslateblue;
+  color: darkslateblue;
 }
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}

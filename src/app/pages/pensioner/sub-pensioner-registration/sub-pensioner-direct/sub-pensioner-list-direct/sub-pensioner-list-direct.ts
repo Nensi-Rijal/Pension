@@ -5,7 +5,6 @@ import { MatSort, Sort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { PensionerRegistrationService } from '../../../../../_services/pensioner-registration.service';
-import { SubPensionerService } from '../../../../../_services/sub-pensioner.service';
 import { UtilsService } from '../../../../../_services/utils.service';
 import { SharedModule } from '../../../../../shared/shared-module';
 

@@ -64,4 +64,10 @@ export class PensionerRegistrationService {
       this.apiUrl + `/pensioner-registration/sub/direct/${pNo}`
     );
   }
+
+  getPensionerInfoBySubPNo(subPNo: string) {
+    return this.http.get<any>(
+      this.apiUrl + `/pensioner-registration/pensioner-info?subPNo=${subPNo}`
+    );
+  }
 }

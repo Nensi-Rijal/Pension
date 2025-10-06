@@ -8,11 +8,8 @@ import { SharedModule } from '../../../shared/shared-module';
 import { CommonService } from '../../../_services/common.service';
 import { OfficeService } from '../../../_services/offices.service';
 import { PensionerSchemeService } from '../../../_services/pensioner-scheme.service';
-import { SubPensionerService } from '../../../_services/sub-pensioner.service';
 import { UtilsService } from '../../../_services/utils.service';
 import { PensionerRegistrationService } from '../../../_services/pensioner-registration.service';
-import { PensionerPostService } from '../../../_services/pensioner-post.service';
-import { PensionerLevelService } from '../../../_services/pensioner-level.service';
 
 @Component({
   selector: 'app-sub-pensioner-registration',

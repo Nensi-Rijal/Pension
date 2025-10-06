@@ -7,7 +7,6 @@ import { OfficeService } from '../../../../../_services/offices.service';
 import { PensionerLevelService } from '../../../../../_services/pensioner-level.service';
 import { PensionerPostService } from '../../../../../_services/pensioner-post.service';
 import { PensionerSchemeService } from '../../../../../_services/pensioner-scheme.service';
-import { SubPensionerService } from '../../../../../_services/sub-pensioner.service';
 import { UtilsService } from '../../../../../_services/utils.service';
 import { SharedModule } from '../../../../../shared/shared-module';
 import { PensionerRegistrationService } from '../../../../../_services/pensioner-registration.service';

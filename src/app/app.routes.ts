@@ -14,7 +14,7 @@ import { SubPensionerListComponent } from './pages/pensioner/sub-pensioner-regis
 import { SubPensionerRegistration } from './pages/pensioner/sub-pensioner-registration/sub-pensioner-registration';
 import { SubPensionerRegistrationDirect } from './pages/pensioner/sub-pensioner-registration/sub-pensioner-direct/sub-pensioner-registration-direct/sub-pensioner-registration-direct';
 import { SubPensionerListDirect } from './pages/pensioner/sub-pensioner-registration/sub-pensioner-direct/sub-pensioner-list-direct/sub-pensioner-list-direct';
-
+import { PensionerDocumentList } from './pages/pensioner/pensioner-document/pensioner-document-list/pensioner-document-list';
 
 export const routes: Routes = [
   {
@@ -33,76 +33,80 @@ export const routes: Routes = [
     component: Home,
     canActivate: [authGuard],
     children: [
-      { path: 'dashboard',
-
+      {
+        path: 'dashboard',
         loadComponent: () =>
-          import('./home/dashboard/dashboard').then(
-            (m) => m.Dashboard
-          ),
+          import('./home/dashboard/dashboard').then((m) => m.Dashboard),
       },
-
-      { path: 'users',
+      {
+        path: 'users',
         loadComponent: () =>
           import('./pages/user/user-list/user-list.component').then(
             (m) => m.UserListComponent
           ),
-       },
-        { path: 'district-list',
+      },
+      {
+        path: 'district-list',
         loadComponent: () =>
           import('./pages/system/offices/district-list/district-list').then(
             (m) => m.DistrictList
           ),
-       },
+      },
 
-          { path: 'pensioner-type',
+      {
+        path: 'pensioner-type',
         loadComponent: () =>
-          import('./pages/system/pensioner-type/pensioner-type-list/pensioner-type-list').then(
-            (m) => m.PensionerTypeList
-          ),
-       },
+          import(
+            './pages/system/pensioner-type/pensioner-type-list/pensioner-type-list'
+          ).then((m) => m.PensionerTypeList),
+      },
 
-       { path: 'pensioner-other-type',
+      {
+        path: 'pensioner-other-type',
         loadComponent: () =>
-          import('./pages/system/pensioner-other-type/pensioner-other-type-list/pensioner-other-type-list').then(
-            (m) => m.PensionerOtherTypeList
-          ),
-       },
+          import(
+            './pages/system/pensioner-other-type/pensioner-other-type-list/pensioner-other-type-list'
+          ).then((m) => m.PensionerOtherTypeList),
+      },
 
-      { path: 'pensioner-relation',
+      {
+        path: 'pensioner-relation',
         loadComponent: () =>
-          import('./pages/system/pensioner-relation/pensioner-relation-list/pensioner-relation-list').then(
-            (m) => m.PensionerRelationList
-          ),
-       },
+          import(
+            './pages/system/pensioner-relation/pensioner-relation-list/pensioner-relation-list'
+          ).then((m) => m.PensionerRelationList),
+      },
 
-      { path: 'pensioner-status',
+      {
+        path: 'pensioner-status',
         loadComponent: () =>
-          import('./pages/system/pensioner-status/pensioner-status-list/pensioner-status-list').then(
-            (m) => m.PensionerStatusList
-          ),
-       },
-        { path: 'pension-calculation-type',
+          import(
+            './pages/system/pensioner-status/pensioner-status-list/pensioner-status-list'
+          ).then((m) => m.PensionerStatusList),
+      },
+      {
+        path: 'pension-calculation-type',
         loadComponent: () =>
-          import('./pages/system/pension-calculation-type/pension-calculation-type-list/pension-calculation-type-list').then(
-            (m) => m.PensionCalculationTypeList
-          ),
-       },
+          import(
+            './pages/system/pension-calculation-type/pension-calculation-type-list/pension-calculation-type-list'
+          ).then((m) => m.PensionCalculationTypeList),
+      },
 
-          { path: 'pensioner-category',
+      {
+        path: 'pensioner-category',
         loadComponent: () =>
-          import('./pages/system/pensioner-category/pensioner-category-list/pensioner-category-list').then(
-            (m) => m.PensionerCategoryList
-          ),
-       },
+          import(
+            './pages/system/pensioner-category/pensioner-category-list/pensioner-category-list'
+          ).then((m) => m.PensionerCategoryList),
+      },
 
-        { path: 'pension-increment',
+      {
+        path: 'pension-increment',
         loadComponent: () =>
-          import('./pages/system/pension-increment/pension-increment-list/pension-increment-list').then(
-            (m) => m.PensionIncrementList
-          ),
-       },
-
-    
+          import(
+            './pages/system/pension-increment/pension-increment-list/pension-increment-list'
+          ).then((m) => m.PensionIncrementList),
+      },
 
       { path: 'role-menu-mapping', component: RoleMenuMapping },
       { path: 'offices', component: OfficeListComponent },
@@ -111,15 +115,27 @@ export const routes: Routes = [
       { path: 'pensioner-schemes', component: PensionerSchemeList },
       // ------------------------------------------------------------------
       // Main & Sub Pensioner Setup
-      { path: 'main-pensioners-registration', component: MainPensionerListComponent },
+      {
+        path: 'main-pensioners-registration',
+        component: MainPensionerListComponent,
+      },
       { path: 'add-main-pensioners', component: MainPensionerRegistration },
-      { path: 'sub-pensioners-registration', component: SubPensionerListComponent },
-      {path: 'sub-pensioner-list-direct',component:SubPensionerListDirect},
-      {path: 'sub-pensioner-registration-direct',component:SubPensionerRegistrationDirect},
-     
-       {
+      {
+        path: 'sub-pensioners-registration',
+        component: SubPensionerListComponent,
+      },
+      { path: 'sub-pensioner-list-direct', component: SubPensionerListDirect },
+      {
+        path: 'sub-pensioner-registration-direct',
+        component: SubPensionerRegistrationDirect,
+      },
+      {
         path: 'add-sub-pensioners/:pensionId',
         component: SubPensionerRegistration,
+      },
+      {
+        path: 'document-upload',
+        component: PensionerDocumentList,
       },
     ],
   },

@@ -16,45 +16,77 @@
       <!-- form start  -->
       <form [formGroup]="pensionerRegistrationForm" novalidate>
         <!--Basic Info starts-->
-        <div class="car d  mb-2 shadow border-0">
+        <div class="car d mb-2 shadow border-0">
           <div class="card-header bg-light text-dark">
             <i class="bi bi-card-text me-2"></i> Basic Information
           </div>
           <div class="card-body">
-            <div class="row g-2 ">
-              
+            <div class="row g-2">
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Type</label>
-                <ng-select appendTo="body" [items]="pensionerTypeList" bindLabel="name" bindValue="code"
-                  formControlName="pensionTypeCode" (change)="onPensionerTypeChange()"></ng-select>
+                <ng-select
+                  appendTo="body"
+                  [items]="pensionerTypeList"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="pensionTypeCode"
+                  (change)="onPensionerTypeChange()"
+                ></ng-select>
               </div>
 
-               <div class="col-md-2">
+              <div class="col-md-2">
                 <label class="form-label fw-semibold">* Category</label>
-                <ng-select appendTo="body" [items]="pensionerCategoryList" bindLabel="name" bindValue="code"
-                  formControlName="pensionCategoryCode" (change)="loadPensionerPost()"></ng-select>
+                <ng-select
+                  appendTo="body"
+                  [items]="pensionerCategoryList"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="pensionCategoryCode"
+                  (change)="loadPensionerPost()"
+                ></ng-select>
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Level</label>
-                <ng-select appendTo="body" [items]="pensionerLevelList" bindLabel="name" bindValue="code"
-                  formControlName="pensionLevelCode" (change)="loadPensionerPost()"></ng-select>
+                <ng-select
+                  appendTo="body"
+                  [items]="pensionerLevelList"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="pensionLevelCode"
+                  (change)="loadPensionerPost()"
+                ></ng-select>
               </div>
 
               <div class="col-md-3">
                 <label class="form-label fw-semibold">* Post</label>
-                <ng-select appendTo="body" [items]="pensionerPostList" bindLabel="name" bindValue="code"
-                  formControlName="pensionPostCode"></ng-select>
+                <ng-select
+                  appendTo="body"
+                  [items]="pensionerPostList"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="pensionPostCode"
+                ></ng-select>
               </div>
-              
+
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Patt No</label>
-                <input type="text" class="form-control" formControlName="pensionNo" [class.is-invalid]="isFieldInvalid('pensionNo')" />
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="pensionNo"
+                  [class.is-invalid]="isFieldInvalid('pensionNo')"
+                />
               </div>
 
               <div class="col-md-1 d-flex align-items-end">
-                <button class="mt-4" mat-raised-button color="primary"
-                  [disabled]="!isOnline" (click)="searchWithPIDNumber()">
+                <button
+                  class="mt-4"
+                  mat-raised-button
+                  color="primary"
+                  [disabled]="!isOnline"
+                  (click)="searchWithPIDNumber()"
+                >
                   Search
                 </button>
               </div>
@@ -68,114 +100,183 @@
           </div>
           <div class="card-body">
             <div class="row g-2 mb-1">
-               
               <div class="col-md-4">
                 <label class="form-label fw-semibold">* Name Nep</label>
-                <input type="text" [readonly]="isOnline" class="form-control" formControlName="pensionNameNep" placeholder="नेपाली नाम"
-                  [class.is-invalid]="isFieldInvalid('pensionNameNep')" />
-               
+                <input
+                  type="text"
+                  [readonly]="isOnline"
+                  class="form-control"
+                  formControlName="pensionNameNep"
+                  placeholder="नेपाली नाम"
+                  [class.is-invalid]="isFieldInvalid('pensionNameNep')"
+                />
               </div>
 
               <div class="col-md-4">
                 <label class="form-label fw-semibold">* Name Eng</label>
-                <input type="text" [readonly]="isOnline" class="form-control" formControlName="pensionNameEng" placeholder="English Name"
-                  [class.is-invalid]="isFieldInvalid('pensionNameEng')" />
-                
+                <input
+                  type="text"
+                  [readonly]="isOnline"
+                  class="form-control"
+                  formControlName="pensionNameEng"
+                  placeholder="English Name"
+                  [class.is-invalid]="isFieldInvalid('pensionNameEng')"
+                />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Gender</label>
-                <ng-select [items]="genderList" appendTo="body" bindLabel="name" bindValue="code"
-                  formControlName="pensionGender"></ng-select>
+                <ng-select
+                  [items]="genderList"
+                  appendTo="body"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="pensionGender"
+                ></ng-select>
               </div>
 
               <div class="col-md-2">
-                <label class="form-label fw-semibold">* Date of Birth (BS)</label>
-                <input class="form-control"  [readonly]="isOnline" formControlName="pensionDobNep" placeholder="yyyy-mm-dd" />
+                <label class="form-label fw-semibold"
+                  >* Date of Birth (BS)</label
+                >
+                <input
+                  class="form-control"
+                  [readonly]="isOnline"
+                  formControlName="pensionDobNep"
+                  placeholder="yyyy-mm-dd"
+                />
               </div>
-         
-        
+
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Province</label>
-                <ng-select [items]="provinceList" appendTo="body" bindLabel="name" bindValue="code"
-                  formControlName="pensionProvince" (change)="onProvinceChange()"></ng-select>
+                <ng-select
+                  [items]="provinceList"
+                  appendTo="body"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="pensionProvince"
+                  (change)="onProvinceChange()"
+                ></ng-select>
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold"> * District</label>
-                <ng-select [items]="districtList" appendTo="body" bindLabel="name" bindValue="code"
-                  formControlName="pensionDistrict" (change)="onDistrictChange()"></ng-select>
+                <ng-select
+                  [items]="districtList"
+                  appendTo="body"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="pensionDistrict"
+                  (change)="onDistrictChange()"
+                ></ng-select>
               </div>
 
               <div class="col-md-3">
                 <label class="form-label fw-semibold"> * Palika</label>
-                <ng-select [items]="palikaList" appendTo="body" bindLabel="name" bindValue="code"
-                  formControlName="vdc"></ng-select>
+                <ng-select
+                  [items]="palikaList"
+                  appendTo="body"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="vdc"
+                ></ng-select>
               </div>
 
               <div class="col-md-1">
                 <label class="form-label fw-semibold">* Ward No.</label>
-                <input type="number" class="form-control" formControlName="ward" min="1"
-                  max="35" />
+                <input
+                  type="number"
+                  class="form-control"
+                  formControlName="ward"
+                  min="1"
+                  max="35"
+                />
               </div>
 
               <div class="col-md-4">
                 <label class="form-label fw-semibold">Addtess</label>
-                <input type="text" class="form-control" formControlName="pensionAddress"  />
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="pensionAddress"
+                />
               </div>
-
-           
-
-                 </div>
+            </div>
           </div>
         </div>
-      
+
         <!-- Pension information starts  -->
         <div class="card shadow border-0 mb-2">
           <div class="card-header bg-light text-dark">
-            <i class="bi bi-briefcase-fill me-2"></i> Service/Pension Information
+            <i class="bi bi-briefcase-fill me-2"></i> Service/Pension
+            Information
           </div>
           <div class="card-body">
             <div class="row g-2 mb-2">
               <div class="col-md-10">
-                <label class="form-label fw-semibold">* Retired Office Name</label>
-                <input type="text" [readonly]="isOnline" class="form-control" formControlName="pensionRetireOffice"
-                   />
+                <label class="form-label fw-semibold"
+                  >* Retired Office Name</label
+                >
+                <input
+                  type="text"
+                  [readonly]="isOnline"
+                  class="form-control"
+                  formControlName="pensionRetireOffice"
+                />
               </div>
 
               <div class="col-md-2">
-                <label class="form-label fw-semibold">* Retired Date (BS)</label>
-                <input class="form-control" [readonly]="isOnline" formControlName="pensionRetireNep"
-                 placeholder="yyyy-mm-dd" />
-                  
-              </div>
-           
-              
-              <div class="col-md-6">
-                <label class="form-label fw-semibold">* Pension Scheme</label>
-                <ng-select appendTo="body" [items]="pensionerSchemeList" bindLabel="name" bindValue="code"
-                  formControlName="pensionSchemeCode"></ng-select>
+                <label class="form-label fw-semibold"
+                  >* Retired Date (BS)</label
+                >
+                <input
+                  class="form-control"
+                  [readonly]="isOnline"
+                  formControlName="pensionRetireNep"
+                  placeholder="yyyy-mm-dd"
+                />
               </div>
 
-               <div class="col-md-2">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">* Pension Scheme</label>
+                <ng-select
+                  appendTo="body"
+                  [items]="pensionerSchemeList"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="pensionSchemeCode"
+                ></ng-select>
+              </div>
+
+              <div class="col-md-2">
                 <label class="form-label fw-semibold">* Pension Amount</label>
-                <input type="number" [readonly]="isOnline" class="form-control" formControlName="pensionAmountPerMonth" 
-                  [class.is-invalid]="isFieldInvalid('pensionAmountPerMonth')" />
-                
+                <input
+                  type="number"
+                  [readonly]="isOnline"
+                  class="form-control"
+                  formControlName="pensionAmountPerMonth"
+                  [class.is-invalid]="isFieldInvalid('pensionAmountPerMonth')"
+                />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Pension Date</label>
-                <input class="form-control" formControlName="pensionDateNep"
-                  [class.is-invalid]="isFieldInvalid('pensionDateNep')" placeholder="yyyy-mm-dd" />
-                
+                <input
+                  class="form-control"
+                  formControlName="pensionDateNep"
+                  [class.is-invalid]="isFieldInvalid('pensionDateNep')"
+                  placeholder="yyyy-mm-dd"
+                />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">Pension End Date</label>
-                <input class="form-control" formControlName="pensionEndDateNep"  [class.is-invalid]="isFieldInvalid('PEndDate')" />
+                <input
+                  class="form-control"
+                  formControlName="pensionEndDateNep"
+                  [class.is-invalid]="isFieldInvalid('PEndDate')"
+                />
               </div>
-
             </div>
           </div>
         </div>
@@ -188,36 +289,59 @@
             <div class="row g-2 mb-2">
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Sanket No.</label>
-                <input type="text" [readonly]="isOnline" class="form-control" formControlName="sanketNo"
-                  />
+                <input
+                  type="text"
+                  [readonly]="isOnline"
+                  class="form-control"
+                  formControlName="sanketNo"
+                />
               </div>
 
-                 <div class="col-md-2">
+              <div class="col-md-2">
                 <label class="form-label fw-semibold">* Mobile No.</label>
-                <input type="tel" class="form-control" formControlName="pensionPhoneNo" 
-                 />
-               
+                <input
+                  type="tel"
+                  class="form-control"
+                  formControlName="pensionPhoneNo"
+                />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">PAN No.</label>
-                <input type="text" class="form-control" formControlName="panNumber"  />
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="panNumber"
+                />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">Citizenship No.</label>
-                <input type="text" class="form-control" formControlName="citizenshipNo"
-                  />
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="citizenshipNo"
+                />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* National ID</label>
-                <input type="text" class="form-control" formControlName="nationalId"  />
+                <input
+                  type="text"
+                  class="form-control"
+                  formControlName="nationalId"
+                />
               </div>
 
               <div class="col-md-2 d-flex align-items-end">
-                <button class="mt-4" mat-raised-button color="primary"
-                  [disabled]="!pensionerRegistrationForm.get('nationalId')?.value">
+                <button
+                  class="mt-4"
+                  mat-raised-button
+                  color="primary"
+                  [disabled]="
+                    !pensionerRegistrationForm.get('nationalId')?.value
+                  "
+                >
                   Verify NID
                 </button>
               </div>
@@ -233,14 +357,25 @@
             <div class="row g-2 mb-2">
               <div class="col-md-6">
                 <label class="form-label fw-semibold">* Main Bank Name</label>
-                <ng-select appendTo="body" [items]="mainBankList" bindLabel="name" bindValue="id"
-                  formControlName="mainBankCode" (change)="onMainBankChange()"></ng-select>
+                <ng-select
+                  appendTo="body"
+                  [items]="mainBankList"
+                  bindLabel="name"
+                  bindValue="id"
+                  formControlName="mainBankCode"
+                  (change)="onMainBankChange()"
+                ></ng-select>
               </div>
 
               <div class="col-md-6">
                 <label class="form-label fw-semibold">* Bank Branch</label>
-                <ng-select appendTo="body" [items]="bankBranchList" bindLabel="name" bindValue="code"
-                  formControlName="pensionBankCode"></ng-select>
+                <ng-select
+                  appendTo="body"
+                  [items]="bankBranchList"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="pensionBankCode"
+                ></ng-select>
               </div>
             </div>
           </div>
@@ -252,65 +387,102 @@
           </div>
           <div class="card-body">
             <div class="row g-2 mb-2">
-             
-               <div class="col-md-3">
+              <div class="col-md-3">
                 <label class="form-label fw-semibold">* Other Type</label>
-                <ng-select appendTo="body" [items]="otherTypeList" bindLabel="name" bindValue="code"
-                  formControlName="otherTypeCode"></ng-select>
+                <ng-select
+                  appendTo="body"
+                  [items]="otherTypeList"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="otherTypeCode"
+                ></ng-select>
               </div>
 
               <div class="col-md-3">
                 <label class="form-label fw-semibold">* Festival Month</label>
-                <ng-select appendTo="body" [items]="festivalMonthList" bindLabel="value" bindValue="id"
-                  formControlName="festivalMonth"></ng-select>
+                <ng-select
+                  appendTo="body"
+                  [items]="festivalMonthList"
+                  bindLabel="value"
+                  bindValue="id"
+                  formControlName="festivalMonth"
+                ></ng-select>
               </div>
-            <div class="col-md-2">
+              <div class="col-md-2">
                 <label class="form-label fw-semibold">* is Increment ?</label>
-                <ng-select appendTo="body" [items]="isIncrementList" bindLabel="value" bindValue="id"
-                  formControlName="isIncrement"></ng-select>
+                <ng-select
+                  appendTo="body"
+                  [items]="isIncrementList"
+                  bindLabel="value"
+                  bindValue="id"
+                  formControlName="isIncrement"
+                ></ng-select>
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Increment %</label>
-                <input type="number" class="form-control" formControlName="pensionIncrementPercentage"
-                   />
+                <input
+                  type="number"
+                  class="form-control"
+                  formControlName="pensionIncrementPercentage"
+                />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Receive %</label>
-                <input type="number" class="form-control" formControlName="pensionReceivePercentage"
-                   />
+                <input
+                  type="number"
+                  class="form-control"
+                  formControlName="pensionReceivePercentage"
+                />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">Insurance Amount</label>
-                <input type="number"  class="form-control" formControlName="insuranceAmount"
-                  />
+                <input
+                  type="number"
+                  class="form-control"
+                  formControlName="insuranceAmount"
+                />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Marital Status</label>
-                <ng-select appendTo="body" [items]="maritalStatusList" bindLabel="value" bindValue="id"
-                  formControlName="pensionMaritalStatus"></ng-select>
+                <ng-select
+                  appendTo="body"
+                  [items]="maritalStatusList"
+                  bindLabel="value"
+                  bindValue="id"
+                  formControlName="pensionMaritalStatus"
+                ></ng-select>
               </div>
 
               <div class="col-6">
                 <label class="form-label fw-semibold">Remarks</label>
-                <textarea class="form-control" style="font-size: 13px;" formControlName="pensionRemarks" rows="1"
-                  ></textarea>
+                <textarea
+                  class="form-control"
+                  style="font-size: 13px"
+                  formControlName="pensionRemarks"
+                  rows="1"
+                ></textarea>
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Status</label>
-                <ng-select appendTo="body" [items]="statusList" bindLabel="value" bindValue="id"
-                  formControlName="pensionStatus"></ng-select>
-              </div>
+                <ng-select
+                  appendTo="body"
+                  [items]="statusList"
+                  bindLabel="value"
+                  bindValue="id"
+                  formControlName="pensionStatus"
+                ></ng-select>
               </div>
             </div>
           </div>
-        
+        </div>
+
         <!-- FILE UPLOAD information starts  -->
-         <div class="card shadow border-0 mb-4">
+        <!-- <div class="card shadow border-0 mb-4">
           <div class="card-header bg-light text-dark">
             <i class="bi bi-cloud-upload me-2"></i> Document Upload
           </div>
@@ -380,18 +552,29 @@
               </div>
             </div>
           </div>
-        </div>
+        </div> -->
+
         <div class="d-grid gap-3 d-md-flex justify-content-md-end">
-          <button type="button" class="btn btn-outline-secondary px-4 me-md-2" (click)="onCancel()">
+          <button
+            type="button"
+            class="btn btn-outline-secondary px-4 me-md-2"
+            (click)="onCancel()"
+          >
             <i class="bi bi-x-circle me-2"></i>
             Cancel
           </button>
 
-          <button class="btn btn-primary px-4 position-relative" [disabled]="pensionerRegistrationForm.invalid"
-            (click)="saveMainPensioner()">
+          <button
+            class="btn btn-primary px-4 position-relative"
+            [disabled]="pensionerRegistrationForm.invalid"
+            (click)="saveMainPensioner()"
+          >
             <i class="bi bi-check-circle me-2"></i>
             Save
-            <span *ngIf="isSaving" class="spinner-border spinner-border-sm ms-2"></span>
+            <span
+              *ngIf="isSaving"
+              class="spinner-border spinner-border-sm ms-2"
+            ></span>
           </button>
         </div>
       </form>

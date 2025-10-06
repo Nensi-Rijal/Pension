@@ -1,41 +1,32 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class PensionerDocumentService {
-  private baseUrl = `${environment.apiUrl}/pensioner-documents`;
-
+  private apiUrl = environment.apiUrl;
   constructor(private http: HttpClient) {}
 
-  uploadDocument(
-    pensionerId: string,
-    file: File,
-    description?: string,
-    documentType?: string
-  ): Observable<any> {
-    const formData = new FormData();
-    formData.append('pensionerId', pensionerId);
+  getDocumentsByPensioner(subPNo: string) {
+    return this.http.get<any>(
+      this.apiUrl + `/pensioner-documents?subPNo=${subPNo}`
+    );
+  }
+
+  addPensionerDocument(file: File, documentData: any) {
+    const formData: FormData = new FormData();
+    Object.keys(documentData).forEach((key) => {
+      formData.append(key, documentData[key]);
+    });
     formData.append('file', file);
-    if (description) formData.append('description', description);
-    if (documentType) formData.append('documentType', documentType);
-    return this.http.post(`${this.baseUrl}/upload`, formData);
+
+    return this.http.post<any>(this.apiUrl + `/pensioner-documents`, formData);
   }
 
-  getDocuments(pensionerId: string): Observable<any> {
-    return this.http.get(`${this.baseUrl}/${pensionerId}`);
-  }
-
-  downloadDocument(docId: number): Observable<Blob> {
-    return this.http.get(`${this.baseUrl}/download/${docId}`, { responseType: 'blob' });
-  }
-
-  viewDocument(docId: number): Observable<Blob> {
-    return this.http.get(`${this.baseUrl}/view/${docId}`, { responseType: 'blob' });
-  }
-
-  deleteDocument(docId: number): Observable<any> {
-    return this.http.delete(`${this.baseUrl}/delete/${docId}`);
+  downloadCaseDocument(id: number): Observable<Blob> {
+    return this.http.get(this.apiUrl + `/pensioner-documents/${id}/view`, {
+      responseType: 'blob',
+    });
   }
 }
