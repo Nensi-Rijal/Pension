@@ -1,0 +1,17 @@
+.video-container {
+  position: relative;
+  display: inline-block;
+}
+
+.gap-2 {
+  gap: 0.5rem;
+}
+
+.card {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.card-header h5,
+.card-header h6 {
+  margin: 0;
+}

@@ -279,6 +279,15 @@
                         />
                       </div>
 
+                      <div class="col-md-4">
+                        <label class="form-label fw-semibold">* Email</label>
+                        <input
+                          type="email"
+                          class="form-control"
+                          formControlName="pensionEmail"
+                        />
+                      </div>
+
                       <div class="col-md-3">
                         <label class="form-label fw-semibold">PAN No.</label>
                         <input
@@ -413,6 +422,32 @@
                           bindLabel="value"
                           bindValue="id"
                           formControlName="pensionMaritalStatus"
+                        ></ng-select>
+                      </div>
+
+                      <div class="col-md-2">
+                        <label class="form-label fw-semibold"
+                          >* Presence Mode</label
+                        >
+                        <ng-select
+                          appendTo="body"
+                          [items]="presenceModes"
+                          bindLabel="value"
+                          bindValue="id"
+                          formControlName="virtualPresenceStatus"
+                        ></ng-select>
+                      </div>
+
+                      <div class="col-md-2">
+                        <label class="form-label fw-semibold"
+                          >* Message Medium</label
+                        >
+                        <ng-select
+                          appendTo="body"
+                          [items]="messageMediums"
+                          bindLabel="value"
+                          bindValue="id"
+                          formControlName="messageMedium"
                         ></ng-select>
                       </div>
 

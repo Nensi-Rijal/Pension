@@ -14,7 +14,6 @@ import { CommonModule } from '@angular/common';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ChangePasswordComponent } from '../auth/change-password/change-password.component';
 
-
 @Component({
   selector: 'app-home',
   imports: [
@@ -28,8 +27,8 @@ import { ChangePasswordComponent } from '../auth/change-password/change-password
     MatIconModule,
     MatMenuModule,
     MatDividerModule,
-    AppSidebar
-],
+    AppSidebar,
+  ],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -49,9 +48,9 @@ export class Home {
     private commonService: CommonService,
     private utilsService: UtilsService
   ) {
-    this.roleName = 'Root';
-    this.userName = 'Root';
-    this.officeName='Pension Management Office'
+    this.roleName = sessionStorage.getItem('USER_ROLE');
+    this.userName = sessionStorage.getItem('USERNAME');
+    this.officeName = 'Pension Management Office';
   }
 
   ngOnInit(): void {

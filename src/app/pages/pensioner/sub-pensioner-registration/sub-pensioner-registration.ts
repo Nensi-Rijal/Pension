@@ -38,6 +38,16 @@ export class SubPensionerRegistration implements OnInit {
   otherTypeList: any[] = [];
   relationList: any[] = [];
 
+  presenceModes = [
+    { value: 'Physical', id: 0 },
+    { value: 'Virtual', id: 1 },
+  ];
+
+  messageMediums = [
+    { value: 'SMS', id: 1 },
+    { value: 'Email', id: 2 },
+  ];
+
   statusList = [
     { value: '1-Active', id: 1 },
     { value: '2-Inactive', id: 2 },
@@ -101,6 +111,7 @@ export class SubPensionerRegistration implements OnInit {
       pensionDateNep: ['', Validators.required],
       pensionEndDateNep: [''],
       pensionPhoneNo: ['', Validators.required],
+      pensionEmail: ['', [Validators.required, Validators.email]],
       panNo: [''],
       citizenshipNo: [''],
       nationalId: ['', Validators.required],
@@ -113,6 +124,8 @@ export class SubPensionerRegistration implements OnInit {
       pensionMaritalStatus: [1, Validators.required],
       pensionRemarks: [''],
       pensionStatus: [1, Validators.required],
+      virtualPresenceStatus: [0, Validators.required],
+      messageMedium: [null, Validators.required],
 
       // pensionAmount: ['', Validators.required],
       // bankName: [''],

@@ -3,17 +3,14 @@
   <span class="loading-text">Loading...</span>
 </div>
 
-
-
-<mat-drawer-container class="home-container"  autosize>
-
+<mat-drawer-container class="home-container" autosize>
   <mat-drawer #drawer class="my-drawer bg-dark" mode="side" opened>
-    <div class="card border-0 bg-dark mb-1 ">
-     <div
-        class="card-header border-0 text-start bg-dark text-light fw-bold"  style="font-size: 14px"
-        
+    <div class="card border-0 bg-dark mb-1">
+      <div
+        class="card-header border-0 text-start bg-dark text-light fw-bold"
+        style="font-size: 14px"
       >
-        <div class="d-flex flex-column gap-2 mt-1 " >
+        <div class="d-flex flex-column gap-2 mt-1">
           <span>Office : {{ officeName }}</span>
           <span>User : {{ userName }}</span>
           <span>Role : {{ roleName }}</span>
@@ -21,7 +18,7 @@
       </div>
 
       <!-- Dashboard Button -->
-      <div class="row ms-1 me-1 border-1 ">
+      <div class="row ms-1 me-1 border-1">
         <button
           class="btn mt-1 mb-1 d-flex align-items-center gap-2"
           style="background-color: #2a8df0"
@@ -32,6 +29,10 @@
             style="color: red; margin-left: -5px"
           ></mat-icon>
           <span style="font-size: 14px; color: white">Dashboard</span>
+        </button>
+
+        <button (click)="loadPage('liveness-test', drawer)">
+          Liveness-Test
         </button>
       </div>
 
@@ -62,7 +63,10 @@
           >
 
           <span class="v2-spacer"></span>
-          <span class="btn btn-light navbar-background" [matMenuTriggerFor]="setting">
+          <span
+            class="btn btn-light navbar-background"
+            [matMenuTriggerFor]="setting"
+          >
             <mat-icon color="primary">settings</mat-icon>
           </span>
           <mat-menu #setting="matMenu">
@@ -72,7 +76,9 @@
             <span style="font-size: 12px" mat-menu-item (click)="('en')">
               English <mat-icon color="primary">English</mat-icon>
             </span>
-            <span style="font-size: 12px" mat-menu-item> Other <mat-icon>Other</mat-icon> </span>
+            <span style="font-size: 12px" mat-menu-item>
+              Other <mat-icon>Other</mat-icon>
+            </span>
           </mat-menu>
           <span
             class="btn btn-light navbar-background"
@@ -91,12 +97,8 @@
             >
           </mat-menu>
         </nav>
-       
       </div>
-       <router-outlet> </router-outlet>
+      <router-outlet> </router-outlet>
     </div>
-    
   </div>
 </mat-drawer-container>
-
-

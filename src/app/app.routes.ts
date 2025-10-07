@@ -15,6 +15,7 @@ import { SubPensionerRegistration } from './pages/pensioner/sub-pensioner-regist
 import { SubPensionerRegistrationDirect } from './pages/pensioner/sub-pensioner-registration/sub-pensioner-direct/sub-pensioner-registration-direct/sub-pensioner-registration-direct';
 import { SubPensionerListDirect } from './pages/pensioner/sub-pensioner-registration/sub-pensioner-direct/sub-pensioner-list-direct/sub-pensioner-list-direct';
 import { PensionerDocumentList } from './pages/pensioner/pensioner-document/pensioner-document-list/pensioner-document-list';
+import { LivenessVerification } from './pages/pensioner/liveness-verification/liveness-verification';
 
 export const routes: Routes = [
   {
@@ -137,6 +138,7 @@ export const routes: Routes = [
         path: 'document-upload',
         component: PensionerDocumentList,
       },
+      { path: 'liveness-test', component: LivenessVerification },
     ],
   },
   {

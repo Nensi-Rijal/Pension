@@ -33,10 +33,19 @@
     "@ng-bootstrap/ng-bootstrap": "^19.0.1",
     "@ng-select/ng-select": "^20.2.0",
     "bootstrap": "^5.3.7",
+    "jwt-decode": "^4.0.0",
     "crypto-js": "^4.2.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
-    "zone.js": "~0.15.0"
+    "zone.js": "~0.15.0",
+    "@aws-amplify/ui-react": "^6.13.0",
+    "@aws-amplify/ui-react-liveness": "^3.4.6",
+    "@aws-sdk/client-rekognition": "^3.901.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "aws-amplify": "^6.15.7",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@angular/build": "^20.0.4",

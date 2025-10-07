@@ -72,6 +72,16 @@ export class MainPensionerRegistration implements OnInit {
     { value: '2-Inactive', id: 2 },
   ];
 
+  presenceModes = [
+    { value: 'Physical', id: 0 },
+    { value: 'Virtual', id: 1 },
+  ];
+
+  messageMediums = [
+    { value: 'SMS', id: 1 },
+    { value: 'Email', id: 2 },
+  ];
+
   maritalStatusList = [
     { value: '1-Marrige', id: 1 },
     { value: '2-Single', id: 2 },
@@ -147,6 +157,7 @@ export class MainPensionerRegistration implements OnInit {
         '',
         [Validators.required, Validators.pattern(/^\d{10}$/)],
       ],
+      pensionEmail: ['', [Validators.required, Validators.email]],
       panNumber: [''],
       citizenshipNo: [''],
       nationalId: ['', Validators.required],
@@ -180,7 +191,8 @@ export class MainPensionerRegistration implements OnInit {
       pensionRemarks: [''],
       pensionStatus: [1, Validators.required],
       nationalIdStatus: [0],
-      virtualPresenceStatus: [0],
+      virtualPresenceStatus: [0, Validators.required],
+      messageMedium: [null, Validators.required],
       stage: [0],
     });
   }

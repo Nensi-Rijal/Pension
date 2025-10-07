@@ -11,9 +11,10 @@ import {
   OtpVerificationRequest,
   Role,
 } from './interfaces';
+import { jwtDecode } from 'jwt-decode';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
   private apiUrl = `${environment.apiUrl}/auth`;
@@ -33,25 +34,29 @@ export class AuthService {
     credentials.deviceName = this.getDeviceName();
     credentials.browserInfo = this.getBrowserInfo();
 
-    return this.http.post<LoginResponseData>(`${this.apiUrl}/login`, credentials).pipe(
-      tap(response => {
-        if (response.accessToken) {
-          this.storeSession(response);
-        }
-      })
-    );
+    return this.http
+      .post<LoginResponseData>(`${this.apiUrl}/login`, credentials)
+      .pipe(
+        tap((response) => {
+          if (response.accessToken) {
+            this.storeSession(response);
+          }
+        })
+      );
   }
 
   verifyOtp(otpData: OtpVerificationRequest): Observable<LoginResponseData> {
     otpData.deviceFingerprint = this.generateDeviceFingerprint();
 
-    return this.http.post<LoginResponseData>(`${this.apiUrl}/otp-verification`, otpData).pipe(
-      tap(response => {
-        if (response.accessToken) {
-          this.storeSession(response);
-        }
-      })
-    );
+    return this.http
+      .post<LoginResponseData>(`${this.apiUrl}/otp-verification`, otpData)
+      .pipe(
+        tap((response) => {
+          if (response.accessToken) {
+            this.storeSession(response);
+          }
+        })
+      );
   }
 
   register(registrationData: any): Observable<any> {
@@ -77,6 +82,13 @@ export class AuthService {
       localStorage.setItem('refreshToken', data.refreshToken);
     }
     this.isLoggedInSubject.next(true);
+
+    const parsedPayload: any = jwtDecode(data.accessToken!);
+    // console.log(parsedPayload);
+
+    sessionStorage.setItem('USERNAME', parsedPayload.sub);
+    sessionStorage.setItem('USER_ID', parsedPayload.userId);
+    sessionStorage.setItem('USER_ROLE', parsedPayload.role);
   }
 
   private restoreSession(): void {
@@ -118,7 +130,7 @@ export class AuthService {
       navigator.language,
       `${screen.width}x${screen.height}`,
       new Date().getTimezoneOffset(),
-      navigator.platform
+      navigator.platform,
     ].join('|');
     return this.simpleHash(base);
   }
@@ -145,12 +157,11 @@ export class AuthService {
   private simpleHash(str: string): string {
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
-      hash = ((hash << 5) - hash) + str.charCodeAt(i);
+      hash = (hash << 5) - hash + str.charCodeAt(i);
       hash |= 0;
     }
     return Math.abs(hash).toString(16);
   }
-
 
   ////later on
   getCurrentUser(): any {
@@ -163,7 +174,7 @@ export class AuthService {
     if (userJson) {
       try {
         const user = JSON.parse(userJson);
-        this.currentUserSubject.next(user); 
+        this.currentUserSubject.next(user);
         return user;
       } catch (e) {
         console.error('Failed to parse stored user data', e);
@@ -177,20 +188,20 @@ export class AuthService {
   private getAuthHeaders(): HttpHeaders {
     const token = this.getToken();
     return new HttpHeaders({
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json'
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
     });
   }
 
   getCurrentUserFromBackend(): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/user/current`, {
-      headers: this.getAuthHeaders()
+      headers: this.getAuthHeaders(),
     });
   }
 
   refreshCurrentUser(): Observable<any> {
     return this.getCurrentUserFromBackend().pipe(
-      tap(response => {
+      tap((response) => {
         if (response.success && response.data) {
           localStorage.setItem('currentUser', JSON.stringify(response.data));
           this.currentUserSubject.next(response.data);
@@ -198,5 +209,4 @@ export class AuthService {
       })
     );
   }
-
 }
