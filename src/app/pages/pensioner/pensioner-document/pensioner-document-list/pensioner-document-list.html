@@ -21,26 +21,14 @@
           </div>
 
           <div class="col-2">
-            <button
-              class="mt-4"
-              mat-raised-button
-              color="primary"
-              [disabled]="!searchForm.valid"
-              (click)="loadData()"
-            >
+            <button class="mt-4" mat-raised-button color="primary" [disabled]="!searchForm.valid" (click)="loadData()">
               Search
             </button>
           </div>
 
           <div class="col-2 text-end">
-            <button
-              style="width: auto"
-              class="mt-4"
-              mat-raised-button
-              color="primary"
-              [disabled]="!pensionerInfo || !searchForm.valid"
-              (click)="openSaveDialog()"
-            >
+            <button style="width: auto" class="mt-4" mat-raised-button color="primary"
+              [disabled]="!pensionerInfo || !searchForm.valid" (click)="openSaveDialog()">
               <mat-icon>add</mat-icon> Add New
             </button>
           </div>
@@ -57,19 +45,9 @@
       }
 
       <div class="mat-elevation-z0 mat-elevation mt-2 mb-2">
-        <table
-          mat-table
-          [dataSource]="dataSource"
-          matSort
-          (matSortChange)="announceSortChange($event)"
-        >
+        <table mat-table [dataSource]="dataSource" matSort (matSortChange)="announceSortChange($event)">
           <ng-container matColumnDef="sn">
-            <th
-              mat-header-cell
-              *matHeaderCellDef
-              mat-sort-header
-              sortActionDescription="Sort by id"
-            >
+            <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">
               क्र.सं.
             </th>
             <td mat-cell *matCellDef="let element; let i = index">
@@ -78,24 +56,14 @@
           </ng-container>
 
           <ng-container matColumnDef="fileName">
-            <th
-              mat-header-cell
-              *matHeaderCellDef
-              mat-sort-header
-              sortActionDescription="Sort by id"
-            >
+            <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">
               File Name
             </th>
             <td mat-cell *matCellDef="let element">{{ element.file_name }}</td>
           </ng-container>
 
           <ng-container matColumnDef="fileType">
-            <th
-              mat-header-cell
-              *matHeaderCellDef
-              mat-sort-header
-              sortActionDescription="Sort by id"
-            >
+            <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">
               File Type
             </th>
             <td mat-cell *matCellDef="let element">{{ element.file_type }}</td>
@@ -107,12 +75,9 @@
               <button mat-button color="primary" [matMenuTriggerFor]="mainmenu">
                 <mat-icon>more_vert</mat-icon>
                 <mat-menu #mainmenu="matMenu">
-                  <button
-                    mat-menu-item
-                    (click)="
+                  <button mat-menu-item (click)="
                       openDocumentInNewTab(element.id, element.file_type)
-                    "
-                  >
+                    ">
                     View<mat-icon style="color: red">visibility_on</mat-icon>
                   </button>
                 </mat-menu>
@@ -120,10 +85,7 @@
             </td>
           </ng-container>
 
-          <tr
-            mat-header-row
-            *matHeaderRowDef="tableColumnNames; sticky: true"
-          ></tr>
+          <tr mat-header-row *matHeaderRowDef="tableColumnNames; sticky: true"></tr>
           <tr mat-row *matRowDef="let row; columns: tableColumnNames"></tr>
           <tr class="mat-row" *matNoDataRow>
             <td class="mat-cell" colspan="9"></td>

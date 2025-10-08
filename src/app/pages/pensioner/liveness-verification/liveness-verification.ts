@@ -114,10 +114,12 @@ export class LivenessVerification {
   }
 
   async startCamera(): Promise<void> {
-    if (!this.referenceSessionId || !this.livenessSessionId) {
-      this.verificationMessage = 'Please upload a reference image first';
-      return;
-    }
+    // if (!this.referenceSessionId || !this.livenessSessionId) {
+    //   this.verificationMessage = 'Please upload a reference image first';
+    //   return;
+    // }
+
+    
 
     // Use React component for Face Liveness if enabled
     if (this.useReactComponent && this.livenessSessionId) {
@@ -266,6 +268,7 @@ export class LivenessVerification {
       this.stream = null;
     }
     this.showCamera = false;
+    this.verificationResult=false;
   }
 
   reset(): void {

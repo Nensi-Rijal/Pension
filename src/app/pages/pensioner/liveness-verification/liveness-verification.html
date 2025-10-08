@@ -1,10 +1,18 @@
-<div class="container mt-5">
-  <div class="row">
-    <div class="col-md-8 offset-md-2">
-      <h2 class="text-center mb-4">Pensioner Liveness Verification</h2>
-
+<div class="container-fluid p-0">
+  <div class="card shadow-lg border-0">
+    
+    <div class="card-header card-bg text-white py-2">
+      <div class="d-flex align-items-center">
+        <i class="bi bi-person-plus-fill me-3 icon-block"></i>
+        <div>
+          <h6 class="card-title mb-1 mt-1 fw-bold">
+           भर्चुअल उपस्थिति
+          </h6>
+        </div>
+      </div>
+    </div>
       <!-- Step 1: Upload Reference Image -->
-      <div class="card mb-4">
+      <!-- <div class="card mb-4">
         <div class="card-header">
           <h5>Step 1: Upload Reference Image</h5>
         </div>
@@ -50,12 +58,15 @@
             {{ uploadMessage }}
           </div>
         </div>
-      </div>
+      </div> -->
 
       <!-- Step 2: Verify Liveness -->
-      <div class="card mb-4" *ngIf="uploadSuccess">
+      <!-- <div class="card mb-4" *ngIf="uploadSuccess"> -->
+         <div class="card mb-4">
         <div class="card-header">
-          <h5>Step 2: Verify Liveness</h5>
+          <h6 class="ms-2">Pension ID :</h6>
+          <h6 class="ms-2">Pensioner Name :</h6>
+          
         </div>
         <div class="card-body">
           <div *ngIf="!showCamera">
@@ -188,8 +199,10 @@
         </button>
       </div>
     </div>
+    <canvas #canvasElement style="display: none"></canvas>
   </div>
 
   <!-- Hidden canvas for image capture -->
-  <canvas #canvasElement style="display: none"></canvas>
-</div>
+  
+
+

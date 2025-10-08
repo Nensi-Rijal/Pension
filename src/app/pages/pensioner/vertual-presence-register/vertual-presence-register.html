@@ -1,1 +1,47 @@
-<p>vertual-presence-register works!</p>
+<div class="v2-loading-shade" *ngIf="isLoading">
+    <mat-spinner *ngIf="isLoading"></mat-spinner>
+    <span class="loading-text">Loading...</span>
+</div>
+
+<div class="card shadow-lg border-0">
+    <div class="card-header card-bg text-white py-2">
+        <div class="d-flex align-items-center">
+            <div>
+                <p class="mb-0 larger fw-bold">
+                    {{ titleText }}
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        
+    
+    <div class="card mb-4">
+         
+        <div class="card-header">
+            <h6 class="ms-2">Pension ID :</h6>
+          <h6 class="ms-2">Pensioner Name :</h6>
+        </div>
+        <div class="card-body">
+            <div *ngIf="!showCamera">
+
+                <button class="btn btn-success" (click)="startCamera()">
+                   Capture Face Image
+                </button>
+            </div>
+        </div>
+    </div>
+    </div>
+    <div class="card-footer">
+        <div mat-dialog-actions class="mt-1" align="end">
+            <button class="btn btn-primary me-2" (click)="uploadImage()"
+                [disabled]="!selectedFile || isUploading || uploadSuccess">
+                <span *ngIf="isUploading" class="spinner-border spinner-border-sm me-2"></span>
+                {{ isUploading ? "Uploading..." : "Upload Image" }}
+            </button>
+            <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>
+                Close <mat-icon>close</mat-icon>
+            </button>
+        </div>
+    </div>
+</div>
