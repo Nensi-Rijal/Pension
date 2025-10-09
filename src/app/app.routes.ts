@@ -122,30 +122,39 @@ export const routes: Routes = [
       // ------------------------------------------------------------------
       // Main & Sub Pensioner Setup
       {
-        path: 'main-pensioners-registration', component: MainPensionerListComponent,
+        path: 'main-pensioners-registration',
+        component: MainPensionerListComponent,
       },
       { path: 'add-main-pensioners', component: MainPensionerRegistration },
       {
-        path: 'sub-pensioners-registration',component: SubPensionerListComponent,
+        path: 'sub-pensioners-registration',
+        component: SubPensionerListComponent,
       },
       { path: 'sub-pensioner-list-direct', component: SubPensionerListDirect },
       {
-        path: 'sub-pensioner-registration-direct',component: SubPensionerRegistrationDirect,
+        path: 'sub-pensioner-registration-direct',
+        component: SubPensionerRegistrationDirect,
       },
       {
-        path: 'add-sub-pensioners/:pensionId',component: SubPensionerRegistration,
+        path: 'add-sub-pensioners/:pensionId',
+        component: SubPensionerRegistration,
       },
       {
-        path: 'document-upload',component: PensionerDocumentList,
+        path: 'document-upload',
+        component: PensionerDocumentList,
       },
       {
-        path: 'virtual-presence-registration-list',component: VertualPresenceRegisterList,
+        path: 'virtual-presence-registration-list',
+        component: VertualPresenceRegisterList,
       },
       { path: 'virtual-presence', component: LivenessVerification },
-      { path: 'virtual-presence-registration', component: VertualPresenceRegister },
+      {
+        path: 'virtual-presence-registration',
+        component: VertualPresenceRegister,
+      },
       { path: 'pensioner-presence-update', component: PensionerPresenceLive },
       { path: 'nid-update', component: NidAndOtherUpdate },
-      { path: 'bank-account-update', component: BankAccountUpdate }
+      { path: 'bank-account-update', component: BankAccountUpdate },
     ],
   },
   {

@@ -13,9 +13,9 @@ import { SharedModule } from '../../../shared/shared-module';
 
 @Component({
   selector: 'app-pensioner-presence-live',
-imports: [SharedModule],
+  imports: [SharedModule],
   templateUrl: './pensioner-presence-live.html',
-  styleUrl: './pensioner-presence-live.css'
+  styleUrl: './pensioner-presence-live.css',
 })
 export class PensionerPresenceLive {
   isLoading = false;
@@ -49,9 +49,8 @@ export class PensionerPresenceLive {
     'bank',
     'status',
     'stage',
-    "mainOrSub",
+    'mainOrSub',
     'action',
-    
   ];
   @ViewChild(MatSort)
   sort: MatSort = new MatSort();
@@ -88,17 +87,16 @@ export class PensionerPresenceLive {
     const pensionId = this.searchForm.get('pensionId')?.value;
     if (!pensionId) return;
 
-    this.getMainPensionerInfo(pensionId);
+    this.getPensionerInfoBySubPNo(pensionId);
   }
 
-  private getMainPensionerInfo(pensionId: string) {
+  private getPensionerInfoBySubPNo(subPNo: string) {
     this.isLoading = true;
     this.pensionerRegistrationService
-      .getDirectSubPensioner(pensionId)
+      .getPensionerInfoBySubPNo(subPNo)
       .subscribe({
         next: (data) => {
           this.dataSourceMain = new MatTableDataSource<any>(data);
-          // this.dataSourceSub = new MatTableDataSource<any>(data);
           this.isLoading = false;
         },
         error: (err) => {
@@ -117,7 +115,7 @@ export class PensionerPresenceLive {
 
   openEdit(id: number) {}
 
-    openSaveDialog(): void {
+  openSaveDialog(): void {
     this.editId = '';
     this.titleText = 'Add Bank Account Registration';
     this.isEdit = false;
@@ -125,24 +123,20 @@ export class PensionerPresenceLive {
   }
 
   showDialogAdd(id: string, titleText: String, isEdit: boolean): void {
-      const dialogRef = this.dialog.open(VertualPresenceRegister, {
-        ...defaultDialogConfig,
-        width: '60vw',
-        data: {
-          id: id,
-          isEdit: isEdit,
-          titleText: titleText,
-        },
-      });
-  
-      dialogRef.afterClosed().subscribe((result) => {
-        if (result == 'Save') {
-          // this.getAll();
-        }
-      });
-    }
+    const dialogRef = this.dialog.open(VertualPresenceRegister, {
+      ...defaultDialogConfig,
+      width: '60vw',
+      data: {
+        id: id,
+        isEdit: isEdit,
+        titleText: titleText,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result == 'Save') {
+        // this.getAll();
+      }
+    });
+  }
 }
-
-
-
-

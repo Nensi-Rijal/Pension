@@ -70,4 +70,23 @@ export class PensionerRegistrationService {
       this.apiUrl + `/pensioner-registration/pensioner-info?subPNo=${subPNo}`
     );
   }
+
+  getVirtualPresenceDataBySubPNo(subPNo: string) {
+    return this.http.get<any>(
+      this.apiUrl + `/pensioner-registration/virtual-presence?subPNo=${subPNo}`
+    );
+  }
+
+  addVirtualPresence(file: File, data: any) {
+    const formData: FormData = new FormData();
+    Object.keys(data).forEach((key) => {
+      formData.append(key, data[key]);
+    });
+    formData.append('faceImage', file);
+
+    return this.http.post<any>(
+      this.apiUrl + `/pensioner-registration/virtual-presence`,
+      formData
+    );
+  }
 }

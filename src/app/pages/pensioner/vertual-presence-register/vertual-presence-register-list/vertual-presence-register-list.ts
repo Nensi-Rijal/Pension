@@ -15,9 +15,9 @@ import { VertualPresenceRegister } from '../vertual-presence-register';
   selector: 'app-vertual-presence-register-list',
   imports: [SharedModule],
   templateUrl: './vertual-presence-register-list.html',
-  styleUrl: './vertual-presence-register-list.css'
+  styleUrl: './vertual-presence-register-list.css',
 })
-export class VertualPresenceRegisterList  {
+export class VertualPresenceRegisterList {
   isLoading = false;
   editId: any;
   isEdit = false;
@@ -49,9 +49,8 @@ export class VertualPresenceRegisterList  {
     'bank',
     'status',
     'stage',
-    "mainOrSub",
+    'mainOrSub',
     'action',
-    
   ];
   @ViewChild(MatSort)
   sort: MatSort = new MatSort();
@@ -64,7 +63,7 @@ export class VertualPresenceRegisterList  {
     private utilsService: UtilsService,
     private router: Router
   ) {
-    this.searchForm = this.fb.group({ pensionId: ['', Validators.required] });
+    this.searchForm = this.fb.group({ subPNo: ['', Validators.required] });
   }
 
   // applyFilter(input: HTMLInputElement) {
@@ -85,20 +84,39 @@ export class VertualPresenceRegisterList  {
   getDataForPensionId() {
     this.dataSourceMain = new MatTableDataSource<any>();
     this.dataSourceSub = new MatTableDataSource<any>();
-    const pensionId = this.searchForm.get('pensionId')?.value;
+    const pensionId = this.searchForm.get('subPNo')?.value;
     if (!pensionId) return;
 
-    this.getMainPensionerInfo(pensionId);
+    this.getPensionerInfoBySubPNo(pensionId);
+    this.getVirtualPresenceData();
   }
 
-  private getMainPensionerInfo(pensionId: string) {
+  private getPensionerInfoBySubPNo(subPNo: string) {
     this.isLoading = true;
     this.pensionerRegistrationService
-      .getDirectSubPensioner(pensionId)
+      .getPensionerInfoBySubPNo(subPNo)
       .subscribe({
         next: (data) => {
           this.dataSourceMain = new MatTableDataSource<any>(data);
-          // this.dataSourceSub = new MatTableDataSource<any>(data);
+          this.isLoading = false;
+        },
+        error: (err) => {
+          this.utilsService.handleError(err);
+          this.isLoading = false;
+        },
+      });
+  }
+
+  private getVirtualPresenceData() {
+    const subPNo = this.searchForm.get('subPNo')?.value;
+    if (!subPNo) return;
+
+    this.isLoading = true;
+    this.pensionerRegistrationService
+      .getVirtualPresenceDataBySubPNo(subPNo)
+      .subscribe({
+        next: (data) => {
+          this.dataSourceSub = new MatTableDataSource<any>(data);
           this.isLoading = false;
         },
         error: (err) => {
@@ -117,29 +135,42 @@ export class VertualPresenceRegisterList  {
 
   openEdit(id: number) {}
 
-    openSaveDialog(): void {
+  openSaveDialog(subPNo: string, nameNep: string): void {
     this.editId = '';
     this.titleText = 'Add Vertual Registration';
     this.isEdit = false;
-    this.showDialogAdd(this.editId, this.titleText, this.isEdit);
+    this.showDialogAdd(
+      this.editId,
+      this.titleText,
+      this.isEdit,
+      subPNo,
+      nameNep
+    );
   }
 
-  showDialogAdd(id: string, titleText: String, isEdit: boolean): void {
-      const dialogRef = this.dialog.open(VertualPresenceRegister, {
-        ...defaultDialogConfig,
-        width: '60vw',
-        data: {
-          id: id,
-          isEdit: isEdit,
-          titleText: titleText,
-        },
-      });
-  
-      dialogRef.afterClosed().subscribe((result) => {
-        if (result == 'Save') {
-          // this.getAll();
-        }
-      });
-    }
-}
+  showDialogAdd(
+    id: string,
+    titleText: String,
+    isEdit: boolean,
+    subPNo: string,
+    nameNep: string
+  ): void {
+    const dialogRef = this.dialog.open(VertualPresenceRegister, {
+      ...defaultDialogConfig,
+      width: '60vw',
+      data: {
+        id: id,
+        isEdit: isEdit,
+        titleText: titleText,
+        subPNo: subPNo,
+        pensionerName: nameNep,
+      },
+    });
 
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result == 'Save') {
+        this.getVirtualPresenceData();
+      }
+    });
+  }
+}

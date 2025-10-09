@@ -1,47 +1,80 @@
 <div class="v2-loading-shade" *ngIf="isLoading">
-    <mat-spinner *ngIf="isLoading"></mat-spinner>
-    <span class="loading-text">Loading...</span>
+  <mat-spinner *ngIf="isLoading"></mat-spinner>
+  <span class="loading-text">Loading...</span>
 </div>
 
 <div class="card shadow-lg border-0">
-    <div class="card-header card-bg text-white py-2">
-        <div class="d-flex align-items-center">
-            <div>
-                <p class="mb-0 larger fw-bold">
-                    {{ titleText }}
-                </p>
-            </div>
-        </div>
-    </div>
-    <div class="card-header">
-      <div class="row g-1">
-        <div class="col-3">
-          <label>Pension ID *</label>
-        </div>
-        <div class="col-9">
-          <label>Pensioner Name *</label>
-        </div>
+  <div class="card-header card-bg text-white py-2">
+    <div class="d-flex align-items-center">
+      <div>
+        <p class="mb-0 larger fw-bold">
+          {{ titleText }}
+        </p>
       </div>
     </div>
-        
-            <div class="card-body">
-                <div *ngIf="!showCamera">
-                    <button class="btn btn-success" (click)="startCamera()">
-                        Capture Face Image
-                    </button>
-                </div>
-            </div>
-        </div>
-   
-    <div class="card-footer">
-        <div mat-dialog-actions class="mt-1" align="end">
-            <button class="btn btn-primary me-2" (click)="uploadImage()"
-                [disabled]="!selectedFile || isUploading || uploadSuccess">
-                <span *ngIf="isUploading" class="spinner-border spinner-border-sm me-2"></span>
-                {{ isUploading ? "Uploading..." : "Upload Image" }}
-            </button>
-            <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>
-                Close <mat-icon>close</mat-icon>
-            </button>
-        </div>
+  </div>
+  <div class="card-header">
+    <div class="row g-1">
+      <div class="col-3">
+        <label>Pension ID *</label>
+        <input
+          class="form-control-plaintext"
+          [value]="pensionSubPNo"
+          readonly
+        />
+      </div>
+      <div class="col-9">
+        <label>Pensioner Name *</label>
+        <input
+          class="form-control-plaintext"
+          [value]="pensionerName"
+          readonly
+        />
+      </div>
     </div>
+  </div>
+
+  <div style="width: 640px; height: 480px">
+    <video
+      #videoElement
+      autoplay
+      [style]="showCamera ? 'display: block' : 'display: none'"
+    ></video>
+    <canvas #canvasElement style="display: none"></canvas>
+    <img
+      [src]="capturedFileDataUrl"
+      *ngIf="capturedFileDataUrl && !showCamera"
+      alt="Captured Image"
+    />
+  </div>
+
+  <div align="end">
+    @if (!showCamera) {
+    <button class="btn btn-success" (click)="startCamera()">Open Camera</button>
+    }@else {
+    <button class="btn btn-success" (click)="captureImage()">Capture</button>
+    }
+  </div>
+</div>
+
+<div class="card-footer">
+  <div mat-dialog-actions class="mt-1" align="end">
+    <button
+      class="btn btn-primary me-2"
+      (click)="saveVirtualPresence()"
+      [disabled]="!capturedFile || isUploading || uploadSuccess"
+    >
+      Save
+    </button>
+
+    <button
+      mat-raised-button
+      color="warn"
+      [disabled]="isLoading"
+      (click)="closeDialog()"
+      cdkFocusInitial
+    >
+      Close <mat-icon>close</mat-icon>
+    </button>
+  </div>
+</div>

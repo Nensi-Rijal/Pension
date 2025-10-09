@@ -15,7 +15,7 @@ import { SharedModule } from '../../../shared/shared-module';
   selector: 'app-bank-account-update',
   imports: [SharedModule],
   templateUrl: './bank-account-update.html',
-  styleUrl: './bank-account-update.css'
+  styleUrl: './bank-account-update.css',
 })
 export class BankAccountUpdate {
   isLoading = false;
@@ -47,9 +47,8 @@ export class BankAccountUpdate {
     'bank',
     'status',
     'stage',
-    "mainOrSub",
+    'mainOrSub',
     'action',
-    
   ];
   @ViewChild(MatSort)
   sort: MatSort = new MatSort();
@@ -86,17 +85,16 @@ export class BankAccountUpdate {
     const pensionId = this.searchForm.get('pensionId')?.value;
     if (!pensionId) return;
 
-    this.getMainPensionerInfo(pensionId);
+    this.getPensionerInfoBySubPNo(pensionId);
   }
 
-  private getMainPensionerInfo(pensionId: string) {
+  private getPensionerInfoBySubPNo(subPNo: string) {
     this.isLoading = true;
     this.pensionerRegistrationService
-      .getDirectSubPensioner(pensionId)
+      .getPensionerInfoBySubPNo(subPNo)
       .subscribe({
         next: (data) => {
           this.dataSourceMain = new MatTableDataSource<any>(data);
-          // this.dataSourceSub = new MatTableDataSource<any>(data);
           this.isLoading = false;
         },
         error: (err) => {
@@ -115,7 +113,7 @@ export class BankAccountUpdate {
 
   openEdit(id: number) {}
 
-    openSaveDialog(): void {
+  openSaveDialog(): void {
     this.editId = '';
     this.titleText = 'Add Bank Account Registration';
     this.isEdit = false;
@@ -123,22 +121,20 @@ export class BankAccountUpdate {
   }
 
   showDialogAdd(id: string, titleText: String, isEdit: boolean): void {
-      const dialogRef = this.dialog.open(VertualPresenceRegister, {
-        ...defaultDialogConfig,
-        width: '60vw',
-        data: {
-          id: id,
-          isEdit: isEdit,
-          titleText: titleText,
-        },
-      });
-  
-      dialogRef.afterClosed().subscribe((result) => {
-        if (result == 'Save') {
-          // this.getAll();
-        }
-      });
-    }
+    const dialogRef = this.dialog.open(VertualPresenceRegister, {
+      ...defaultDialogConfig,
+      width: '60vw',
+      data: {
+        id: id,
+        isEdit: isEdit,
+        titleText: titleText,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result == 'Save') {
+        // this.getAll();
+      }
+    });
+  }
 }
-
-
