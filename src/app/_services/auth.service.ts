@@ -77,9 +77,9 @@ export class AuthService {
   }
 
   private storeSession(data: LoginResponseData): void {
-    localStorage.setItem('accessToken', data.accessToken!);
+    sessionStorage.setItem('accessToken', data.accessToken!);
     if (data.refreshToken) {
-      localStorage.setItem('refreshToken', data.refreshToken);
+      sessionStorage.setItem('refreshToken', data.refreshToken);
     }
     this.isLoggedInSubject.next(true);
 
@@ -99,15 +99,16 @@ export class AuthService {
   }
 
   clearAuthState(): void {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
-    localStorage.removeItem('currentUser');
-    this.currentUserSubject.next(null);
-    this.isLoggedInSubject.next(false);
+    // localStorage.removeItem('accessToken');
+    // localStorage.removeItem('refreshToken');
+    // localStorage.removeItem('currentUser');
+    sessionStorage.clear();
+    // this.currentUserSubject.next(null);
+    // this.isLoggedInSubject.next(false);
   }
 
   getToken(): string | null {
-    return localStorage.getItem('accessToken');
+    return sessionStorage.getItem('accessToken');
   }
 
   isAuthenticated(): boolean {
@@ -170,7 +171,7 @@ export class AuthService {
       return stored;
     }
 
-    const userJson = localStorage.getItem('currentUser');
+    const userJson = sessionStorage.getItem('currentUser');
     if (userJson) {
       try {
         const user = JSON.parse(userJson);
@@ -203,7 +204,7 @@ export class AuthService {
     return this.getCurrentUserFromBackend().pipe(
       tap((response) => {
         if (response.success && response.data) {
-          localStorage.setItem('currentUser', JSON.stringify(response.data));
+          sessionStorage.setItem('currentUser', JSON.stringify(response.data));
           this.currentUserSubject.next(response.data);
         }
       })

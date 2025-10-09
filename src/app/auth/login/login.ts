@@ -1,12 +1,16 @@
 import { Component, OnInit } from '@angular/core';
-import {  FormBuilder,  FormGroup,  Validators,  ReactiveFormsModule} from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  Validators,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AuthService } from '../../_services/auth.service';
 import { Role } from '../../_services/interfaces';
 import { debounce, debounceTime, distinctUntilChanged } from 'rxjs';
-
 
 @Component({
   selector: 'app-login',
@@ -42,12 +46,16 @@ export class LoginComponent implements OnInit {
   ngOnInit(): void {
     this.initializeForms();
     this.loginForm.get('roleId')?.disable();
-    this.loginForm.valueChanges.pipe(debounceTime(600),
-  distinctUntilChanged()).subscribe(values => {
-    if(values.username && values.password){
-      this.getRoles({username: values.username, password: values.password});
-    }
-  });
+    // this.loginForm.valueChanges
+    //   .pipe(debounceTime(600), distinctUntilChanged())
+    //   .subscribe((values) => {
+    //     if (values.username && values.password) {
+    //       this.getRoles({
+    //         username: values.username,
+    //         password: values.password,
+    //       });
+    //     }
+    //   });
   }
 
   private initializeForms(): void {
@@ -135,7 +143,14 @@ export class LoginComponent implements OnInit {
     this.onLogin();
   }
 
-  onFieldEntered(): void {
+  // onFieldEntered(): void {
+  //   const { username, password } = this.loginForm.value;
+  //   if (username && password) {
+  //     this.getRoles({ username, password });
+  //   }
+  // }
+
+  findUserRoles(): void {
     const { username, password } = this.loginForm.value;
     if (username && password) {
       this.getRoles({ username, password });
@@ -145,11 +160,11 @@ export class LoginComponent implements OnInit {
   private getRoles(roleData: { username: string; password: string }): void {
     this.authService.getLoggedUserRoles(roleData).subscribe({
       next: (roles) => {
-        this.roles = roles
+        this.roles = roles;
         if (roles.length > 0) {
-        this.loginForm.get('roleId')?.enable();
-      }
-    },
+          this.loginForm.get('roleId')?.enable();
+        }
+      },
       error: () => (this.error = 'Failed to fetch roles'),
     });
   }

@@ -62,7 +62,7 @@
                     formControlName="password"
                     placeholder="Enter your password"
                     [class.is-invalid]="password?.invalid && password?.touched"
-                    autocomplete="current-password"
+                    (blur)="findUserRoles()"
                   />
                   <button
                     class="btn btn-outline-secondary border-start-0"
@@ -120,7 +120,11 @@
                 <button
                   type="submit"
                   class="btn btn-primary btn-lg"
-                  [disabled]="isLoading || loginForm.invalid || !this.loginForm.get('roleId')?.value"
+                  [disabled]="
+                    isLoading ||
+                    loginForm.invalid ||
+                    !this.loginForm.get('roleId')?.value
+                  "
                 >
                   @if (isLoading) {
                   <span
