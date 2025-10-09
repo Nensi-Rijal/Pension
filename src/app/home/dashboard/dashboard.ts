@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ActivatedRoute, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../_services/auth.service';
 import { Router } from '@angular/router';
@@ -17,9 +17,10 @@ export class Dashboard implements OnInit {
   groupName: string | null = null; 
 
   constructor(
-    private router: Router
+     private router: Router,
+    private route: ActivatedRoute,
   ) {
-     this.roleName = 'ROOT';
+     this.roleName = sessionStorage.getItem("USER_ROLE");
      this.groupName='PMO'
   }
 
@@ -27,9 +28,6 @@ export class Dashboard implements OnInit {
     
   }
 
-  routePage(url:string){
-      this.router.navigate(['/dashboard']);
-  }
 
 
     systemStats = 
@@ -67,6 +65,13 @@ export class Dashboard implements OnInit {
     { view_role: 'ROOT',order_by:1,status:1, id:5, pages_name:'dashboard', name_eng: 'RBB online banking', url:'voucher-calculation', color: 'text-info', icon:'bi-calculator' },
     { view_role: 'ROOT',order_by:1,status:1,id:6, pages_name:'dashboard', name_eng: 'NBL online bakning', url:'pensioner-statement',color: 'text-danger', icon:'bi-eye' },
     { view_role: 'ROOT', order_by:1,status:1,id:7, pages_name:'dashboard', name_eng: 'Foreign exchange Rate', url:'voucher-print', color: 'text-primary',icon:'bi-printer' },
-     { view_role: 'ROOT',order_by:1, status:1,id:8, pages_name:'dashboard', name_eng: 'Ranke list in English', url:'voucher-print', color: 'text-primary',icon:'bi-printer' }
+    { view_role: 'ROOT',order_by:1, status:1,id:8, pages_name:'dashboard', name_eng: 'Ranke list in English', url:'voucher-print', color: 'text-primary',icon:'bi-printer' },
+    { view_role: 'PENSIONER',order_by:1, status:1,id:8, pages_name:'dashboard', name_eng: 'Virtual Presents', url:'/virtual-presence', color: 'text-primary',icon:'bi-camera' }
   ];
+
+   loadPage(linkPage: string, ) {
+    this.router.navigate([linkPage], 
+      { relativeTo: this.route });
+   
+  }
 }
