@@ -13,7 +13,7 @@
               
               <div class="col-md-2 col-sm-12 d-flex" *ngFor="let btn of pageButtonList">
                 <button *ngIf="btn.pages_name=='dashboard' && btn.view_role==roleName" 
-                      class="btn btn-outline-light w-100" (click)="routePage(btn.url)">
+                      class="btn btn-outline-light w-100" (click)="loadPage(btn.url)">
                   <i class="bi me-1 " [ngClass]="[btn.icon, btn.color]"></i> {{ btn.name_eng }}
                 </button>
               </div>

@@ -22,7 +22,24 @@ export class PensionerDocumentList {
   pensionerInfo: any;
   searchForm: FormGroup;
   dataSource = new MatTableDataSource<any>();
+    dataSourceMain = new MatTableDataSource<any>();
   tableColumnNames = ['sn', 'fileName', 'fileType', 'Action'];
+
+   tableColumnNamesMain = [
+    'sn',
+    'pensionId',
+    'nameNep',
+    'nameEng',
+    'pensionDateNep',
+    'currentPension',
+    'scheme',
+    'bank',
+    'status',
+    'stage',
+    "mainOrSub",
+    'action',
+    
+  ];
 
   @ViewChild(MatSort)
   sort: MatSort = new MatSort();
@@ -36,7 +53,7 @@ export class PensionerDocumentList {
     private utilsService: UtilsService
   ) {
     this.searchForm = this.fb.group({
-      subPNo: ['', Validators.required],
+      pensionId: ['', Validators.required],
     });
   }
 
@@ -49,20 +66,27 @@ export class PensionerDocumentList {
   }
 
   loadData() {
-    const subPNo = this.searchForm.get('subPNo')?.value;
-    if (!subPNo) return;
+    const pensionNo = this.searchForm.get('pensionId')?.value;
+    if (!pensionNo) return;
 
-    this.getPensionerInfo(subPNo);
+    this.getDataForPensionId();
     this.getPensionerDocuments();
   }
 
-  private getPensionerInfo(subPNo: string) {
+ getDataForPensionId() {
+    this.dataSourceMain = new MatTableDataSource<any>();
+    const pensionId = this.searchForm.get('pensionId')?.value;
+    if (!pensionId) return;
+    this.getMainPensionerInfo(pensionId);
+  }
+
+  private getMainPensionerInfo(pensionId: string) {
     this.isLoading = true;
     this.pensionerRegistrationService
-      .getPensionerInfoBySubPNo(subPNo)
+      .getDirectSubPensioner(pensionId)
       .subscribe({
         next: (data) => {
-          this.pensionerInfo = data;
+          this.dataSourceMain = new MatTableDataSource<any>(data);
           this.isLoading = false;
         },
         error: (err) => {
@@ -73,7 +97,7 @@ export class PensionerDocumentList {
   }
 
   private getPensionerDocuments() {
-    const subPNo = this.searchForm.get('subPNo')?.value;
+    const subPNo = this.searchForm.get('pensionId')?.value;
     if (!subPNo) return;
 
     this.isLoading = true;

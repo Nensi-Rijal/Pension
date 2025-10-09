@@ -18,6 +18,7 @@ export class AddPensionerDocument implements OnInit {
   entryForm: FormGroup;
   subPNo: string | undefined = undefined;
   documentTypes: any[] = [];
+  titleText: string = '';
 
   constructor(
     private fb: FormBuilder,
@@ -36,6 +37,7 @@ export class AddPensionerDocument implements OnInit {
 
     this.subPNo = dialogData.subPNo;
     this.entryForm.get('pensionSubPNo')?.setValue(dialogData.subPNo);
+    this.titleText=dialogData.titleText;
   }
 
   ngOnInit(): void {

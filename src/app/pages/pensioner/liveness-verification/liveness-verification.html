@@ -1,10 +1,18 @@
-<div class="container mt-5">
-  <div class="row">
-    <div class="col-md-8 offset-md-2">
-      <h2 class="text-center mb-4">Pensioner Liveness Verification</h2>
+<div class="container-fluid p-0">
+  <div class="card shadow-lg border-0">
 
-      <!-- Step 1: Upload Reference Image -->
-      <div class="card mb-4">
+    <div class="card-header card-bg text-white py-2">
+      <div class="d-flex align-items-center">
+        <i class="bi bi-person-plus-fill me-3 icon-block"></i>
+        <div>
+          <h6 class="card-title mb-1 mt-1 fw-bold">
+            भर्चुअल उपस्थिति
+          </h6>
+        </div>
+      </div>
+    </div>
+    <!-- Step 1: Upload Reference Image -->
+    <!-- <div class="card mb-4">
         <div class="card-header">
           <h5>Step 1: Upload Reference Image</h5>
         </div>
@@ -50,146 +58,129 @@
             {{ uploadMessage }}
           </div>
         </div>
+      </div> -->
+
+    <!-- Step 2: Verify Liveness -->
+    <!-- <div class="card mb-4" *ngIf="uploadSuccess"> -->
+
+    <div class="card-header">
+      <div class="row g-1">
+        <div class="col-3">
+          <label>Pension ID *</label>
+        </div>
+        <div class="col-9">
+          <label>Pensioner Name *</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div *ngIf="!showCamera">
+        <div class="alert alert-info">
+          <h6>Instructions:</h6>
+          <ul>
+            <li *ngFor="let instruction of instructions">
+              {{ instruction }}
+            </li>
+          </ul>
+        </div>
+
+        <button class="btn btn-success" (click)="startCamera()">
+          Open Camera and Verify
+        </button>
       </div>
 
-      <!-- Step 2: Verify Liveness -->
-      <div class="card mb-4" *ngIf="uploadSuccess">
-        <div class="card-header">
-          <h5>Step 2: Verify Liveness</h5>
-        </div>
-        <div class="card-body">
-          <div *ngIf="!showCamera">
-            <div class="alert alert-info">
-              <h6>Instructions:</h6>
-              <ul>
-                <li *ngFor="let instruction of instructions">
-                  {{ instruction }}
-                </li>
-              </ul>
-            </div>
+      <!-- React Face Liveness Detector -->
+      <div *ngIf="showLivenessDetector && livenessSessionId" class="mt-3">
+        <app-react-liveness-bridge [sessionId]="livenessSessionId"
+          (analysisComplete)="onLivenessAnalysisComplete($event)"
+          (error)="onLivenessError($event)"></app-react-liveness-bridge>
+      </div>
 
-            <button class="btn btn-success" (click)="startCamera()">
-              Open Camera and Verify
-            </button>
-          </div>
-
-          <!-- React Face Liveness Detector -->
-          <div *ngIf="showLivenessDetector && livenessSessionId" class="mt-3">
-            <app-react-liveness-bridge
-              [sessionId]="livenessSessionId"
-              (analysisComplete)="onLivenessAnalysisComplete($event)"
-              (error)="onLivenessError($event)"
-            ></app-react-liveness-bridge>
-          </div>
-
-          <div *ngIf="showCamera && !showLivenessDetector">
-            <div class="video-container mb-3 text-center">
-              <video
-                #videoElement
-                autoplay
-                playsinline
-                style="
+      <div *ngIf="showCamera && !showLivenessDetector">
+        <div class="video-container mb-3 text-center">
+          <video #videoElement autoplay playsinline style="
                   max-width: 100%;
                   border: 2px solid #ddd;
                   border-radius: 8px;
-                "
-              ></video>
-            </div>
+                "></video>
+        </div>
 
-            <div class="d-flex gap-2">
-              <button
-                class="btn btn-primary"
-                (click)="captureAndVerify()"
-                [disabled]="isVerifying"
-              >
-                <span
-                  *ngIf="isVerifying"
-                  class="spinner-border spinner-border-sm me-2"
-                ></span>
-                {{ isVerifying ? "Verifying..." : "Capture and Verify" }}
-              </button>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" (click)="captureAndVerify()" [disabled]="isVerifying">
+            <span *ngIf="isVerifying" class="spinner-border spinner-border-sm me-2"></span>
+            {{ isVerifying ? "Verifying..." : "Capture and Verify" }}
+          </button>
 
-              <button class="btn btn-secondary" (click)="stopCamera()">
-                Cancel
-              </button>
-            </div>
-          </div>
+          <button class="btn btn-secondary" (click)="stopCamera()">
+            Cancel
+          </button>
+        </div>
+      </div>
 
-          <div
-            *ngIf="verificationMessage && !isVerifying"
-            class="alert mt-3"
-            [class.alert-success]="verificationResult?.success"
-            [class.alert-danger]="
+      <div *ngIf="verificationMessage && !isVerifying" class="alert mt-3"
+        [class.alert-success]="verificationResult?.success" [class.alert-danger]="
               verificationResult && !verificationResult.success
-            "
-          >
-            {{ verificationMessage }}
-          </div>
+            ">
+        {{ verificationMessage }}
+      </div>
 
-          <!-- Verification Results -->
-          <div *ngIf="verificationResult" class="mt-3">
-            <div class="card">
-              <div class="card-header">
-                <h6>Verification Results</h6>
+      <!-- Verification Results -->
+      <div *ngIf="verificationResult" class="mt-3">
+        <div class="card">
+          <div class="card-header">
+            <h6>Verification Results</h6>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <p>
+                  <strong>Live Person:</strong>
+                  <span [class.text-success]="verificationResult.isLive"
+                    [class.text-danger]="!verificationResult.isLive">
+                    {{ verificationResult.isLive ? "Yes ✓" : "No ✗" }}
+                  </span>
+                </p>
               </div>
-              <div class="card-body">
-                <div class="row">
-                  <div class="col-md-6">
-                    <p>
-                      <strong>Live Person:</strong>
-                      <span
-                        [class.text-success]="verificationResult.isLive"
-                        [class.text-danger]="!verificationResult.isLive"
-                      >
-                        {{ verificationResult.isLive ? "Yes ✓" : "No ✗" }}
-                      </span>
-                    </p>
-                  </div>
-                  <div class="col-md-6">
-                    <p>
-                      <strong>Face Match:</strong>
-                      <span
-                        [class.text-success]="verificationResult.facesMatch"
-                        [class.text-danger]="!verificationResult.facesMatch"
-                      >
-                        {{ verificationResult.facesMatch ? "Yes ✓" : "No ✗" }}
-                      </span>
-                    </p>
-                  </div>
-                  <div class="col-md-12">
-                    <p>
-                      <strong>Confidence:</strong>
-                      {{ verificationResult.confidence.toFixed(2) }}%
-                    </p>
-                  </div>
-                  <div class="col-md-12">
-                    <p>
-                      <strong>Status:</strong>
-                      <span
-                        class="badge"
-                        [class.bg-success]="verificationResult.success"
-                        [class.bg-danger]="!verificationResult.success"
-                      >
-                        {{ verificationResult.success ? "VERIFIED" : "FAILED" }}
-                      </span>
-                    </p>
-                  </div>
-                </div>
+              <div class="col-md-6">
+                <p>
+                  <strong>Face Match:</strong>
+                  <span [class.text-success]="verificationResult.facesMatch"
+                    [class.text-danger]="!verificationResult.facesMatch">
+                    {{ verificationResult.facesMatch ? "Yes ✓" : "No ✗" }}
+                  </span>
+                </p>
+              </div>
+              <div class="col-md-12">
+                <p>
+                  <strong>Confidence:</strong>
+                  {{ verificationResult.confidence.toFixed(2) }}%
+                </p>
+              </div>
+              <div class="col-md-12">
+                <p>
+                  <strong>Status:</strong>
+                  <span class="badge" [class.bg-success]="verificationResult.success"
+                    [class.bg-danger]="!verificationResult.success">
+                    {{ verificationResult.success ? "VERIFIED" : "FAILED" }}
+                  </span>
+                </p>
               </div>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- Reset Button -->
-      <div class="text-center mb-4" *ngIf="referenceSessionId">
-        <button class="btn btn-warning" (click)="reset()">
-          Start New Verification
-        </button>
-      </div>
     </div>
-  </div>
 
-  <!-- Hidden canvas for image capture -->
-  <canvas #canvasElement style="display: none"></canvas>
+
+  <!-- Reset Button -->
+  <div class="text-center mb-4" *ngIf="referenceSessionId">
+    <button class="btn btn-warning" (click)="reset()">
+      Start New Verification
+    </button>
+  </div>
 </div>
+<canvas #canvasElement style="display: none"></canvas>
+</div>
+
+<!-- Hidden canvas for image capture -->

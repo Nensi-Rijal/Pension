@@ -16,6 +16,11 @@ import { SubPensionerRegistrationDirect } from './pages/pensioner/sub-pensioner-
 import { SubPensionerListDirect } from './pages/pensioner/sub-pensioner-registration/sub-pensioner-direct/sub-pensioner-list-direct/sub-pensioner-list-direct';
 import { PensionerDocumentList } from './pages/pensioner/pensioner-document/pensioner-document-list/pensioner-document-list';
 import { LivenessVerification } from './pages/pensioner/liveness-verification/liveness-verification';
+import { VertualPresenceRegister } from './pages/pensioner/vertual-presence-register/vertual-presence-register';
+import { VertualPresenceRegisterList } from './pages/pensioner/vertual-presence-register/vertual-presence-register-list/vertual-presence-register-list';
+import { PensionerPresenceLive } from './pages/other/pensioner-presence-live/pensioner-presence-live';
+import { NidAndOtherUpdate } from './pages/other/nid-and-other-update/nid-and-other-update';
+import { BankAccountUpdate } from './pages/other/bank-account-update/bank-account-update';
 
 export const routes: Routes = [
   {
@@ -117,28 +122,30 @@ export const routes: Routes = [
       // ------------------------------------------------------------------
       // Main & Sub Pensioner Setup
       {
-        path: 'main-pensioners-registration',
-        component: MainPensionerListComponent,
+        path: 'main-pensioners-registration', component: MainPensionerListComponent,
       },
       { path: 'add-main-pensioners', component: MainPensionerRegistration },
       {
-        path: 'sub-pensioners-registration',
-        component: SubPensionerListComponent,
+        path: 'sub-pensioners-registration',component: SubPensionerListComponent,
       },
       { path: 'sub-pensioner-list-direct', component: SubPensionerListDirect },
       {
-        path: 'sub-pensioner-registration-direct',
-        component: SubPensionerRegistrationDirect,
+        path: 'sub-pensioner-registration-direct',component: SubPensionerRegistrationDirect,
       },
       {
-        path: 'add-sub-pensioners/:pensionId',
-        component: SubPensionerRegistration,
+        path: 'add-sub-pensioners/:pensionId',component: SubPensionerRegistration,
       },
       {
-        path: 'document-upload',
-        component: PensionerDocumentList,
+        path: 'document-upload',component: PensionerDocumentList,
       },
-      { path: 'liveness-test', component: LivenessVerification },
+      {
+        path: 'virtual-presence-registration-list',component: VertualPresenceRegisterList,
+      },
+      { path: 'virtual-presence', component: LivenessVerification },
+      { path: 'virtual-presence-registration', component: VertualPresenceRegister },
+      { path: 'pensioner-presence-update', component: PensionerPresenceLive },
+      { path: 'nid-update', component: NidAndOtherUpdate },
+      { path: 'bank-account-update', component: BankAccountUpdate }
     ],
   },
   {
