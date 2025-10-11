@@ -10,6 +10,7 @@ import { PensionerRegistrationService } from '../../../_services/pensioner-regis
 import { UtilsService } from '../../../_services/utils.service';
 import { VertualPresenceRegister } from '../../pensioner/vertual-presence-register/vertual-presence-register';
 import { SharedModule } from '../../../shared/shared-module';
+import { AddBankAccount } from './add-bank-account/add-bank-account';
 
 @Component({
   selector: 'app-bank-account-update',
@@ -61,7 +62,7 @@ export class BankAccountUpdate {
     private utilsService: UtilsService,
     private router: Router
   ) {
-    this.searchForm = this.fb.group({ pensionId: ['', Validators.required] });
+    this.searchForm = this.fb.group({ subPNo: ['', Validators.required] });
   }
 
   // applyFilter(input: HTMLInputElement) {
@@ -82,10 +83,11 @@ export class BankAccountUpdate {
   getDataForPensionId() {
     this.dataSourceMain = new MatTableDataSource<any>();
     this.dataSourceSub = new MatTableDataSource<any>();
-    const pensionId = this.searchForm.get('pensionId')?.value;
+    const pensionId = this.searchForm.get('subPNo')?.value;
     if (!pensionId) return;
 
     this.getPensionerInfoBySubPNo(pensionId);
+    this.getPensionerBankAccounts();
   }
 
   private getPensionerInfoBySubPNo(subPNo: string) {
@@ -104,6 +106,25 @@ export class BankAccountUpdate {
       });
   }
 
+  private getPensionerBankAccounts() {
+    const subPNo = this.searchForm.get('subPNo')?.value;
+    if (!subPNo) return;
+
+    this.isLoading = true;
+    this.pensionerRegistrationService
+      .getPensionerBankAccounts(subPNo)
+      .subscribe({
+        next: (data) => {
+          this.dataSourceSub = new MatTableDataSource<any>(data);
+          this.isLoading = false;
+        },
+        error: (err) => {
+          this.utilsService.handleError(err);
+          this.isLoading = false;
+        },
+      });
+  }
+
   loadPage() {
     const pensionId = this.searchForm.get('pensionId')?.value;
     if (!this.dataSourceMain) return;
@@ -111,29 +132,54 @@ export class BankAccountUpdate {
     this.router.navigate([`/`]);
   }
 
-  openEdit(id: number) {}
+  openEdit(id: number, subPNo: string, nameNep: string) {
+    this.editId = id;
+    this.titleText = 'Update Bank Account Registration';
+    this.isEdit = true;
+    this.showDialogAdd(
+      this.editId,
+      this.titleText,
+      this.isEdit,
+      subPNo,
+      nameNep
+    );
+  }
 
-  openSaveDialog(): void {
+  openSaveDialog(subPNo: string, nameNep: string): void {
     this.editId = '';
     this.titleText = 'Add Bank Account Registration';
     this.isEdit = false;
-    // this.showDialogAdd(this.editId, this.titleText, this.isEdit);
+    this.showDialogAdd(
+      this.editId,
+      this.titleText,
+      this.isEdit,
+      subPNo,
+      nameNep
+    );
   }
 
-  showDialogAdd(id: string, titleText: String, isEdit: boolean): void {
-    const dialogRef = this.dialog.open(VertualPresenceRegister, {
+  showDialogAdd(
+    id: string,
+    titleText: String,
+    isEdit: boolean,
+    subPNo: string,
+    nameNep: string
+  ): void {
+    const dialogRef = this.dialog.open(AddBankAccount, {
       ...defaultDialogConfig,
-      width: '60vw',
+      width: '600px',
       data: {
         id: id,
         isEdit: isEdit,
         titleText: titleText,
+        subPNo,
+        nameNep,
       },
     });
 
     dialogRef.afterClosed().subscribe((result) => {
       if (result == 'Save') {
-        // this.getAll();
+        this.getPensionerBankAccounts();
       }
     });
   }

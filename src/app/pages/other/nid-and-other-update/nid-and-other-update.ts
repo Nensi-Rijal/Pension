@@ -10,6 +10,7 @@ import { PensionerRegistrationService } from '../../../_services/pensioner-regis
 import { UtilsService } from '../../../_services/utils.service';
 import { VertualPresenceRegister } from '../../pensioner/vertual-presence-register/vertual-presence-register';
 import { SharedModule } from '../../../shared/shared-module';
+import { AddNidAndOtherDetail } from './add-nid-and-other-detail/add-nid-and-other-detail';
 
 @Component({
   selector: 'app-nid-and-other-update',
@@ -63,7 +64,7 @@ export class NidAndOtherUpdate {
     private utilsService: UtilsService,
     private router: Router
   ) {
-    this.searchForm = this.fb.group({ pensionId: ['', Validators.required] });
+    this.searchForm = this.fb.group({ subPNo: ['', Validators.required] });
   }
 
   // applyFilter(input: HTMLInputElement) {
@@ -84,10 +85,11 @@ export class NidAndOtherUpdate {
   getDataForPensionId() {
     this.dataSourceMain = new MatTableDataSource<any>();
     this.dataSourceSub = new MatTableDataSource<any>();
-    const pensionId = this.searchForm.get('pensionId')?.value;
+    const pensionId = this.searchForm.get('subPNo')?.value;
     if (!pensionId) return;
 
     this.getPensionerInfoBySubPNo(pensionId);
+    this.getPensionerNidAndOtherDetails();
   }
 
   private getPensionerInfoBySubPNo(subPNo: string) {
@@ -106,36 +108,73 @@ export class NidAndOtherUpdate {
       });
   }
 
-  loadPage() {
-    const pensionId = this.searchForm.get('pensionId')?.value;
-    if (!this.dataSourceMain) return;
+  private getPensionerNidAndOtherDetails() {
+    const subPNo = this.searchForm.get('subPNo')?.value;
+    if (!subPNo) return;
 
-    this.router.navigate([`/`]);
+    this.isLoading = true;
+    this.pensionerRegistrationService
+      .getPensionerNidAndOtherDetails(subPNo)
+      .subscribe({
+        next: (data) => {
+          this.dataSourceSub = new MatTableDataSource<any>(data);
+          this.isLoading = false;
+        },
+        error: (err) => {
+          this.utilsService.handleError(err);
+          this.isLoading = false;
+        },
+      });
   }
 
-  openEdit(id: number) {}
+  openEdit(id: number, subPNo: string, nameNep: string) {
+    this.editId = id;
+    this.titleText = 'Update NID And Other Details';
+    this.isEdit = true;
+    this.showDialogAdd(
+      this.editId,
+      this.titleText,
+      this.isEdit,
+      subPNo,
+      nameNep
+    );
+  }
 
-  openSaveDialog(): void {
+  openSaveDialog(subPNo: string, nameNep: string): void {
     this.editId = '';
-    this.titleText = 'Add Bank Account Registration';
+    this.titleText = 'Add NID And Other Details';
     this.isEdit = false;
-    // this.showDialogAdd(this.editId, this.titleText, this.isEdit);
+    this.showDialogAdd(
+      this.editId,
+      this.titleText,
+      this.isEdit,
+      subPNo,
+      nameNep
+    );
   }
 
-  showDialogAdd(id: string, titleText: String, isEdit: boolean): void {
-    const dialogRef = this.dialog.open(VertualPresenceRegister, {
+  showDialogAdd(
+    id: string,
+    titleText: String,
+    isEdit: boolean,
+    subPNo: string,
+    nameNep: string
+  ): void {
+    const dialogRef = this.dialog.open(AddNidAndOtherDetail, {
       ...defaultDialogConfig,
       width: '60vw',
       data: {
         id: id,
         isEdit: isEdit,
         titleText: titleText,
+        subPNo,
+        nameNep,
       },
     });
 
     dialogRef.afterClosed().subscribe((result) => {
       if (result == 'Save') {
-        // this.getAll();
+        this.getPensionerNidAndOtherDetails();
       }
     });
   }

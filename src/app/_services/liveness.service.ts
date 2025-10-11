@@ -69,23 +69,10 @@ export class LivenessService {
     return this.http.get<any>(`${this.apiUrl}/liveness-results/${sessionId}`);
   }
 
-  verifyWithLiveness(
-    livenessSessionId: string,
-    referenceSessionId: string
-  ): Observable<LivenessVerificationResponse> {
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-    });
-
-    const body = {
-      livenessSessionId: livenessSessionId,
-      referenceSessionId: referenceSessionId,
-    };
-
+  verifyWithLiveness(livenessSessionId: string) {
     return this.http.post<LivenessVerificationResponse>(
       `${this.apiUrl}/verify-with-liveness`,
-      body,
-      { headers }
+      { livenessSessionId }
     );
   }
 }

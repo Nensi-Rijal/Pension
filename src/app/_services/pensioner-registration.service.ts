@@ -89,4 +89,68 @@ export class PensionerRegistrationService {
       formData
     );
   }
+
+  getPensionerBankAccounts(subPNo: string) {
+    return this.http.get<any>(
+      this.apiUrl + `/pensioner-registration/bank-accounts?subPNo=${subPNo}`
+    );
+  }
+
+  getPensionerBankById(id: number) {
+    return this.http.get<any>(
+      this.apiUrl + `/pensioner-registration/bank-accounts/${id}`
+    );
+  }
+
+  savePensionerBankAccount(data: any) {
+    return this.http.post<any>(
+      this.apiUrl + `/pensioner-registration/bank-accounts/save`,
+      data
+    );
+  }
+
+  getPensionerNidAndOtherDetails(subPNo: string) {
+    return this.http.get<any>(
+      this.apiUrl +
+        `/pensioner-registration/nid-and-other-details?subPNo=${subPNo}`
+    );
+  }
+
+  getPensionerNidAndOtherDetailsById(id: number) {
+    return this.http.get<any>(
+      this.apiUrl + `/pensioner-registration/nid-and-other-details/${id}`
+    );
+  }
+
+  savePensionerNidAndOtherDetails(data: any) {
+    return this.http.post<any>(
+      this.apiUrl + `/pensioner-registration/nid-and-other-details/save`,
+      data
+    );
+  }
+
+  getPensionPresence(subPNo: string) {
+    return this.http.get<any>(
+      this.apiUrl + `/pensioner-registration/pension-presence?subPNo=${subPNo}`
+    );
+  }
+
+  getPensionPresenceById(id: number) {
+    return this.http.get<any>(
+      this.apiUrl + `/pensioner-registration/pension-presence/${id}`
+    );
+  }
+
+  savePensionPresence(file: File, data: any) {
+    const formData: FormData = new FormData();
+    Object.keys(data).forEach((key) => {
+      formData.append(key, data[key]);
+    });
+    formData.append('file', file);
+
+    return this.http.post<any>(
+      this.apiUrl + `/pensioner-registration/pension-presence/save`,
+      formData
+    );
+  }
 }

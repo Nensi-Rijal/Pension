@@ -1,0 +1,113 @@
+<div class="v2-loading-shade" *ngIf="isLoading">
+  <mat-spinner *ngIf="isLoading"></mat-spinner>
+  <span class="loading-text">Loading...</span>
+</div>
+
+<div class="card shadow-lg border-0">
+  <div class="card-header card-bg text-white py-2">
+    <div class="d-flex align-items-center">
+      <div>
+        <p class="mb-0 larger fw-bold">
+          {{ titleText }}
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <form [formGroup]="entryForm">
+      <div class="row">
+        <div class="col-12">
+          <label>Pension Id</label>
+          <input
+            class="form-control-plaintext"
+            formControlName="pensionSubPNo"
+            readonly
+          />
+        </div>
+
+        <!-- <div class="col-6">
+          <label>Pensioner Name</label>
+          <input class="form-control-plaintext" [value]="nameNep" />
+        </div> -->
+
+        <div class="col-3">
+          <label>Present Date</label>
+          <input
+            class="form-control"
+            formControlName="presentDate"
+            placeholder="YYYY-MM-DD"
+          />
+        </div>
+
+        <div class="col-3">
+          <label>NID</label>
+          <input class="form-control" formControlName="nid" />
+        </div>
+
+        <div class="col-4">
+          <label>Remarks</label>
+          <input class="form-control" formControlName="remarks" />
+        </div>
+
+        <div class="col-2">
+          <label appendTo="body">Status</label>
+          <ng-select
+            [items]="statusList"
+            bindLabel="name"
+            bindValue="id"
+            formControlName="status"
+          >
+          </ng-select>
+        </div>
+      </div>
+    </form>
+
+    <div style="width: 540px; height: 380px">
+      <video
+        #videoElement
+        autoplay
+        [style]="showCamera ? 'display: block' : 'display: none'"
+      ></video>
+      <canvas #canvasElement style="display: none"></canvas>
+      <img
+        [src]="capturedFileDataUrl"
+        *ngIf="capturedFileDataUrl && !showCamera"
+        alt="Captured Image"
+      />
+    </div>
+
+    <div align="end">
+      @if (!showCamera) {
+      <button class="btn btn-success" (click)="startCamera()">
+        Open Camera
+      </button>
+      }@else {
+      <button class="btn btn-success" (click)="captureImage()">Capture</button>
+      }
+    </div>
+  </div>
+  <div class="card-footer">
+    <div mat-dialog-actions class="mt-1" align="end">
+      <button
+        mat-raised-button
+        color="primary"
+        class="me-1"
+        [disabled]="isLoading || !entryForm.valid"
+        (click)="save()"
+      >
+        <mat-icon>save</mat-icon>
+        Save
+      </button>
+
+      <button
+        mat-raised-button
+        color="warn"
+        [disabled]="isLoading"
+        (click)="closeDialog()"
+        cdkFocusInitial
+      >
+        Close <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+</div>

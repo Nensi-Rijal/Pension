@@ -16,7 +16,7 @@ export class LivenessVerification {
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
 
   selectedFile: File | null = null;
-  referenceSessionId: string | null = null;
+  // referenceSessionId: string | null = null;
   livenessSessionId: string | null = null;
   previewUrl: string | null = null;
 
@@ -50,48 +50,48 @@ export class LivenessVerification {
     configureAmplify();
   }
 
-  onFileSelected(event: any): void {
-    const file = event.target.files[0];
-    if (file) {
-      this.selectedFile = file;
+  // onFileSelected(event: any): void {
+  //   const file = event.target.files[0];
+  //   if (file) {
+  //     this.selectedFile = file;
 
-      // Create preview
-      const reader = new FileReader();
-      reader.onload = (e: any) => {
-        this.previewUrl = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-  }
+  //     // Create preview
+  //     const reader = new FileReader();
+  //     reader.onload = (e: any) => {
+  //       this.previewUrl = e.target.result;
+  //     };
+  //     reader.readAsDataURL(file);
+  //   }
+  // }
 
-  uploadImage(): void {
-    if (!this.selectedFile) {
-      this.uploadMessage = 'Please select an image first';
-      return;
-    }
+  // uploadImage(): void {
+  //   if (!this.selectedFile) {
+  //     this.uploadMessage = 'Please select an image first';
+  //     return;
+  //   }
 
-    this.isUploading = true;
-    this.uploadMessage = '';
+  //   this.isUploading = true;
+  //   this.uploadMessage = '';
 
-    this.livenessService.uploadReferenceImage(this.selectedFile).subscribe({
-      next: (response) => {
-        this.referenceSessionId = response.sessionId;
-        this.uploadMessage = response.message;
-        this.uploadSuccess = response.success;
-        this.isUploading = false;
+  //   this.livenessService.uploadReferenceImage(this.selectedFile).subscribe({
+  //     next: (response) => {
+  //       this.referenceSessionId = response.sessionId;
+  //       this.uploadMessage = response.message;
+  //       this.uploadSuccess = response.success;
+  //       this.isUploading = false;
 
-        // Create liveness session after upload
-        if (this.useFaceLiveness && response.success) {
-          this.createLivenessSession();
-        }
-      },
-      error: (error) => {
-        this.uploadMessage = 'Error uploading image: ' + error.message;
-        this.uploadSuccess = false;
-        this.isUploading = false;
-      },
-    });
-  }
+  //       // Create liveness session after upload
+  //       if (this.useFaceLiveness && response.success) {
+  //         this.createLivenessSession();
+  //       }
+  //     },
+  //     error: (error) => {
+  //       this.uploadMessage = 'Error uploading image: ' + error.message;
+  //       this.uploadSuccess = false;
+  //       this.isUploading = false;
+  //     },
+  //   });
+  // }
 
   createLivenessSession(): void {
     this.isCreatingSession = true;
@@ -100,10 +100,10 @@ export class LivenessVerification {
     this.livenessService.createLivenessSession().subscribe({
       next: (response) => {
         this.livenessSessionId = response.sessionId;
-        this.uploadMessage =
-          'Ready for verification! Click "Start Camera" to begin.';
+        this.showLivenessDetector = true;
+        this.uploadMessage = 'Ready for verification!';
         this.isCreatingSession = false;
-        console.log('Liveness session created:', this.livenessSessionId);
+        // this.startCamera();
       },
       error: (error) => {
         this.uploadMessage =
@@ -113,43 +113,41 @@ export class LivenessVerification {
     });
   }
 
-  async startCamera(): Promise<void> {
-    // if (!this.referenceSessionId || !this.livenessSessionId) {
-    //   this.verificationMessage = 'Please upload a reference image first';
-    //   return;
-    // }
+  // private async startCamera(): Promise<void> {
+  //   if (!this.livenessSessionId) {
+  //     this.verificationMessage = 'Liveness Session Has Not Been Created Yet';
+  //     return;
+  //   }
 
-    
+  //   // Use React component for Face Liveness if enabled
+  //   if (this.useReactComponent && this.livenessSessionId) {
+  //     this.showLivenessDetector = true;
+  //     this.verificationMessage = 'Starting liveness detection...';
+  //     return;
+  //   }
 
-    // Use React component for Face Liveness if enabled
-    if (this.useReactComponent && this.livenessSessionId) {
-      this.showLivenessDetector = true;
-      this.verificationMessage = 'Starting liveness detection...';
-      return;
-    }
+  //   // Fallback to regular camera
+  //   try {
+  //     this.stream = await navigator.mediaDevices.getUserMedia({
+  //       video: {
+  //         width: 640,
+  //         height: 480,
+  //         facingMode: 'user',
+  //       },
+  //     });
 
-    // Fallback to regular camera
-    try {
-      this.stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          width: 640,
-          height: 480,
-          facingMode: 'user',
-        },
-      });
+  //     this.showCamera = true;
 
-      this.showCamera = true;
-
-      // Wait for view to update
-      setTimeout(() => {
-        if (this.videoElement) {
-          this.videoElement.nativeElement.srcObject = this.stream;
-        }
-      }, 100);
-    } catch (error) {
-      this.verificationMessage = 'Error accessing camera: ' + error;
-    }
-  }
+  //     // Wait for view to update
+  //     setTimeout(() => {
+  //       if (this.videoElement) {
+  //         this.videoElement.nativeElement.srcObject = this.stream;
+  //       }
+  //     }, 100);
+  //   } catch (error) {
+  //     this.verificationMessage = 'Error accessing camera: ' + error;
+  //   }
+  // }
 
   onLivenessAnalysisComplete(results: any): void {
     console.log('Liveness analysis complete:', results);
@@ -199,67 +197,55 @@ export class LivenessVerification {
     console.log('Sending verification request...');
 
     // Use Face Liveness API if available, otherwise fallback to old method
-    if (
-      this.useFaceLiveness &&
-      this.livenessSessionId &&
-      this.referenceSessionId
-    ) {
+    if (this.useFaceLiveness && this.livenessSessionId) {
       console.log('Using Face Liveness API for verification...');
       setTimeout(() => this.verifyWithFaceLiveness(), 1000);
     } else {
       // Fallback to old method
       console.log('Using legacy verification method...');
-      this.livenessService
-        .verifyLiveness(this.referenceSessionId!, imageDataUrl)
-        .subscribe({
-          next: (response) => {
-            console.log('Received response:', response);
-            this.verificationResult = { ...response };
-            this.verificationMessage = response.message;
-            this.isVerifying = false;
-            this.stopCamera();
-          },
-          error: (error) => {
-            console.error('Verification error:', error);
-            this.verificationMessage =
-              'Error during verification: ' + error.message;
-            this.verificationResult = null;
-            this.isVerifying = false;
-          },
-        });
-    }
-  }
-
-  verifyWithFaceLiveness(): void {
-    if (!this.livenessSessionId || !this.referenceSessionId) {
-      this.verificationMessage = 'Session IDs missing';
-      this.isVerifying = false;
-      return;
-    }
-
-    console.log('Verifying with Face Liveness API...');
-    console.log('Liveness Session ID:', this.livenessSessionId);
-    console.log('Reference Session ID:', this.referenceSessionId);
-
-    this.livenessService
-      .verifyWithLiveness(this.livenessSessionId, this.referenceSessionId)
-      .subscribe({
+      this.livenessService.verifyLiveness('', imageDataUrl).subscribe({
         next: (response) => {
-          console.log('Received Face Liveness response:', response);
+          console.log('Received response:', response);
           this.verificationResult = { ...response };
           this.verificationMessage = response.message;
           this.isVerifying = false;
           this.stopCamera();
         },
         error: (error) => {
-          console.error('Face Liveness verification error:', error);
+          console.error('Verification error:', error);
           this.verificationMessage =
-            'Error during verification: ' +
-            (error.error?.message || error.message);
+            'Error during verification: ' + error.message;
           this.verificationResult = null;
           this.isVerifying = false;
         },
       });
+    }
+  }
+
+  verifyWithFaceLiveness(): void {
+    if (!this.livenessSessionId) {
+      this.verificationMessage = 'Session IDs missing';
+      this.isVerifying = false;
+      return;
+    }
+
+    this.livenessService.verifyWithLiveness(this.livenessSessionId).subscribe({
+      next: (response) => {
+        console.log('Received Face Liveness response:', response);
+        this.verificationResult = { ...response };
+        this.verificationMessage = response.message;
+        this.isVerifying = false;
+        this.stopCamera();
+      },
+      error: (error) => {
+        console.error('Face Liveness verification error:', error);
+        this.verificationMessage =
+          'Error during verification: ' +
+          (error.error?.message || error.message);
+        this.verificationResult = null;
+        this.isVerifying = false;
+      },
+    });
   }
 
   stopCamera(): void {
@@ -268,12 +254,11 @@ export class LivenessVerification {
       this.stream = null;
     }
     this.showCamera = false;
-    this.verificationResult=false;
   }
 
   reset(): void {
     this.selectedFile = null;
-    this.referenceSessionId = null;
+    // this.referenceSessionId = null;
     this.livenessSessionId = null;
     this.previewUrl = null;
     this.showCamera = false;
