@@ -6,6 +6,7 @@ import {
 } from '@angular/material/snack-bar';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormGroup } from '@angular/forms';
+import { NepaliCalendarService } from './nepali-calendar.service';
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +16,10 @@ export class UtilsService {
   verticalPosition: MatSnackBarVerticalPosition = 'top';
   durationInSeconds = 2;
 
-  constructor(private _snackBar: MatSnackBar) {}
+  constructor(
+    private _snackBar: MatSnackBar,
+    private dateService: NepaliCalendarService
+  ) {}
 
   handleError(error: HttpErrorResponse) {
     let errorMessage = '';
@@ -161,10 +165,10 @@ export class UtilsService {
   //   }
   // }
 
-  // convertEnglishToNepaliDate(englishDate: string) {
-  //   var nepDate = this.dateService.ConvertEngToNepDate(englishDate);
-  //   return nepDate.toString();
-  // }
+  convertEnglishToNepaliDate(englishDate: string) {
+    var nepDate = this.dateService.ConvertEngToNepDate(englishDate);
+    return nepDate.toString();
+  }
 
   hasForwardPermission(stageCode: number, userIds: number[]): boolean {
     const userRole = sessionStorage.getItem('USER_ROLE');

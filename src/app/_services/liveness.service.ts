@@ -70,9 +70,10 @@ export class LivenessService {
   }
 
   verifyWithLiveness(livenessSessionId: string) {
+    const dateNep = sessionStorage.getItem('CURRENT_DATE_NEP');
     return this.http.post<LivenessVerificationResponse>(
       `${this.apiUrl}/verify-with-liveness`,
-      { livenessSessionId }
+      { livenessSessionId, dateNep }
     );
   }
 }

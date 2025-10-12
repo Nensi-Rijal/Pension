@@ -8,6 +8,10 @@ export class CommonService {
   private apiUrl = environment.apiUrl;
   constructor(private http: HttpClient) {}
 
+  getCurrentDate() {
+    return this.http.get<any>(this.apiUrl + `/common/current-date`);
+  }
+
   getActiveRoles() {
     return this.http.get<any>(this.apiUrl + `/common/roles/active`);
   }

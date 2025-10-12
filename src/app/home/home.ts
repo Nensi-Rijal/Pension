@@ -54,30 +54,30 @@ export class Home {
   }
 
   ngOnInit(): void {
-    // this.getCurrentDate();
+    this.getCurrentDate();
   }
 
   onSidebarToggle(collapsed: boolean) {
     this.isSidebarCollapsed = collapsed;
   }
 
-  // getCurrentDate() {
-  //   this.isLoading = true;
-  //   this.commonService.getCurrentDate().subscribe({
-  //     next: (data) => {
-  //       sessionStorage.setItem('CURRENT_DATE_ENG', data.currentDate);
-  //       var nepDate = this.utilsService.convertEnglishToNepaliDate(
-  //         data.currentDate
-  //       );
-  //       sessionStorage.setItem('CURRENT_DATE_NEP', nepDate);
-  //       this.isLoading = false;
-  //     },
-  //     error: (err) => {
-  //       this.utilsService.handleError(err);
-  //       this.isLoading = false;
-  //     },
-  //   });
-  // }
+  getCurrentDate() {
+    this.isLoading = true;
+    this.commonService.getCurrentDate().subscribe({
+      next: (data) => {
+        sessionStorage.setItem('CURRENT_DATE_ENG', data.currentDate);
+        var nepDate = this.utilsService.convertEnglishToNepaliDate(
+          data.currentDate
+        );
+        sessionStorage.setItem('CURRENT_DATE_NEP', nepDate);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
+  }
 
   loadPage(linkPage: string, drawer: MatDrawer) {
     this.router.navigate([linkPage], { relativeTo: this.route });
