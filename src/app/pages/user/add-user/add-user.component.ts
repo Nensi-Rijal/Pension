@@ -23,7 +23,7 @@ import { CommonModule } from '@angular/common';
     ReactiveFormsModule,
     MatDividerModule,
     MatSelectModule,
-    CommonModule
+    CommonModule,
   ],
   templateUrl: './add-user.component.html',
   styleUrl: './add-user.component.css',
@@ -34,6 +34,11 @@ export class AddUserComponent {
   editId: any;
   isEdit = false;
   titleText: string = '';
+
+  messageMediums = [
+    { value: 'SMS', id: 1 },
+    { value: 'Email', id: 2 },
+  ];
 
   officeTypeList: any[] = [];
   officeList: any[] = [];
@@ -60,6 +65,7 @@ export class AddUserComponent {
       status: [null, Validators.required],
       officeTypeId: [null, Validators.required],
       officeCode: ['', Validators.required],
+      messageMedium: ['', Validators.required],
     });
 
     this.editId = dialogData.id;

@@ -21,6 +21,19 @@ import { VertualPresenceRegisterList } from './pages/pensioner/vertual-presence-
 import { PensionerPresenceLive } from './pages/other/pensioner-presence-live/pensioner-presence-live';
 import { NidAndOtherUpdate } from './pages/other/nid-and-other-update/nid-and-other-update';
 import { BankAccountUpdate } from './pages/other/bank-account-update/bank-account-update';
+import { VoucherCalculationList } from './pages/pensioner/Voucher-calculation/voucher-calculation-list/voucher-calculation-list';
+import { DuesPayment } from './pages/system/dues-payment/dues-payment';
+import { MonthlyPensionGeneration } from './pages/system/monthly-pension-generation/monthly-pension-generation';
+import { TaxCalculation } from './pages/system/tax-calculation/tax-calculation';
+import { PensionerStatementReport } from './pages/reports/pensioner-statement-report/pensioner-statement-report';
+import { MonthlyPaymentReport } from './pages/reports/monthly-payment-report/monthly-payment-report';
+import { VoucherViewReport } from './pages/reports/voucher-view-report/voucher-view-report';
+import { TypewisePensionerReport } from './pages/reports/typewise-pensioner-report/typewise-pensioner-report';
+import { LetterPrintReport } from './pages/reports/letter-print-report/letter-print-report';
+import { DocumentViewReport } from './pages/reports/document-view-report/document-view-report';
+import { DtcoCalculationReport } from './pages/reports/dtco-calculation-report/dtco-calculation-report';
+import { PaymentDuesReport } from './pages/reports/payment-dues-report/payment-dues-report';
+import { UnapprovedListReport } from './pages/reports/unapproved-list-report/unapproved-list-report';
 
 export const routes: Routes = [
   {
@@ -119,6 +132,9 @@ export const routes: Routes = [
       { path: 'pensioner-levels', component: PensionerLevelList },
       { path: 'pensioner-posts', component: PensionerPostList },
       { path: 'pensioner-schemes', component: PensionerSchemeList },
+      { path: 'pension-payment', component: DuesPayment },
+      { path: 'monthly-pension-generate', component: MonthlyPensionGeneration },
+      { path: 'tax-calculation', component: TaxCalculation },
       // ------------------------------------------------------------------
       // Main & Sub Pensioner Setup
       {
@@ -152,9 +168,21 @@ export const routes: Routes = [
         path: 'virtual-presence-registration',
         component: VertualPresenceRegister,
       },
+      { path: 'voucher-calculation', component: VoucherCalculationList },
       { path: 'pensioner-presence-update', component: PensionerPresenceLive },
       { path: 'nid-update', component: NidAndOtherUpdate },
       { path: 'bank-account-update', component: BankAccountUpdate },
+      // --------------------------------------------------------------------------
+      // Reports
+      { path: 'pensioner-statement', component: PensionerStatementReport },
+      { path: 'monthly-payment-report', component: MonthlyPaymentReport },
+      { path: 'calculation-voucher-report', component: VoucherViewReport },
+      { path: 'typewise-pensioner', component: TypewisePensionerReport },
+      { path: 'letter-print', component: LetterPrintReport },
+      { path: 'document-view', component: DocumentViewReport },
+      { path: 'dtco-calculation-list', component: DtcoCalculationReport },
+      { path: 'payment-dues-list', component: PaymentDuesReport },
+      { path: 'unapproved-list', component: UnapprovedListReport },
     ],
   },
   {
