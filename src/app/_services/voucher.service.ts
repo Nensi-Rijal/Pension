@@ -28,12 +28,12 @@ import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class VoucherService {
-  private baseUrl = environment.apiUrl + '/voucher';
+  private baseUrl = environment.apiUrl + '/voucher-transactions';
 
   constructor(private http: HttpClient) {}
 
   calculateVoucher(payload: any) {
-    return this.http.post<any>(`${this.baseUrl}/calculate`, payload);
+    return this.http.post<any>(`${this.baseUrl}/pension-calculation`, payload);
   }
 
   getVoucherPreview(pensionId: string) {
@@ -41,12 +41,17 @@ export class VoucherService {
   }
 
   downloadVoucher(pensionId: string) {
-    return this.http.get(`${this.baseUrl}/main/${pensionId}`, { responseType: 'blob' });
+    return this.http.get(`${this.baseUrl}/main/${pensionId}`, {
+      responseType: 'blob',
+    });
   }
 
   getVoucherStatementPdf(voucherId: string): Observable<Blob> {
-    return this.http.get(`/api/vouchers/${encodeURIComponent(voucherId)}/statement/pdf`, {
-      responseType: 'blob',
-    });
+    return this.http.get(
+      `/api/vouchers/${encodeURIComponent(voucherId)}/statement/pdf`,
+      {
+        responseType: 'blob',
+      }
+    );
   }
 }

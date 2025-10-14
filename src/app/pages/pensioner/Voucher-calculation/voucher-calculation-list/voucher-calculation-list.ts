@@ -8,7 +8,6 @@ import { Router } from '@angular/router';
 import { defaultDialogConfig } from '../../../../_configs/default_dialog_config';
 import { PensionerRegistrationService } from '../../../../_services/pensioner-registration.service';
 import { UtilsService } from '../../../../_services/utils.service';
-import { AddBankAccount } from '../../../other/bank-account-update/add-bank-account/add-bank-account';
 import { SharedModule } from '../../../../shared/shared-module';
 import { AddVoucherCalculation } from '../add-voucher-calculation/add-voucher-calculation';
 
@@ -16,7 +15,7 @@ import { AddVoucherCalculation } from '../add-voucher-calculation/add-voucher-ca
   selector: 'app-voucher-calculation-list',
   imports: [SharedModule],
   templateUrl: './voucher-calculation-list.html',
-  styleUrl: './voucher-calculation-list.css'
+  styleUrl: './voucher-calculation-list.css',
 })
 export class VoucherCalculationList {
   isLoading = false;

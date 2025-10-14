@@ -13,18 +13,13 @@ import { SharedModule } from '../../../../shared/shared-module';
 
 @Component({
   selector: 'app-add-voucher-calculation',
- imports: [SharedModule],
+  imports: [SharedModule],
   templateUrl: './add-voucher-calculation.html',
-  styleUrl: './add-voucher-calculation.css'
+  styleUrl: './add-voucher-calculation.css',
 })
 export class AddVoucherCalculation {
- voucherForm!: FormGroup;
+  voucherForm!: FormGroup;
   schemes: any[] = [];
-  types: any[] = [];
-  posts: any[] = [];
-  levels: any[] = [];
-  ageBrackets: any[] = [];
-  taxRates: any[] = [];
 
   // UI State
   isCalculating = false;
@@ -50,30 +45,29 @@ export class AddVoucherCalculation {
   statusList: any;
   subPNo: string | null = null;
   nameNep: string | null = null;
-  pensionerInfo=true;
+  pensionerInfo = true;
 
   constructor(
     private fb: FormBuilder,
     private commonService: CommonService,
-    private pensionerRegistrationService: PensionerRegistrationService,
+    private voucherService: VoucherService,
     private utilsService: UtilsService
   ) {
     this.entryForm = this.fb.group({
       id: [''],
       pensionSubPNo: ['', Validators.required],
-      registrationDate: ['', Validators.required],
-      accountNo: ['', Validators.required],
-      status: ['', Validators.required],
+      voucherNo: [''],
+      schemeCode: ['', Validators.required],
+      calculationTypeCode: ['', Validators.required],
+      startDate: ['', Validators.required],
+      endDate: ['', Validators.required],
     });
-
-   
-   
   }
 
   ngOnInit(): void {
     this.loadInitialData();
     if (this.isEdit) {
-      this.getById();
+      // this.getById();
     }
   }
 
@@ -91,40 +85,35 @@ export class AddVoucherCalculation {
     });
   }
 
-  private getById() {
-    this.isLoading = true;
-    this.pensionerRegistrationService
-      .getPensionerBankById(this.editId)
-      .subscribe({
-        next: (data) => {
-          this.utilsService.patchFormValues(this.entryForm, data);
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
-  }
+  // private getById() {
+  //   this.isLoading = true;
+  //   this.pensionerRegistrationService
+  //     .getPensionerBankById(this.editId)
+  //     .subscribe({
+  //       next: (data) => {
+  //         this.utilsService.patchFormValues(this.entryForm, data);
+  //         this.isLoading = false;
+  //       },
+  //       error: (err) => {
+  //         this.utilsService.handleError(err);
+  //         this.isLoading = false;
+  //       },
+  //     });
+  // }
 
   save() {
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .savePensionerBankAccount(this.entryForm.value)
-      .subscribe({
-        next: (data) => {
-          this.utilsService.openSnackBar(data.message);
-          this.isLoading = false;
-          
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.voucherService.calculateVoucher(this.entryForm.value).subscribe({
+      next: (data) => {
+        this.transactionData = data;
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
-
-
 
   toggleContinue(): void {
     this.isContinuing = !this.isContinuing;
@@ -134,7 +123,6 @@ export class AddVoucherCalculation {
   }
 
   onReset(): void {
- 
     this.pensionerInfo = true;
     this.pensionerNotFound = false;
     this.calculationResult = null;
@@ -147,7 +135,5 @@ export class AddVoucherCalculation {
   // --- Download Voucher Statement as PDF ---
   onDownloadStatement(): void {
     if (!this.calculationResult?.voucherId) return;
-    
   }
-
 }

@@ -1,1 +1,39 @@
-<p>pensioner-statement-report works!</p>
+<div class="container-fluid p-0">
+  <div class="card shadow-0 border-1">
+    <div class="v2-loading-shade" *ngIf="isLoading">
+      <mat-spinner *ngIf="isLoading"></mat-spinner>
+      <span class="loading-text">Loading...</span>
+    </div>
+    <div class="card-header card-bg text-white py-2">
+      <div class="d-flex align-items-center">
+        <i class="bi bi bi-arrow-right-circle-fill me-3 icon-block"></i>
+        <div>
+          <h6 class="card-title mb-1 mt-1 fw-bold">
+            Pensioner Statement Report
+          </h6>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-3">
+          <label>Pensioner</label>
+          <ng-select></ng-select>
+        </div>
+        <div class="col-3">
+          <label>Date From</label>
+          <input class="form-control" />
+        </div>
+        <div class="col-3">
+          <label>Date To</label>
+          <input class="form-control" />
+        </div>
+        <div class="col-3">
+          <button class="mt-4" mat-raised-button color="primary">
+            Preview
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
