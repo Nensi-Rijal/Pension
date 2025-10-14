@@ -157,7 +157,7 @@ export class VertualPresenceRegisterList {
   ): void {
     const dialogRef = this.dialog.open(VertualPresenceRegister, {
       ...defaultDialogConfig,
-      width: '60vw',
+      width: '50vw',
       data: {
         id: id,
         isEdit: isEdit,

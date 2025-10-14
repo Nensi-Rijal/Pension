@@ -171,7 +171,7 @@ export class PensionerPresenceLive {
   ): void {
     const dialogRef = this.dialog.open(AddPensionerPresenceLive, {
       ...defaultDialogConfig,
-      width: '60vw',
+      width: '50vw',
       data: {
         id: id,
         isEdit: isEdit,

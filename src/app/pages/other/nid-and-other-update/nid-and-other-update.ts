@@ -162,7 +162,7 @@ export class NidAndOtherUpdate {
   ): void {
     const dialogRef = this.dialog.open(AddNidAndOtherDetail, {
       ...defaultDialogConfig,
-      width: '60vw',
+      width: '40vw',
       data: {
         id: id,
         isEdit: isEdit,

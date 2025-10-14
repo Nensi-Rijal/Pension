@@ -34,7 +34,7 @@
     </div>
   </div>
 
-  <div style="width: 640px; height: 480px">
+  <div class="p-2" align="center" style="height: 500px;">
     <video
       #videoElement
       autoplay
@@ -48,23 +48,24 @@
     />
   </div>
 
-  <div align="end">
+  <div class="p-3" align="center">
     @if (!showCamera) {
     <button class="btn btn-success" (click)="startCamera()">Open Camera</button>
     }@else {
-    <button class="btn btn-success" (click)="captureImage()">Capture</button>
+    <button class="btn btn-success" (click)="captureImage()">Capture Image</button>
     }
   </div>
 </div>
 
 <div class="card-footer">
   <div mat-dialog-actions class="mt-1" align="end">
-    <button
-      class="btn btn-primary me-2"
+    <button mat-raised-button
+    color="primary"
+      class="me-2"
       (click)="saveVirtualPresence()"
       [disabled]="!capturedFile || isUploading || uploadSuccess"
     >
-      Save
+      <mat-icon>save</mat-icon> Save 
     </button>
 
     <button

@@ -34,6 +34,7 @@ import { DocumentViewReport } from './pages/reports/document-view-report/documen
 import { DtcoCalculationReport } from './pages/reports/dtco-calculation-report/dtco-calculation-report';
 import { PaymentDuesReport } from './pages/reports/payment-dues-report/payment-dues-report';
 import { UnapprovedListReport } from './pages/reports/unapproved-list-report/unapproved-list-report';
+import { AddVoucherCalculation } from './pages/pensioner/Voucher-calculation/add-voucher-calculation/add-voucher-calculation';
 
 export const routes: Routes = [
   {
@@ -183,6 +184,7 @@ export const routes: Routes = [
       { path: 'dtco-calculation-list', component: DtcoCalculationReport },
       { path: 'payment-dues-list', component: PaymentDuesReport },
       { path: 'unapproved-list', component: UnapprovedListReport },
+      { path: 'add-voucher-calculation', component: AddVoucherCalculation },
     ],
   },
   {

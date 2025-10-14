@@ -39,10 +39,20 @@
           />
         </div>
 
-        <div class="col-12">
+        <div class="col-8">
           <label>Account No.</label>
           <input class="form-control" formControlName="accountNo" />
         </div>
+ <div class="col-2 d-flex align-items-end">
+        <button
+        mat-raised-button
+        color="accent"
+        [disabled]="isLoading"
+        cdkFocusInitial
+      >
+        Verify
+      </button>
+</div>
 
         <div class="col-12">
           <label appendTo="body">Status</label>

@@ -1,0 +1,269 @@
+
+  .voucher-calculation-card {
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .voucher-calculation-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(0, 123, 255, 0.1) !important;
+  }
+
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+  }
+
+  .icon-wrapper {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+  }
+
+  /* Section Headers */
+  .section-header h5 {
+    margin-bottom: 0.5rem;
+  }
+
+  .section-header hr {
+    margin-top: 0.5rem;
+    margin-bottom: 1rem;
+    opacity: 0.3;
+  }
+
+  /* Enhanced Form Controls */
+  .form-control,
+  .form-select {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    border: 2px solid #e9ecef;
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    transform: translateY(-1px);
+  }
+
+  .form-control:read-only {
+    background-color: #f8f9fa;
+    border-color: #dee2e6;
+  }
+
+  .input-group-text {
+    border-radius: 8px 0 0 8px;
+    border: 2px solid #e9ecef;
+    border-right: none;
+    background: #f8f9fa;
+    transition: all 0.3s ease;
+  }
+
+  .input-group:focus-within .input-group-text {
+    border-color: #0d6efd;
+    background: rgba(13, 110, 253, 0.05);
+  }
+
+  .input-group:focus-within .input-group-text i {
+    color: #0d6efd !important;
+  }
+
+  /* Enhanced Table */
+  .table-responsive {
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .table th {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+    color: white;
+    font-weight: 600;
+    border: none;
+  }
+
+  .table td {
+    vertical-align: middle;
+    border-color: #e9ecef;
+  }
+
+  .table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(13, 110, 253, 0.02);
+  }
+
+  .table-hover tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+  }
+
+  /* Enhanced Labels */
+  .form-label {
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: #495057;
+  }
+
+  /* Enhanced Buttons */
+  .btn {
+    padding: 10px 20px;
+    font-size: 14px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(13, 110, 253, 0.4);
+  }
+
+  .btn-outline-primary {
+    border: 2px solid #0d6efd;
+    color: #0d6efd;
+    background: transparent;
+  }
+
+  .btn-outline-primary:hover:not(:disabled) {
+    background: #0d6efd;
+    color: white;
+    transform: translateY(-2px);
+  }
+
+  .btn-outline-secondary {
+    border: 2px solid #6c757d;
+    color: #6c757d;
+    background: transparent;
+  }
+
+  .btn-outline-secondary:hover:not(:disabled) {
+    background: #6c757d;
+    color: white;
+    transform: translateY(-2px);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #198754 0%, #146c43 100%);
+    border: none;
+  }
+
+  /* Enhanced Alerts */
+  .alert-info {
+    background: linear-gradient(
+      135deg,
+      rgba(13, 202, 240, 0.1) 0%,
+      rgba(13, 110, 253, 0.05) 100%
+    );
+    color: #055160;
+    border-radius: 10px;
+  }
+
+  .alert-danger {
+    background: linear-gradient(
+      135deg,
+      rgba(220, 53, 69, 0.1) 0%,
+      rgba(220, 53, 69, 0.05) 100%
+    );
+    color: #721c24;
+    border: 1px solid rgba(220, 53, 69, 0.2);
+    border-radius: 10px;
+  }
+
+  /* Enhanced Invalid Feedback */
+  .invalid-feedback {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .container-fluid {
+      padding: 1rem;
+    }
+
+    .card-body {
+      padding: 1.5rem !important;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+
+    .d-md-flex {
+      flex-direction: column;
+    }
+
+    .me-md-2 {
+      margin-right: 0 !important;
+      margin-bottom: 0.75rem;
+    }
+
+    .table-responsive {
+      font-size: 12px;
+    }
+  }
+
+  /* Dark Theme Support */
+  [data-bs-theme="dark"] .voucher-calculation-card {
+    background: #212529;
+    border: 1px solid #495057;
+  }
+
+  [data-bs-theme="dark"] .form-control,
+  [data-bs-theme="dark"] .form-select {
+    background: #343a40;
+    border-color: #495057;
+    color: #fff;
+  }
+
+  [data-bs-theme="dark"] .form-control:read-only {
+    background-color: #495057;
+    border-color: #6c757d;
+  }
+
+  [data-bs-theme="dark"] .input-group-text {
+    background: #495057;
+    border-color: #495057;
+    color: #adb5bd;
+  }
+
+  [data-bs-theme="dark"] .form-label {
+    color: #adb5bd;
+  }
+
+  [data-bs-theme="dark"] .table {
+    color: #fff;
+  }
+
+  [data-bs-theme="dark"] .table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(255, 255, 255, 0.02);
+  }
+
+  [data-bs-theme="dark"] .table-hover tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  [data-bs-theme="dark"] .alert-info {
+    background: rgba(13, 202, 240, 0.1);
+    color: #9ec5fe;
+    border-color: rgba(13, 202, 240, 0.2);
+  }
+
+  [data-bs-theme="dark"] .alert-danger {
+    background: rgba(220, 53, 69, 0.1);
+    color: #f5c2c7;
+    border-color: rgba(220, 53, 69, 0.2);
+  }
+
