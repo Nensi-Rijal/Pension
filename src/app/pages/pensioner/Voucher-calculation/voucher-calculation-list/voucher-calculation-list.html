@@ -214,7 +214,10 @@
                     >
                       <mat-icon>more_vert</mat-icon>
                       <mat-menu #mainmenu="matMenu">
-                        <button mat-menu-item (click)="loadPage()">
+                        <button
+                          mat-menu-item
+                          (click)="loadPage(element.pension_subpno)"
+                        >
                           New Voucher Calculations<mat-icon
                             style="color: yellow"
                             >Add</mat-icon

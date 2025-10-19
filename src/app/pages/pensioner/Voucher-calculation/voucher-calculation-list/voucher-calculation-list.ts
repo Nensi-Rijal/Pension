@@ -124,11 +124,10 @@ export class VoucherCalculationList {
       });
   }
 
-  loadPage() {
-    const pensionId = this.searchForm.get('pensionId')?.value;
+  loadPage(subPNo: string) {
     if (!this.dataSourceMain) return;
 
-    this.router.navigate(['/add-voucher-calculation']);
+    this.router.navigate([`/add-voucher-calculation/${subPNo}`]);
   }
 
   openEdit(id: number, subPNo: string, nameNep: string) {

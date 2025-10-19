@@ -25,10 +25,10 @@
           />
         </div>
 
-        <div class="col-6">
+        <!-- <div class="col-6">
           <label>Pensioner Name</label>
           <input class="form-control-plaintext" [value]="nameNep" />
-        </div>
+        </div> -->
       </div>
 
       <!-- ============== CALCULATION PARAMETERS ================== -->
@@ -40,56 +40,57 @@
         <hr class="text-info" />
       </div>
 
-      <!-- Calculation Parameters Row 1 -->
       <div *ngIf="pensionerInfo" class="row g-3 mb-3">
-        <div class="col-md-4">
+        <div class="col-md-3">
           <label class="form-label fw-semibold">Start Date</label>
-          <input type="date" class="form-control" formControlName="startDate" />
+          <input class="form-control" formControlName="startDate" />
         </div>
+
         <div class="col-md-4">
           <label class="form-label fw-semibold">हिसाबको प्रकार</label>
-          <select class="form-select" formControlName="calculationType">
-            <option value="">-- Select --</option>
-            <!-- Call form API -->
-          </select>
+          <ng-select
+            appendTo="body"
+            [items]="calculationTypes"
+            bindLabel="name"
+            bindValue="code"
+            formControlName="calculationTypeCode"
+          ></ng-select>
         </div>
+
         <div class="col-md-4">
           <label class="form-label fw-semibold">Scheme</label>
-          <!-- Call from API -->
-          <input type="text" class="form-control" formControlName="scheme" />
+          <ng-select
+            appendTo="body"
+            [items]="schemeTypes"
+            bindLabel="name"
+            bindValue="code"
+            formControlName="schemeCode"
+          ></ng-select>
         </div>
-      </div>
 
-      <!-- Calculation Parameters Row 2 -->
-      <div *ngIf="pensionerInfo" class="row g-3 mb-3">
         <div class="col-md-4">
           <label class="form-label fw-semibold">Start Amount</label>
+          <input type="number" class="form-control" />
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">End Date</label>
           <input
-            type="number"
             class="form-control"
-            formControlName="startAmount"
+            formControlName="endDate"
+            [disabled]="isContinuing"
           />
         </div>
-        <div class="col-md-4">
-          <label class="form-label fw-semibold">End Date</label>
-          <div class="input-group">
-            <input
-              type="date"
-              class="form-control"
-              formControlName="endDate"
-              [disabled]="isContinuing"
-            />
-            <button
-              type="button"
-              class="btn"
-              [class.btn-success]="isContinuing"
-              [class.btn-outline-secondary]="!isContinuing"
-              (click)="toggleContinue()"
-            >
-              {{ isContinuing ? "Continuing" : "Continue" }}
-            </button>
-          </div>
-        </div>
+
+        <button
+          type="button"
+          class="btn"
+          [class.btn-success]="isContinuing"
+          [class.btn-outline-secondary]="!isContinuing"
+          (click)="toggleContinue()"
+        >
+          {{ isContinuing ? "Continuing" : "Continue" }}
+        </button>
       </div>
 
       <!-- =================== Action Buttons ==================== -->
@@ -106,7 +107,8 @@
         <button
           type="submit"
           class="btn btn-primary px-4 position-relative"
-          [disabled]="voucherForm.invalid || isProcessing"
+          [disabled]="!entryForm.valid || isProcessing"
+          (click)="save()"
         >
           <i class="bi bi-calculator me-2"></i>
           Calculate
@@ -119,10 +121,7 @@
     </form>
 
     <!-- ============== TRANSACTION TABLE ======================= -->
-    <div
-      *ngIf="pensionerInfo && transactionData.length > 0"
-      class="section-header mb-3"
-    >
+    <div *ngIf="transactionData.length > 0" class="section-header mb-3">
       <h5 class="text-secondary fw-bold">
         <i class="bi bi-table me-2"></i>
         Transaction History
@@ -150,38 +149,46 @@
         </thead>
         <tbody>
           <tr *ngFor="let transaction of transactionData">
-            <td>{{ transaction.startDate | date : "dd/MM/yyyy" }}</td>
-            <td>{{ transaction.endDate | date : "dd/MM/yyyy" }}</td>
+            <td>{{ transaction.startDate }}</td>
+
+            <td>{{ transaction.endDate }}</td>
+
             <td>
               {{
-                transaction.receivableAmt
-                  | currency : "NPR" : "symbol" : "1.0-0"
+                transaction.netPayment | currency : "NPR " : "symbol" : "1.0-0"
               }}
             </td>
+
             <td>
               {{
-                transaction.receiveAmt | currency : "NPR" : "symbol" : "1.0-0"
+                transaction.receiveAmt | currency : "NPR " : "symbol" : "1.0-0"
               }}
             </td>
+
             <td
               [class.text-danger]="transaction.difference < 0"
               [class.text-success]="transaction.difference > 0"
             >
               {{
-                transaction.difference | currency : "NPR" : "symbol" : "1.0-0"
+                transaction.difference | currency : "NPR " : "symbol" : "1.0-0"
               }}
             </td>
+
             <td>{{ transaction.period }}</td>
+
             <td>
-              {{ transaction.total | currency : "NPR" : "symbol" : "1.0-0" }}
+              {{
+                transaction.totalAmount | currency : "NPR " : "symbol" : "1.0-0"
+              }}
             </td>
+
             <td>
               <span
                 class="badge"
-                [class.bg-success]="transaction.dm === 'C'"
-                [class.bg-danger]="transaction.dm === 'D'"
+                [class.bg-success]="transaction.periodType === 1"
+                [class.bg-danger]="transaction.periodType === 2"
               >
-                {{ transaction.dm }}
+                {{ transaction.periodType == 1 ? "D" : "M" }}
               </span>
             </td>
           </tr>

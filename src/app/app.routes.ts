@@ -184,7 +184,10 @@ export const routes: Routes = [
       { path: 'dtco-calculation-list', component: DtcoCalculationReport },
       { path: 'payment-dues-list', component: PaymentDuesReport },
       { path: 'unapproved-list', component: UnapprovedListReport },
-      { path: 'add-voucher-calculation', component: AddVoucherCalculation },
+      {
+        path: 'add-voucher-calculation/:pensionId',
+        component: AddVoucherCalculation,
+      },
     ],
   },
   {

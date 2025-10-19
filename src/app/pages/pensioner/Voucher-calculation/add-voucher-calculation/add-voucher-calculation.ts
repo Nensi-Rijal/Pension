@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, Inject, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { VoucherService } from '../../../../_services/voucher.service';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { forkJoin } from 'rxjs';
@@ -10,6 +10,7 @@ import { PensionerRegistrationService } from '../../../../_services/pensioner-re
 import { UtilsService } from '../../../../_services/utils.service';
 import { AddBankAccount } from '../../../other/bank-account-update/add-bank-account/add-bank-account';
 import { SharedModule } from '../../../../shared/shared-module';
+import { PensionerSchemeService } from '../../../../_services/pensioner-scheme.service';
 
 @Component({
   selector: 'app-add-voucher-calculation',
@@ -18,9 +19,6 @@ import { SharedModule } from '../../../../shared/shared-module';
   styleUrl: './add-voucher-calculation.css',
 })
 export class AddVoucherCalculation {
-  voucherForm!: FormGroup;
-  schemes: any[] = [];
-
   // UI State
   isCalculating = false;
   isProcessing = false;
@@ -42,15 +40,18 @@ export class AddVoucherCalculation {
   editId: any;
   isEdit = false;
   titleText: string = '';
-  statusList: any;
   subPNo: string | null = null;
   nameNep: string | null = null;
   pensionerInfo = true;
+  calculationTypes: any[] = [];
+  schemeTypes: any[] = [];
 
   constructor(
+    private route: ActivatedRoute,
     private fb: FormBuilder,
     private commonService: CommonService,
     private voucherService: VoucherService,
+    private schemeService: PensionerSchemeService,
     private utilsService: UtilsService
   ) {
     this.entryForm = this.fb.group({
@@ -65,17 +66,33 @@ export class AddVoucherCalculation {
   }
 
   ngOnInit(): void {
+    this.processRouteParameters();
     this.loadInitialData();
     if (this.isEdit) {
       // this.getById();
     }
   }
 
+  private processRouteParameters() {
+    this.route.paramMap.subscribe((params) => {
+      const idParam = params.get('pensionId');
+      if (idParam) {
+        this.entryForm.get('pensionSubPNo')?.setValue(idParam);
+      } else {
+        this.utilsService.openSnackBar('PensionNo is missing');
+      }
+    });
+  }
+
   private loadInitialData() {
     this.isLoading = true;
-    forkJoin([this.commonService.getStatusList()]).subscribe({
-      next: ([statusData]) => {
-        this.statusList = statusData;
+    forkJoin([
+      this.commonService.getActivePensionCalculationType(),
+      this.schemeService.getActiveSummaries(),
+    ]).subscribe({
+      next: ([calculationTypeData, schemeData]) => {
+        this.calculationTypes = calculationTypeData;
+        this.schemeTypes = schemeData;
         this.isLoading = false;
       },
       error: (err) => {
@@ -118,7 +135,7 @@ export class AddVoucherCalculation {
   toggleContinue(): void {
     this.isContinuing = !this.isContinuing;
     if (this.isContinuing) {
-      this.voucherForm.get('endDate')?.setValue('');
+      this.entryForm.get('endDate')?.setValue('');
     }
   }
 
