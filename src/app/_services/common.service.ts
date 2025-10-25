@@ -120,4 +120,10 @@ export class CommonService {
   getActiveDocumentTypes() {
     return this.http.get<any>(this.apiUrl + `/common/document-types/active`);
   }
+
+  getMonthlyLastDate(date: string) {
+    return this.http.get<any>(
+      this.apiUrl + `/common/monthly-last-date?date=${date}`
+    );
+  }
 }

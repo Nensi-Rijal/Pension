@@ -25,10 +25,13 @@
           />
         </div>
 
-        <!-- <div class="col-6">
+        <div class="col-6">
           <label>Pensioner Name</label>
-          <input class="form-control-plaintext" [value]="nameNep" />
-        </div> -->
+          <input
+            class="form-control-plaintext"
+            [value]="pensionerInfo.name_nep"
+          />
+        </div>
       </div>
 
       <!-- ============== CALCULATION PARAMETERS ================== -->
@@ -42,11 +45,18 @@
 
       <div *ngIf="pensionerInfo" class="row g-3 mb-3">
         <div class="col-md-3">
-          <label class="form-label fw-semibold">Start Date</label>
-          <input class="form-control" formControlName="startDate" />
+          <label class="form-label fw-semibold">Scheme</label>
+          <!-- <ng-select
+            appendTo="body"
+            [items]="schemeTypes"
+            bindLabel="name"
+            bindValue="code"
+            formControlName="schemeCode"
+          ></ng-select> -->
+          <input class="form-control" [value]="pensionerInfo.scheme_name_nep" />
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-2">
           <label class="form-label fw-semibold">हिसाबको प्रकार</label>
           <ng-select
             appendTo="body"
@@ -57,40 +67,30 @@
           ></ng-select>
         </div>
 
-        <div class="col-md-4">
-          <label class="form-label fw-semibold">Scheme</label>
-          <ng-select
-            appendTo="body"
-            [items]="schemeTypes"
-            bindLabel="name"
-            bindValue="code"
-            formControlName="schemeCode"
-          ></ng-select>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">Start Date</label>
+          <input class="form-control" formControlName="startDate" />
         </div>
 
-        <div class="col-md-4">
-          <label class="form-label fw-semibold">Start Amount</label>
-          <input type="number" class="form-control" />
-        </div>
-
-        <div class="col-md-3">
+        <div class="col-md-2">
           <label class="form-label fw-semibold">End Date</label>
+          <input class="form-control" formControlName="endDate" />
+        </div>
+
+        <div class="col-md-1">
+          <label class="form-label fw-semibold">Amount</label>
           <input
+            type="number"
             class="form-control"
-            formControlName="endDate"
-            [disabled]="isContinuing"
+            formControlName="pensionAmount"
           />
         </div>
 
-        <button
-          type="button"
-          class="btn"
-          [class.btn-success]="isContinuing"
-          [class.btn-outline-secondary]="!isContinuing"
-          (click)="toggleContinue()"
-        >
-          {{ isContinuing ? "Continuing" : "Continue" }}
-        </button>
+        <div class="col-md-1">
+          <mat-checkbox class="mt-4" formControlName="continue"
+            >Continue</mat-checkbox
+          >
+        </div>
       </div>
 
       <!-- =================== Action Buttons ==================== -->
@@ -108,7 +108,7 @@
           type="submit"
           class="btn btn-primary px-4 position-relative"
           [disabled]="!entryForm.valid || isProcessing"
-          (click)="save()"
+          (click)="calculate()"
         >
           <i class="bi bi-calculator me-2"></i>
           Calculate
@@ -142,8 +142,9 @@
             <th>Receivable Amt</th>
             <th>Receive Amt</th>
             <th>Difference</th>
+            <th>Total Difference</th>
+            <th>Increment</th>
             <th>Period</th>
-            <th>Total</th>
             <th>D/M</th>
           </tr>
         </thead>
@@ -155,13 +156,15 @@
 
             <td>
               {{
-                transaction.netPayment | currency : "NPR " : "symbol" : "1.0-0"
+                transaction.receivableAmount
+                  | currency : "NPR " : "symbol" : "1.0-0"
               }}
             </td>
 
             <td>
               {{
-                transaction.receiveAmt | currency : "NPR " : "symbol" : "1.0-0"
+                transaction.receiveAmount
+                  | currency : "NPR " : "symbol" : "1.0-0"
               }}
             </td>
 
@@ -174,13 +177,16 @@
               }}
             </td>
 
-            <td>{{ transaction.period }}</td>
-
             <td>
               {{
-                transaction.totalAmount | currency : "NPR " : "symbol" : "1.0-0"
+                transaction.totalDifference
+                  | currency : "NPR " : "symbol" : "1.0-0"
               }}
             </td>
+
+            <td>{{ transaction.increment }}</td>
+
+            <td>{{ transaction.period }}</td>
 
             <td>
               <span

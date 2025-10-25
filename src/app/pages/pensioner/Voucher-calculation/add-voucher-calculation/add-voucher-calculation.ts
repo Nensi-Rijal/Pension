@@ -25,7 +25,6 @@ export class AddVoucherCalculation {
 
   pensionerNotFound = false;
   calculationResult: any = null;
-  isContinuing = false; // For the 'Continue' button state
   transactionData: any[] = []; // For the transaction history table
   calculatedAmounts = {
     // For readonly final amount fields
@@ -41,10 +40,10 @@ export class AddVoucherCalculation {
   isEdit = false;
   titleText: string = '';
   subPNo: string | null = null;
-  nameNep: string | null = null;
-  pensionerInfo = true;
+  pensionerInfo: any;
   calculationTypes: any[] = [];
   schemeTypes: any[] = [];
+  lastDateOfMonth: any;
 
   constructor(
     private route: ActivatedRoute,
@@ -52,16 +51,19 @@ export class AddVoucherCalculation {
     private commonService: CommonService,
     private voucherService: VoucherService,
     private schemeService: PensionerSchemeService,
+    private pensionerRegistrationService: PensionerRegistrationService,
     private utilsService: UtilsService
   ) {
     this.entryForm = this.fb.group({
       id: [''],
       pensionSubPNo: ['', Validators.required],
       voucherNo: [''],
-      schemeCode: ['', Validators.required],
+      schemeCode: [''],
       calculationTypeCode: ['', Validators.required],
+      pensionAmount: ['', Validators.required],
       startDate: ['', Validators.required],
       endDate: ['', Validators.required],
+      continue: [false, Validators.required],
     });
   }
 
@@ -78,6 +80,7 @@ export class AddVoucherCalculation {
       const idParam = params.get('pensionId');
       if (idParam) {
         this.entryForm.get('pensionSubPNo')?.setValue(idParam);
+        this.getPensionerInfoBySubPNo(idParam);
       } else {
         this.utilsService.openSnackBar('PensionNo is missing');
       }
@@ -89,10 +92,15 @@ export class AddVoucherCalculation {
     forkJoin([
       this.commonService.getActivePensionCalculationType(),
       this.schemeService.getActiveSummaries(),
+      this.commonService.getMonthlyLastDate(
+        sessionStorage.getItem('CURRENT_DATE_NEP')!
+      ),
     ]).subscribe({
-      next: ([calculationTypeData, schemeData]) => {
+      next: ([calculationTypeData, schemeData, dateData]) => {
         this.calculationTypes = calculationTypeData;
         this.schemeTypes = schemeData;
+        this.entryForm.get('endDate')?.setValue(dateData.lastDate);
+        this.lastDateOfMonth = dateData.lastDate;
         this.isLoading = false;
       },
       error: (err) => {
@@ -100,6 +108,25 @@ export class AddVoucherCalculation {
         this.isLoading = false;
       },
     });
+  }
+
+  private getPensionerInfoBySubPNo(subPNo: string) {
+    this.isLoading = true;
+    this.pensionerRegistrationService
+      .getPensionerInfoBySubPNo(subPNo)
+      .subscribe({
+        next: (data) => {
+          this.pensionerInfo = data[0];
+          this.entryForm
+            .get('pensionAmount')
+            ?.setValue(this.pensionerInfo.pension_amount_per_month);
+          this.isLoading = false;
+        },
+        error: (err) => {
+          this.utilsService.handleError(err);
+          this.isLoading = false;
+        },
+      });
   }
 
   // private getById() {
@@ -118,11 +145,19 @@ export class AddVoucherCalculation {
   //     });
   // }
 
-  save() {
+  calculate() {
     this.isLoading = true;
     this.voucherService.calculateVoucher(this.entryForm.value).subscribe({
       next: (data) => {
-        this.transactionData = data;
+        this.utilsService.patchFormValues(this.entryForm, data.master);
+        this.entryForm.get('endDate')?.setValue(this.lastDateOfMonth);
+
+        const isContinue = this.entryForm.get('continue')?.value;
+        if (isContinue) {
+          this.transactionData = [...this.transactionData, ...data.details];
+        } else {
+          this.transactionData = data.details;
+        }
         this.isLoading = false;
       },
       error: (err) => {
@@ -132,19 +167,11 @@ export class AddVoucherCalculation {
     });
   }
 
-  toggleContinue(): void {
-    this.isContinuing = !this.isContinuing;
-    if (this.isContinuing) {
-      this.entryForm.get('endDate')?.setValue('');
-    }
-  }
-
   onReset(): void {
     this.pensionerInfo = true;
     this.pensionerNotFound = false;
     this.calculationResult = null;
     this.transactionData = [];
-    this.isContinuing = false;
     this.isCalculating = false;
     this.isProcessing = false;
   }
