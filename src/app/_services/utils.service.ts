@@ -1,12 +1,9 @@
 import { Injectable } from '@angular/core';
-import {
-  MatSnackBar,
-  MatSnackBarHorizontalPosition,
-  MatSnackBarVerticalPosition,
-} from '@angular/material/snack-bar';
+import { MatSnackBar, MatSnackBarHorizontalPosition, MatSnackBarVerticalPosition } from '@angular/material/snack-bar';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormGroup } from '@angular/forms';
 import { NepaliCalendarService } from './nepali-calendar.service';
+import { first } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -18,7 +15,7 @@ export class UtilsService {
 
   constructor(
     private _snackBar: MatSnackBar,
-    private dateService: NepaliCalendarService
+    private dateService: NepaliCalendarService,
   ) {}
 
   handleError(error: HttpErrorResponse) {
@@ -31,10 +28,7 @@ export class UtilsService {
     } else if (error.status == 403) {
       errorMessage = 'You do not have permission';
     } else if (error.status == 404) {
-      errorMessage =
-        error.error.Message ??
-        error.error.message ??
-        'Error: Resource Not Found';
+      errorMessage = error.error.Message ?? error.error.message ?? 'Error: Resource Not Found';
     } else if (error.status == 405) {
       errorMessage = 'Method Not Allowed';
     } else if (error.error instanceof ErrorEvent) {
@@ -64,9 +58,7 @@ export class UtilsService {
 
   // patchValue on formgroup patched even null values to controls, so we created a helper function
   patchFormValues(formGroup: FormGroup, data: any): void {
-    const filteredData = Object.fromEntries(
-      Object.entries(data).filter(([key, value]) => value !== null)
-    );
+    const filteredData = Object.fromEntries(Object.entries(data).filter(([key, value]) => value !== null));
     formGroup.patchValue(filteredData);
   }
 
@@ -85,85 +77,73 @@ export class UtilsService {
   //   return '';
   // }
 
-  // validateNepaliDate(value: any, dateInput: HTMLInputElement) {
-  //   if (value) {
-  //     if (value.match(/^[0-9-]+$/)) {
-  //       if (value.length === 10) {
-  //         if (!value.match(/^\d{4}-\d{2}-\d{2}/)) {
-  //           dateInput.focus();
-  //           this.openSnackBar('Invalid Date Format, YYYY-MM-DD');
-  //         } else if (value.match(/^\d{4}-\d{2}-\d{2}/)) {
-  //           var isDateValid = this.dateService.IsValidNepaliDate(value);
-  //           if (!isDateValid) {
-  //             dateInput.focus();
-  //             this.openSnackBar('Invalid date');
-  //           } else {
-  //             dateInput.blur();
-  //           }
-  //         } else {
-  //           dateInput.focus();
-  //         }
-  //       } else {
-  //         dateInput.focus();
-  //       }
-  //     } else {
-  //       dateInput.focus();
-  //     }
-  //   }
-  // }
+  validateNepaliDate(input: HTMLInputElement) {
+    const value = input.value;
+    if (value) {
+      if (value.match(/^[0-9-]+$/)) {
+        if (value.length === 10) {
+          if (!value.match(/^\d{4}-\d{2}-\d{2}/)) {
+            input.focus();
+            this.openSnackBar('Invalid Date Format, YYYY-MM-DD');
+          } else if (value.match(/^\d{4}-\d{2}-\d{2}/)) {
+            var isDateValid = this.dateService.IsValidNepaliDate(value);
+            if (!isDateValid) {
+              input.focus();
+              this.openSnackBar('Invalid date');
+            } else {
+              input.blur();
+            }
+          } else {
+            input.focus();
+          }
+        } else {
+          input.focus();
+        }
+      } else {
+        input.focus();
+      }
+    }
+  }
 
-  // keyboardCheck(value: any, dateInput: HTMLInputElement, event: KeyboardEvent) {
-  //   const allowedKeys = [
-  //     '0',
-  //     '1',
-  //     '2',
-  //     '3',
-  //     '4',
-  //     '5',
-  //     '6',
-  //     '7',
-  //     '8',
-  //     '9',
-  //     '-',
-  //     'Backspace',
-  //     'Tab',
-  //     'ArrowLeft',
-  //     'ArrowRight',
-  //   ];
-  //   if (allowedKeys.includes(event.key)) {
-  //     if (value) {
-  //       if (!value.match(/^\d{4}-\d{2}-\d{2}$/)) {
-  //         if (event.key === 'Tab' || event.key === 'Enter') {
-  //           event.preventDefault();
-  //           dateInput.focus();
-  //           this.openSnackBar('Invalid Date Format, YYYY-MM-DD');
-  //           return;
-  //         }
-  //       }
+  dateInput(input: HTMLInputElement, event: KeyboardEvent) {
+    const allowedKeys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'Backspace', 'Tab', 'ArrowLeft', 'ArrowRight'];
+    const dateValue = input.value;
+    if (allowedKeys.includes(event.key)) {
+      // auto fill - (hyphen)
+      if ((dateValue.match(/^\d{4}$/) || dateValue.match(/^\d{4}-\d{2}$/)) && event.key !== 'Backspace') {
+        input.value = `${dateValue}-`;
+        return;
+      }
 
-  //       if (value.length !== 10) {
-  //         if (event.key === 'Tab' || event.key === 'Enter') {
-  //           event.preventDefault();
-  //           dateInput.focus();
-  //           return;
-  //         }
-  //       }
+      // remove hyphen when necessary
+      if ((dateValue.match(/^\d{4}-\d{2}-$/) || dateValue.match(/^\d{4}-$/)) && event.key === 'Backspace') {
+        input.value = dateValue.substring(0, dateValue.length - 1);
+        return;
+      }
 
-  //       var isDateValid = this.dateService.IsValidNepaliDate(value);
-  //       if (!isDateValid) {
-  //         if (event.key === 'Tab' || event.key === 'Enter') {
-  //           event.preventDefault();
-  //           dateInput.focus();
-  //           this.openSnackBar('Invalid date');
-  //           return;
-  //         }
-  //       }
-  //     }
-  //   } else {
-  //     event.preventDefault();
-  //     return;
-  //   }
-  // }
+      if (!dateValue.match(/^\d{4}-\d{2}-\d{2}$/)) {
+        if (event.key === 'Tab' || event.key === 'Enter') {
+          event.preventDefault();
+          input.focus();
+          this.openSnackBar('Invalid Date Format, YYYY-MM-DD');
+          return;
+        }
+      }
+
+      var isDateValid = this.dateService.IsValidNepaliDate(dateValue);
+      if (!isDateValid) {
+        if (event.key === 'Tab' || event.key === 'Enter') {
+          event.preventDefault();
+          input.focus();
+          this.openSnackBar('Invalid date');
+          return;
+        }
+      }
+    } else {
+      event.preventDefault();
+      return;
+    }
+  }
 
   convertEnglishToNepaliDate(englishDate: string) {
     var nepDate = this.dateService.ConvertEngToNepDate(englishDate);
@@ -180,17 +160,9 @@ export class UtilsService {
     } else if (userRole == 'Creator' && stageCode == 1 && userIds.length > 0) {
       if (userIds.includes(Number(userId))) return true;
       return false;
-    } else if (
-      userRole == 'Reviewer' &&
-      stageCode == 2 &&
-      userIds.includes(Number(userId))
-    ) {
+    } else if (userRole == 'Reviewer' && stageCode == 2 && userIds.includes(Number(userId))) {
       return true;
-    } else if (
-      userRole == 'Accountant' &&
-      stageCode == 3 &&
-      userIds.includes(Number(userId))
-    ) {
+    } else if (userRole == 'Accountant' && stageCode == 3 && userIds.includes(Number(userId))) {
       return true;
     } else {
       return false;
@@ -202,23 +174,11 @@ export class UtilsService {
     const userId = sessionStorage.getItem('USER_ID');
 
     if (!userId) return false;
-    if (
-      userRole == 'Reviewer' &&
-      stageCode == 2 &&
-      userIds.includes(Number(userId))
-    ) {
+    if (userRole == 'Reviewer' && stageCode == 2 && userIds.includes(Number(userId))) {
       return true;
-    } else if (
-      userRole == 'Accountant' &&
-      stageCode == 3 &&
-      userIds.includes(Number(userId))
-    ) {
+    } else if (userRole == 'Accountant' && stageCode == 3 && userIds.includes(Number(userId))) {
       return true;
-    } else if (
-      userRole == 'Approver' &&
-      stageCode == 6 &&
-      userIds.includes(Number(userId))
-    ) {
+    } else if (userRole == 'Approver' && stageCode == 6 && userIds.includes(Number(userId))) {
       return true;
     } else {
       return false;

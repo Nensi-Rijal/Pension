@@ -17,9 +17,7 @@
       <form [formGroup]="pensionerRegistrationForm" novalidate>
         <!--Basic Info starts-->
         <div class="car d mb-2 shadow border-0">
-          <div class="card-header bg-light text-dark">
-            <i class="bi bi-card-text me-2"></i> Basic Information
-          </div>
+          <div class="card-header bg-light text-dark"><i class="bi bi-card-text me-2"></i> Basic Information</div>
           <div class="card-body">
             <div class="row g-2">
               <div class="col-md-2">
@@ -80,13 +78,7 @@
               </div>
 
               <div class="col-md-1 d-flex align-items-end">
-                <button
-                  class="mt-4"
-                  mat-raised-button
-                  color="primary"
-                  [disabled]="!isOnline"
-                  (click)="searchWithPIDNumber()"
-                >
+                <button class="mt-4" mat-raised-button color="primary" [disabled]="!isOnline" (click)="searchWithPIDNumber()">
                   Search
                 </button>
               </div>
@@ -95,9 +87,7 @@
         </div>
         <!-- personal information starts  -->
         <div class="card shadow border-0 mb-2">
-          <div class="card-header bg-light text-dark">
-            <i class="bi bi-person-fill me-2"></i> Personal Information
-          </div>
+          <div class="card-header bg-light text-dark"><i class="bi bi-person-fill me-2"></i> Personal Information</div>
           <div class="card-body">
             <div class="row g-2 mb-1">
               <div class="col-md-4">
@@ -136,14 +126,15 @@
               </div>
 
               <div class="col-md-2">
-                <label class="form-label fw-semibold"
-                  >* Date of Birth (BS)</label
-                >
+                <label class="form-label fw-semibold">* Date of Birth (BS)</label>
                 <input
                   class="form-control"
                   [readonly]="isOnline"
                   formControlName="pensionDobNep"
                   placeholder="yyyy-mm-dd"
+                  #dobNep
+                  (keydown)="utilsService.dateInput(dobNep, $event)"
+                  (blur)="utilsService.validateNepaliDate(dobNep)"
                 />
               </div>
 
@@ -184,22 +175,12 @@
 
               <div class="col-md-1">
                 <label class="form-label fw-semibold">* Ward No.</label>
-                <input
-                  type="number"
-                  class="form-control"
-                  formControlName="ward"
-                  min="1"
-                  max="35"
-                />
+                <input type="number" class="form-control" formControlName="ward" min="1" max="35" />
               </div>
 
               <div class="col-md-4">
-                <label class="form-label fw-semibold">Addtess</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  formControlName="pensionAddress"
-                />
+                <label class="form-label fw-semibold">Address</label>
+                <input type="text" class="form-control" formControlName="pensionAddress" />
               </div>
             </div>
           </div>
@@ -207,33 +188,24 @@
 
         <!-- Pension information starts  -->
         <div class="card shadow border-0 mb-2">
-          <div class="card-header bg-light text-dark">
-            <i class="bi bi-briefcase-fill me-2"></i> Service/Pension
-            Information
-          </div>
+          <div class="card-header bg-light text-dark"><i class="bi bi-briefcase-fill me-2"></i> Service/Pension Information</div>
           <div class="card-body">
             <div class="row g-2 mb-2">
               <div class="col-md-10">
-                <label class="form-label fw-semibold"
-                  >* Retired Office Name</label
-                >
-                <input
-                  type="text"
-                  [readonly]="isOnline"
-                  class="form-control"
-                  formControlName="pensionRetireOffice"
-                />
+                <label class="form-label fw-semibold">* Retired Office Name</label>
+                <input type="text" [readonly]="isOnline" class="form-control" formControlName="pensionRetireOffice" />
               </div>
 
               <div class="col-md-2">
-                <label class="form-label fw-semibold"
-                  >* Retired Date (BS)</label
-                >
+                <label class="form-label fw-semibold">* Retired Date (BS)</label>
                 <input
                   class="form-control"
                   [readonly]="isOnline"
                   formControlName="pensionRetireNep"
                   placeholder="yyyy-mm-dd"
+                  #retireDate
+                  (keydown)="utilsService.dateInput(retireDate, $event)"
+                  (blur)="utilsService.validateNepaliDate(retireDate)"
                 />
               </div>
 
@@ -266,6 +238,9 @@
                   formControlName="pensionDateNep"
                   [class.is-invalid]="isFieldInvalid('pensionDateNep')"
                   placeholder="yyyy-mm-dd"
+                  #psDate
+                  (keydown)="utilsService.dateInput(psDate, $event)"
+                  (blur)="utilsService.validateNepaliDate(psDate)"
                 />
               </div>
 
@@ -274,7 +249,11 @@
                 <input
                   class="form-control"
                   formControlName="pensionEndDateNep"
-                  [class.is-invalid]="isFieldInvalid('PEndDate')"
+                  [class.is-invalid]="isFieldInvalid('pensionEndDateNep')"
+                  placeholder="yyyy-mm-dd"
+                  #peDate
+                  (keydown)="utilsService.dateInput(peDate, $event)"
+                  (blur)="utilsService.validateNepaliDate(peDate)"
                 />
               </div>
             </div>
@@ -282,64 +261,37 @@
         </div>
         <!-- IDENTIFICATION information starts  -->
         <div class="card shadow border-0 mb-2">
-          <div class="card-header bg-light text-dark">
-            <i class="bi bi-card-checklist me-2"></i> Identification Details
-          </div>
+          <div class="card-header bg-light text-dark"><i class="bi bi-card-checklist me-2"></i> Identification Details</div>
           <div class="card-body">
             <div class="row g-2 mb-2">
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Sanket No.</label>
-                <input
-                  type="text"
-                  [readonly]="isOnline"
-                  class="form-control"
-                  formControlName="sanketNo"
-                />
+                <input type="text" [readonly]="isOnline" class="form-control" formControlName="sanketNo" />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Mobile No.</label>
-                <input
-                  type="tel"
-                  class="form-control"
-                  formControlName="pensionPhoneNo"
-                />
+                <input type="tel" class="form-control" formControlName="pensionPhoneNo" />
               </div>
 
               <div class="col-md-4">
                 <label class="form-label fw-semibold">* Email</label>
-                <input
-                  type="email"
-                  class="form-control"
-                  formControlName="pensionEmail"
-                />
+                <input type="email" class="form-control" formControlName="pensionEmail" />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">PAN No.</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  formControlName="panNumber"
-                />
+                <input type="text" class="form-control" formControlName="panNumber" />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">Citizenship No.</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  formControlName="citizenshipNo"
-                />
+                <input type="text" class="form-control" formControlName="citizenshipNo" />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* National ID</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  formControlName="nationalId"
-                />
+                <input type="text" class="form-control" formControlName="nationalId" />
               </div>
 
               <div class="col-md-2 d-flex align-items-end">
@@ -347,9 +299,7 @@
                   class="mt-4"
                   mat-raised-button
                   color="primary"
-                  [disabled]="
-                    !pensionerRegistrationForm.get('nationalId')?.value
-                  "
+                  [disabled]="!pensionerRegistrationForm.get('nationalId')?.value"
                 >
                   Verify NID
                 </button>
@@ -359,9 +309,7 @@
         </div>
         <!--BANK information starts  -->
         <div class="card shadow border-0 mb-2">
-          <div class="card-header bg-light text-dark">
-            <i class="bi bi-bank me-2"></i> Bank Information
-          </div>
+          <div class="card-header bg-light text-dark"><i class="bi bi-bank me-2"></i> Bank Information</div>
           <div class="card-body">
             <div class="row g-2 mb-2">
               <div class="col-md-6">
@@ -391,9 +339,7 @@
         </div>
         <!--CALCULATION information starts  -->
         <div class="card shadow border-0 mb-2">
-          <div class="card-header bg-light text-dark">
-            <i class="bi bi-calculator me-2"></i> Other additional informations
-          </div>
+          <div class="card-header bg-light text-dark"><i class="bi bi-calculator me-2"></i> Other additional informations</div>
           <div class="card-body">
             <div class="row g-2 mb-2">
               <div class="col-md-3">
@@ -430,29 +376,17 @@
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Increment %</label>
-                <input
-                  type="number"
-                  class="form-control"
-                  formControlName="pensionIncrementPercentage"
-                />
+                <input type="number" class="form-control" formControlName="pensionIncrementPercentage" />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Receive %</label>
-                <input
-                  type="number"
-                  class="form-control"
-                  formControlName="pensionReceivePercentage"
-                />
+                <input type="number" class="form-control" formControlName="pensionReceivePercentage" />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">Insurance Amount</label>
-                <input
-                  type="number"
-                  class="form-control"
-                  formControlName="insuranceAmount"
-                />
+                <input type="number" class="form-control" formControlName="insuranceAmount" />
               </div>
 
               <div class="col-md-2">
@@ -490,12 +424,7 @@
 
               <div class="col-6">
                 <label class="form-label fw-semibold">Remarks</label>
-                <textarea
-                  class="form-control"
-                  style="font-size: 13px"
-                  formControlName="pensionRemarks"
-                  rows="1"
-                ></textarea>
+                <textarea class="form-control" style="font-size: 13px" formControlName="pensionRemarks" rows="1"></textarea>
               </div>
 
               <div class="col-md-2">
@@ -586,11 +515,7 @@
         </div> -->
 
         <div class="d-grid gap-3 d-md-flex justify-content-md-end">
-          <button
-            type="button"
-            class="btn btn-outline-secondary px-4 me-md-2"
-            (click)="onCancel()"
-          >
+          <button type="button" class="btn btn-outline-secondary px-4 me-md-2" (click)="onCancel()">
             <i class="bi bi-x-circle me-2"></i>
             Cancel
           </button>
@@ -602,10 +527,7 @@
           >
             <i class="bi bi-check-circle me-2"></i>
             Save
-            <span
-              *ngIf="isSaving"
-              class="spinner-border spinner-border-sm ms-2"
-            ></span>
+            <span *ngIf="isSaving" class="spinner-border spinner-border-sm ms-2"></span>
           </button>
         </div>
       </form>

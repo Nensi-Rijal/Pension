@@ -9,9 +9,7 @@
       <div class="d-flex align-items-center">
         <i class="bi bi-people-fill me-3 icon-block"></i>
         <div>
-          <h6 class="card-title mb-1 mt-1 fw-bold">
-            पारिवारिक निवृत्तभरक दर्ता
-          </h6>
+          <h6 class="card-title mb-1 mt-1 fw-bold">पारिवारिक निवृत्तभरक दर्ता</h6>
         </div>
       </div>
     </div>
@@ -20,109 +18,63 @@
       <form [formGroup]="subPensionForm">
         <!-- Main Pensioner Basic Info -->
         <div class="car d mb-2 shadow border-0">
-          <div class="card-header bg-success text-light">
-            <i class="bi bi-card-text me-2"></i> Main Pensioner Information
-          </div>
-          <div class="card-body">
+          <div class="card-header bg-success text-light"><i class="bi bi-card-text me-2"></i> Main Pensioner Information</div>
+          <div class="card-body" *ngIf="pensionerInfo">
             <div class="row g-2">
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Main Pension ID</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  formControlName="pensionNo"
-                />
+                <input class="form-control" formControlName="pensionNo" readonly />
               </div>
-
-              <!-- personal information starts  -->
 
               <div class="col-md-4">
                 <label class="form-label fw-semibold">* Name Nep</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  formControlName="nameNep"
-                  [class.is-invalid]="isFieldInvalid('nameNep')"
-                />
+                <input class="form-control" readonly [value]="pensionerInfo.pension_name_nep" />
               </div>
 
               <div class="col-md-4">
                 <label class="form-label fw-semibold">* Name Eng</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  formControlName="nameEng"
-                  [class.is-invalid]="isFieldInvalid('nameEng')"
-                />
+                <input class="form-control" readonly [value]="pensionerInfo.pension_name_eng" />
               </div>
 
               <div class="col-md-2">
-                <label class="form-label fw-semibold"
-                  >* Pension Start Date</label
-                >
-                <input
-                  class="form-control"
-                  formControlName="pensionStartDate"
-                  [class.is-invalid]="isFieldInvalid('pensionStartDate')"
-                />
+                <label class="form-label fw-semibold">* Pension Start Date</label>
+                <input class="form-control" readonly [value]="pensionerInfo.pension_date_nep" />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Start Amount</label>
-                <input
-                  type="number"
-                  class="form-control"
-                  formControlName="startPensionAmount"
-                />
+                <input class="form-control" readonly [value]="pensionerInfo.pension_amount_per_month" />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Current Amount</label>
-                <input
-                  type="number"
-                  class="form-control"
-                  formControlName="currentPensionAmount"
-                />
+                <input class="form-control" readonly [value]="pensionerInfo.pension_amount_per_month" />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Payment Upto</label>
-                <input
-                  type="number"
-                  class="form-control"
-                  formControlName="paymentUpto"
-                />
+                <input class="form-control" readonly />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Bank Name</label>
-                <ng-select
-                  appendTo="body"
-                  [items]="mainBankList"
-                  bindLabel="name"
-                  bindValue="id"
-                  formControlName="bankName"
-                  (change)="onMainBankChange()"
-                ></ng-select>
+                <input class="form-control" readonly [value]="pensionerInfo.bank_name" />
               </div>
 
               <div class="col-md-4">
                 <label class="form-label fw-semibold">* Bank Branch</label>
-                <ng-select
-                  appendTo="body"
-                  [items]="bankBranchList"
-                  bindLabel="name"
-                  bindValue="code"
-                  formControlName="bankBranch"
-                ></ng-select>
+                <input class="form-control" readonly [value]="pensionerInfo.bank_branch_name" />
               </div>
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* Date of Death</label>
                 <input
-                  type="number"
                   class="form-control"
-                  formControlName="dateofDeath"
+                  formControlName="pensionDeathDateNep"
+                  placeholder="yyyy-mm-dd"
+                  #dod
+                  (keydown)="utilsService.dateInput(dod, $event)"
+                  (blur)="utilsService.validateNepaliDate(dod)"
                 />
               </div>
             </div>
@@ -132,28 +84,18 @@
 
         <!-- sub pensioner information start -->
         <div class="car d mb-2 shadow border-0">
-          <div class="card-header bg-primary text-light">
-            <i class="bi bi-card-text me-2"></i> Sub Pensioner Information
-          </div>
+          <div class="card-header bg-primary text-light"><i class="bi bi-card-text me-2"></i> Sub Pensioner Information</div>
 
           <div class="card shadow border-0 mb-4">
             <div class="card-body">
               <div class="row g-3 mb-3">
                 <div class="card shadow border-0 mb-2">
-                  <div class="card-header bg-light text-dark">
-                    <i class="bi bi-card-checklist me-2"></i> Pesonal
-                    Information
-                  </div>
+                  <div class="card-header bg-light text-dark"><i class="bi bi-card-checklist me-2"></i> Pesonal Information</div>
                   <div class="card-body">
                     <div class="row g-2 mb-2">
                       <div class="col-md-2">
-                        <label class="form-label fw-semibold"
-                          >* Sub Pension ID</label
-                        >
-                        <input
-                          class="form-control"
-                          formControlName="pensionSubPNo"
-                        />
+                        <label class="form-label fw-semibold">* Sub Pension ID</label>
+                        <input class="form-control" formControlName="pensionSubPNo" />
                       </div>
 
                       <div class="col-md-4">
@@ -163,9 +105,7 @@
                           class="form-control"
                           formControlName="pensionSubNameNep"
                           placeholder="नेपाली नाम"
-                          [class.is-invalid]="
-                            isFieldInvalid('pensionSubNameNep')
-                          "
+                          [class.is-invalid]="isFieldInvalid('pensionSubNameNep')"
                         />
                       </div>
 
@@ -176,30 +116,25 @@
                           class="form-control"
                           formControlName="pensionSubNameEng"
                           placeholder="English Name"
-                          [class.is-invalid]="
-                            isFieldInvalid('pensionSubNameEng')
-                          "
+                          [class.is-invalid]="isFieldInvalid('pensionSubNameEng')"
                         />
                       </div>
 
                       <div class="col-md-2">
-                        <label class="form-label fw-semibold"
-                          >* Date of Birth</label
-                        >
+                        <label class="form-label fw-semibold">* Date of Birth</label>
                         <input
                           class="form-control"
                           formControlName="pensionDobNep"
+                          placeholder="yyyy-mm-dd"
+                          #dob
+                          (keydown)="utilsService.dateInput(dob, $event)"
+                          (blur)="utilsService.validateNepaliDate(dob)"
                         />
                       </div>
 
                       <div class="col-md-4">
                         <label class="form-label fw-semibold">* Address</label>
-                        <input
-                          type="text"
-                          class="form-control"
-                          formControlName="pensionAddress"
-                          placeholder="Address"
-                        />
+                        <input type="text" class="form-control" formControlName="pensionAddress" placeholder="Address" />
                       </div>
 
                       <div class="col-md-2">
@@ -225,9 +160,7 @@
                       </div>
 
                       <div class="col-md-4">
-                        <label class="form-label fw-semibold"
-                          >* Pension Scheme</label
-                        >
+                        <label class="form-label fw-semibold">* Pension Scheme</label>
                         <ng-select
                           appendTo="body"
                           [items]="subPensionerSchemeList"
@@ -238,23 +171,27 @@
                       </div>
 
                       <div class="col-md-2">
-                        <label class="form-label fw-semibold"
-                          >* Pension Start Date</label
-                        >
+                        <label class="form-label fw-semibold">* Pension Start Date</label>
                         <input
                           class="form-control"
                           formControlName="pensionDateNep"
                           [class.is-invalid]="isFieldInvalid('pensionDateNep')"
+                          placeholder="yyyy-mm-dd"
+                          #psDate
+                          (keydown)="utilsService.dateInput(psDate, $event)"
+                          (blur)="utilsService.validateNepaliDate(psDate)"
                         />
                       </div>
 
                       <div class="col-md-2">
-                        <label class="form-label fw-semibold"
-                          >Pension End Date</label
-                        >
+                        <label class="form-label fw-semibold">Pension End Date</label>
                         <input
                           class="form-control"
                           formControlName="pensionEndDateNep"
+                          placeholder="yyyy-mm-dd"
+                          #peDate
+                          (keydown)="utilsService.dateInput(peDate, $event)"
+                          (blur)="utilsService.validateNepaliDate(peDate)"
                         />
                       </div>
                     </div>
@@ -263,68 +200,37 @@
                 <!-- IDENTIFICATION information starts  -->
                 <div class="card shadow border-0 mb-2">
                   <div class="card-header bg-light text-dark">
-                    <i class="bi bi-card-checklist me-2"></i> Identification
-                    Details
+                    <i class="bi bi-card-checklist me-2"></i> Identification Details
                   </div>
                   <div class="card-body">
                     <div class="row g-2 mb-2">
                       <div class="col-md-3">
-                        <label class="form-label fw-semibold"
-                          >* Mobile No.</label
-                        >
-                        <input
-                          type="tel"
-                          class="form-control"
-                          formControlName="pensionPhoneNo"
-                        />
+                        <label class="form-label fw-semibold">* Mobile No.</label>
+                        <input type="tel" class="form-control" formControlName="pensionPhoneNo" />
                       </div>
 
                       <div class="col-md-4">
                         <label class="form-label fw-semibold">* Email</label>
-                        <input
-                          type="email"
-                          class="form-control"
-                          formControlName="pensionEmail"
-                        />
+                        <input type="email" class="form-control" formControlName="pensionEmail" />
                       </div>
 
                       <div class="col-md-3">
                         <label class="form-label fw-semibold">PAN No.</label>
-                        <input
-                          type="text"
-                          class="form-control"
-                          formControlName="panNumber"
-                        />
+                        <input type="text" class="form-control" formControlName="panNumber" />
                       </div>
 
                       <div class="col-md-2">
-                        <label class="form-label fw-semibold"
-                          >Citizenship No.</label
-                        >
-                        <input
-                          type="text"
-                          class="form-control"
-                          formControlName="citizenshipNo"
-                        />
+                        <label class="form-label fw-semibold">Citizenship No.</label>
+                        <input type="text" class="form-control" formControlName="citizenshipNo" />
                       </div>
 
                       <div class="col-md-2">
-                        <label class="form-label fw-semibold"
-                          >* National ID</label
-                        >
-                        <input
-                          type="text"
-                          class="form-control"
-                          formControlName="nationalId"
-                        />
+                        <label class="form-label fw-semibold">* National ID</label>
+                        <input type="text" class="form-control" formControlName="nationalId" />
                       </div>
 
                       <div class="col-md-2 d-flex align-items-end">
-                        <button
-                          mat-raised-button
-                          color="primary"
-                          [disabled]="!subPensionForm.get('nationalId')?.value"
-                        >
+                        <button mat-raised-button color="primary" [disabled]="!subPensionForm.get('nationalId')?.value">
                           Verify NID
                         </button>
                       </div>
@@ -335,15 +241,12 @@
                 <!--CALCULATION information starts  -->
                 <div class="card shadow border-0 mb-2">
                   <div class="card-header bg-light text-dark">
-                    <i class="bi bi-calculator me-2"></i> Other additional
-                    informations
+                    <i class="bi bi-calculator me-2"></i> Other additional informations
                   </div>
                   <div class="card-body">
                     <div class="row g-2 mb-2">
                       <div class="col-md-3">
-                        <label class="form-label fw-semibold"
-                          >* Other Type</label
-                        >
+                        <label class="form-label fw-semibold">* Other Type</label>
                         <ng-select
                           appendTo="body"
                           [items]="otherTypeList"
@@ -354,9 +257,7 @@
                       </div>
 
                       <div class="col-md-3">
-                        <label class="form-label fw-semibold"
-                          >* Festival Month</label
-                        >
+                        <label class="form-label fw-semibold">* Festival Month</label>
                         <ng-select
                           appendTo="body"
                           [items]="festivalMonthList"
@@ -367,9 +268,7 @@
                       </div>
 
                       <div class="col-md-2">
-                        <label class="form-label fw-semibold"
-                          >* is Increment ?</label
-                        >
+                        <label class="form-label fw-semibold">* is Increment ?</label>
                         <ng-select
                           appendTo="body"
                           [items]="isIncrementList"
@@ -380,42 +279,22 @@
                       </div>
 
                       <div class="col-md-2">
-                        <label class="form-label fw-semibold"
-                          >* Increment %</label
-                        >
-                        <input
-                          type="number"
-                          class="form-control"
-                          formControlName="pensionIncrementPercentage"
-                        />
+                        <label class="form-label fw-semibold">* Increment %</label>
+                        <input type="number" class="form-control" formControlName="pensionIncrementPercentage" />
                       </div>
 
                       <div class="col-md-2">
-                        <label class="form-label fw-semibold"
-                          >* Receive %</label
-                        >
-                        <input
-                          type="number"
-                          class="form-control"
-                          formControlName="pensionReceivePercentage"
-                        />
+                        <label class="form-label fw-semibold">* Receive %</label>
+                        <input type="number" class="form-control" formControlName="pensionReceivePercentage" />
                       </div>
 
                       <div class="col-md-2">
-                        <label class="form-label fw-semibold"
-                          >Insurance Amount</label
-                        >
-                        <input
-                          type="number"
-                          class="form-control"
-                          formControlName="insuranceAmount"
-                        />
+                        <label class="form-label fw-semibold">Insurance Amount</label>
+                        <input type="number" class="form-control" formControlName="insuranceAmount" />
                       </div>
 
                       <div class="col-md-2">
-                        <label class="form-label fw-semibold"
-                          >* Marital Status</label
-                        >
+                        <label class="form-label fw-semibold">* Marital Status</label>
                         <ng-select
                           appendTo="body"
                           [items]="maritalStatusList"
@@ -426,9 +305,7 @@
                       </div>
 
                       <div class="col-md-2">
-                        <label class="form-label fw-semibold"
-                          >* Presence Mode</label
-                        >
+                        <label class="form-label fw-semibold">* Presence Mode</label>
                         <ng-select
                           appendTo="body"
                           [items]="presenceModes"
@@ -439,9 +316,7 @@
                       </div>
 
                       <div class="col-md-2">
-                        <label class="form-label fw-semibold"
-                          >* Message Medium</label
-                        >
+                        <label class="form-label fw-semibold">* Message Medium</label>
                         <ng-select
                           appendTo="body"
                           [items]="messageMediums"

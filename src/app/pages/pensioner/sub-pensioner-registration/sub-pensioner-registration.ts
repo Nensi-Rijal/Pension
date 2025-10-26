@@ -20,6 +20,7 @@ import { PensionerRegistrationService } from '../../../_services/pensioner-regis
 export class SubPensionerRegistration implements OnInit {
   subPensionForm!: FormGroup;
   isLoading = false;
+  pensionerInfo: any;
 
   uploadedFiles: File[] = [];
   isDragOver = false;
@@ -86,7 +87,7 @@ export class SubPensionerRegistration implements OnInit {
     private pensionerSchemeService: PensionerSchemeService,
     private commonService: CommonService,
     private officeService: OfficeService,
-    private utilsService: UtilsService
+    public utilsService: UtilsService,
   ) {
     this.initializeForm();
   }
@@ -98,6 +99,7 @@ export class SubPensionerRegistration implements OnInit {
 
   private initializeForm(): void {
     this.subPensionForm = this.fb.group({
+      pensionDeathDateNep: ['', Validators.required], // for main-pensioner
       pensionNo: ['', Validators.required],
       pensionSubPNo: ['', Validators.required],
       pensionSubPensioner: [1, Validators.required],
@@ -112,7 +114,7 @@ export class SubPensionerRegistration implements OnInit {
       pensionEndDateNep: [''],
       pensionPhoneNo: ['', Validators.required],
       pensionEmail: ['', [Validators.required, Validators.email]],
-      panNo: [''],
+      panNumber: [''],
       citizenshipNo: [''],
       nationalId: ['', Validators.required],
       otherTypeCode: ['6', Validators.required],
@@ -143,6 +145,7 @@ export class SubPensionerRegistration implements OnInit {
       const idParam = params.get('pensionId');
       if (idParam) {
         this.subPensionForm.get('pensionNo')?.setValue(idParam);
+        this.getMainPensionerInfo(idParam);
       } else {
         this.utilsService.openSnackBar('PensionNo is missing');
       }
@@ -159,20 +162,27 @@ export class SubPensionerRegistration implements OnInit {
       this.commonService.getActivePensionerRelation(),
       this.pensionerSchemeService.getActiveSummaries(),
     ]).subscribe({
-      next: ([
-        pensionerTypeData,
-        genderData,
-        mainBankData,
-        otherTypeData,
-        relationData,
-        schemeData,
-      ]) => {
+      next: ([pensionerTypeData, genderData, mainBankData, otherTypeData, relationData, schemeData]) => {
         this.pensionerTypeList = pensionerTypeData;
         this.genderList = genderData;
         this.mainBankList = mainBankData;
         this.otherTypeList = otherTypeData;
         this.relationList = relationData;
         this.subPensionerSchemeList = schemeData;
+        this.isLoading = false;
+      },
+    });
+  }
+
+  private getMainPensionerInfo(pensionId: string) {
+    this.isLoading = true;
+    this.pensionerRegistrationService.getMainPensionerByPensionId(pensionId).subscribe({
+      next: (data) => {
+        this.pensionerInfo = data[0];
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
         this.isLoading = false;
       },
     });
@@ -208,19 +218,17 @@ export class SubPensionerRegistration implements OnInit {
 
   saveSubPensioner() {
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .saveSubPensioner(this.subPensionForm.value)
-      .subscribe({
-        next: (data) => {
-          this.utilsService.openSnackBar(data.message);
-          this.isLoading = false;
-          this.router.navigate(['/sub-pensioners-registration']);
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.saveSubPensioner(this.subPensionForm.value).subscribe({
+      next: (data) => {
+        this.utilsService.openSnackBar(data.message);
+        this.isLoading = false;
+        this.router.navigate(['/sub-pensioners-registration']);
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   onCancel(): void {
@@ -265,8 +273,7 @@ export class SubPensionerRegistration implements OnInit {
       ];
       if (allowedTypes.includes(file.type)) {
         const exists = this.uploadedFiles.some(
-          (existingFile) =>
-            existingFile.name === file.name && existingFile.size === file.size
+          (existingFile) => existingFile.name === file.name && existingFile.size === file.size,
         );
         if (!exists) this.uploadedFiles.push(file);
       } else alert(`File type not allowed: ${file.name}`);

@@ -1,13 +1,6 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  ReactiveFormsModule,
-  FormsModule,
-  FormBuilder,
-  FormGroup,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { SharedModule } from '../../../shared/shared-module';
 import { PensionerRegistrationService } from '../../../_services/pensioner-registration.service';
 import { CommonService } from '../../../_services/common.service';
@@ -116,7 +109,7 @@ export class MainPensionerRegistration implements OnInit {
     private pensionerPostService: PensionerPostService,
     private pensionerSchemeService: PensionerSchemeService,
     private officeService: OfficeService,
-    private utilsService: UtilsService
+    public utilsService: UtilsService
   ) {
     this.initializeForm();
   }

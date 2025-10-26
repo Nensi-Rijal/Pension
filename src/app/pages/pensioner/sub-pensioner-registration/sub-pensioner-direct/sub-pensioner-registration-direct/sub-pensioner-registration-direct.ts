@@ -88,8 +88,8 @@ export class SubPensionerRegistrationDirect implements OnInit {
     private pensionerLevelService: PensionerLevelService,
     private commonService: CommonService,
     private officeService: OfficeService,
-    private utilsService: UtilsService,
-    private pensionerPostService: PensionerPostService
+    public utilsService: UtilsService,
+    private pensionerPostService: PensionerPostService,
   ) {
     this.initializeForm();
   }
@@ -125,10 +125,7 @@ export class SubPensionerRegistrationDirect implements OnInit {
       pensionEndDateNep: [''],
 
       sanketNo: [''],
-      pensionPhoneNo: [
-        '',
-        [Validators.required, Validators.pattern(/^9[87]\d{8}$/)],
-      ],
+      pensionPhoneNo: ['', [Validators.required, Validators.pattern(/^9[87]\d{8}$/)]],
       pensionEmail: ['', [Validators.required, Validators.email]],
       panNumber: [''],
       citizenshipNo: [''],
@@ -178,13 +175,7 @@ export class SubPensionerRegistrationDirect implements OnInit {
       this.commonService.getActivePensionerOtherTypes(),
       this.commonService.getActivePensionerRelation(),
     ]).subscribe({
-      next: ([
-        pensionerTypeData,
-        genderData,
-        mainBankData,
-        otherTypeData,
-        relationData,
-      ]) => {
+      next: ([pensionerTypeData, genderData, mainBankData, otherTypeData, relationData]) => {
         this.pensionerTypeList = pensionerTypeData;
         this.genderList = genderData;
         this.mainBankList = mainBankData;
@@ -204,15 +195,9 @@ export class SubPensionerRegistrationDirect implements OnInit {
       festivalMonth: this.subPensionFormDirect.get('festivalMonth')?.value,
       isIncrement: this.subPensionFormDirect.get('isIncrement')?.value,
       insuranceAmount: this.subPensionFormDirect.get('insuranceAmount')?.value,
-      pensionIncrementPercentage: this.subPensionFormDirect.get(
-        'pensionIncrementPercentage'
-      )?.value,
-      pensionReceivePercentage: this.subPensionFormDirect.get(
-        'pensionReceivePercentage'
-      )?.value,
-      pensionMaritalStatus: this.subPensionFormDirect.get(
-        'pensionMaritalStatus'
-      )?.value,
+      pensionIncrementPercentage: this.subPensionFormDirect.get('pensionIncrementPercentage')?.value,
+      pensionReceivePercentage: this.subPensionFormDirect.get('pensionReceivePercentage')?.value,
+      pensionMaritalStatus: this.subPensionFormDirect.get('pensionMaritalStatus')?.value,
       pensionStatus: this.subPensionFormDirect.get('pensionStatus')?.value,
     });
     this.pensionerCategoryList = [];
@@ -249,9 +234,7 @@ export class SubPensionerRegistrationDirect implements OnInit {
   }
 
   loadPensionerPost() {
-    const category = this.subPensionFormDirect.get(
-      'pensionCategoryCode'
-    )?.value;
+    const category = this.subPensionFormDirect.get('pensionCategoryCode')?.value;
     const level = this.subPensionFormDirect.get('pensionLevelCode')?.value;
     if (!category || !level) return;
 
@@ -262,18 +245,16 @@ export class SubPensionerRegistrationDirect implements OnInit {
 
   private getPensionerPostByCategoryAndLevel(category: string, level: string) {
     this.isLoading = true;
-    this.pensionerPostService
-      .getActiveSummariesByCategoryAndLevel(category, level)
-      .subscribe({
-        next: (data) => {
-          this.pensionerPostList = data;
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerPostService.getActiveSummariesByCategoryAndLevel(category, level).subscribe({
+      next: (data) => {
+        this.pensionerPostList = data;
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   searchWithPIDNumber() {
@@ -330,19 +311,17 @@ export class SubPensionerRegistrationDirect implements OnInit {
 
   saveSubPensioner() {
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .saveSubPensioner(this.subPensionFormDirect.value)
-      .subscribe({
-        next: (data) => {
-          this.utilsService.openSnackBar(data.message);
-          this.isLoading = false;
-          this.router.navigate(['/sub-pensioner-list-direct']);
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.saveSubPensioner(this.subPensionFormDirect.value).subscribe({
+      next: (data) => {
+        this.utilsService.openSnackBar(data.message);
+        this.isLoading = false;
+        this.router.navigate(['/sub-pensioner-list-direct']);
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   onCancel(): void {
@@ -387,8 +366,7 @@ export class SubPensionerRegistrationDirect implements OnInit {
       ];
       if (allowedTypes.includes(file.type)) {
         const exists = this.uploadedFiles.some(
-          (existingFile) =>
-            existingFile.name === file.name && existingFile.size === file.size
+          (existingFile) => existingFile.name === file.name && existingFile.size === file.size,
         );
         if (!exists) this.uploadedFiles.push(file);
       } else alert(`File type not allowed: ${file.name}`);

@@ -11,6 +11,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { AuthService } from '../../_services/auth.service';
 import { Role } from '../../_services/interfaces';
 import { debounce, debounceTime, distinctUntilChanged } from 'rxjs';
+import { UtilsService } from '../../_services/utils.service';
 
 @Component({
   selector: 'app-login',
@@ -40,6 +41,7 @@ export class LoginComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
+    private utilsService: UtilsService,
     private router: Router
   ) {}
 
@@ -92,10 +94,9 @@ export class LoginComponent implements OnInit {
           this.router.navigate(['/dashboard']);
         }
       },
-      error: (error) => {
+      error: (err) => {
         this.isLoading = false;
-        this.loginError =
-          error.error?.message || 'Login failed. Please try again.';
+        this.utilsService.handleError(err);
       },
     });
   }
@@ -125,10 +126,9 @@ export class LoginComponent implements OnInit {
           this.otpError = 'OTP verification failed';
         }
       },
-      error: (error) => {
+      error: (err) => {
         this.isLoading = false;
-        this.otpError =
-          error.error?.message || 'OTP verification failed. Please try again.';
+        this.utilsService.handleError(err);
       },
     });
   }
@@ -158,14 +158,20 @@ export class LoginComponent implements OnInit {
   }
 
   private getRoles(roleData: { username: string; password: string }): void {
+    this.isLoading = true;
     this.authService.getLoggedUserRoles(roleData).subscribe({
       next: (roles) => {
         this.roles = roles;
         if (roles.length > 0) {
           this.loginForm.get('roleId')?.enable();
         }
+        this.isLoading = false;
       },
-      error: () => (this.error = 'Failed to fetch roles'),
+      error: (err) => {
+        this.roles = [];
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
     });
   }
 
