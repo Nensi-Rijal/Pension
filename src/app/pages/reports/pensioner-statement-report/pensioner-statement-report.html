@@ -8,9 +8,7 @@
       <div class="d-flex align-items-center">
         <i class="bi bi bi-arrow-right-circle-fill me-3 icon-block"></i>
         <div>
-          <h6 class="card-title mb-1 mt-1 fw-bold">
-            Pensioner Statement Report
-          </h6>
+          <h6 class="card-title mb-1 mt-1 fw-bold">Pensioner Statement Report</h6>
         </div>
       </div>
     </div>
@@ -20,18 +18,19 @@
           <label>Pensioner</label>
           <ng-select></ng-select>
         </div>
+
         <div class="col-3">
           <label>Date From</label>
           <input class="form-control" />
         </div>
+
         <div class="col-3">
           <label>Date To</label>
           <input class="form-control" />
         </div>
+
         <div class="col-3">
-          <button class="mt-4" mat-raised-button color="primary">
-            Preview
-          </button>
+          <button class="mt-4" mat-raised-button color="primary" (click)="loadReport()">Preview</button>
         </div>
       </div>
     </div>

@@ -179,6 +179,10 @@ export class SubPensionerRegistration implements OnInit {
     this.pensionerRegistrationService.getMainPensionerByPensionId(pensionId).subscribe({
       next: (data) => {
         this.pensionerInfo = data[0];
+        if (this.pensionerInfo.pension_death_date_nep) {
+          this.subPensionForm.get('pensionDeathDateNep')?.setValue(this.pensionerInfo.pension_death_date_nep);
+          this.subPensionForm.get('pensionDateNep')?.setValue(this.pensionerInfo.pension_death_date_nep);
+        }
         this.isLoading = false;
       },
       error: (err) => {

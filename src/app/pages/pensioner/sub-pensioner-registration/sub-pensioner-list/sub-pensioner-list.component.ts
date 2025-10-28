@@ -28,16 +28,7 @@ export class SubPensionerListComponent {
 
   dataSourceSub = new MatTableDataSource<any>();
   dataSourceMain = new MatTableDataSource<any>();
-  tableColumnNames = [
-    'sn',
-    'subPensionId',
-    'subNameNep',
-    'subNameEng',
-    'scheme',
-    'status',
-    'stage',
-    'action',
-  ];
+  tableColumnNames = ['sn', 'subPensionId', 'subNameNep', 'subNameEng', 'scheme', 'status', 'stage', 'action'];
   tableColumnNamesMain = [
     'sn',
     'pensionId',
@@ -60,7 +51,7 @@ export class SubPensionerListComponent {
     private liveAnnouncer: LiveAnnouncer,
     private pensionerRegistrationService: PensionerRegistrationService,
     private utilsService: UtilsService,
-    private router: Router
+    private router: Router,
   ) {
     this.searchForm = this.fb.group({ pensionId: ['', Validators.required] });
   }
@@ -92,34 +83,30 @@ export class SubPensionerListComponent {
 
   private getMainPensionerInfo(pensionId: string) {
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .getMainPensionerByPensionId(pensionId)
-      .subscribe({
-        next: (data) => {
-          this.dataSourceMain = new MatTableDataSource<any>(data);
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.getMainPensionerByPensionId(pensionId).subscribe({
+      next: (data) => {
+        this.dataSourceMain = new MatTableDataSource<any>(data);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   private getAllSubPensionersByPensionId(pensionId: string) {
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .getSubPensionersByPensionNo(pensionId)
-      .subscribe({
-        next: (data) => {
-          this.dataSourceSub = new MatTableDataSource<any>(data);
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.isLoading = false;
-          this.utilsService.handleError(err);
-        },
-      });
+    this.pensionerRegistrationService.getSubPensionersByPensionNo(pensionId).subscribe({
+      next: (data) => {
+        this.dataSourceSub = new MatTableDataSource<any>(data);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.utilsService.handleError(err);
+      },
+    });
   }
 
   addNewPension() {
@@ -127,6 +114,10 @@ export class SubPensionerListComponent {
     if (!pensionId || !this.dataSourceMain) return;
 
     this.router.navigate([`/add-sub-pensioners/${pensionId}`]);
+  }
+
+  openVoucherCalculationPage(subPno: string) {
+    this.router.navigate([`/voucher-calculation/${subPno}`]);
   }
 
   openEdit(id: number) {}

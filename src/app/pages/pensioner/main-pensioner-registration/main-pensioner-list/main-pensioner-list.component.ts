@@ -41,7 +41,7 @@ export class MainPensionerListComponent {
     private liveAnnouncer: LiveAnnouncer,
     private mainPensionerService: PensionerRegistrationService,
     private utilsService: UtilsService,
-    private router: Router
+    private router: Router,
   ) {}
 
   applyFilter(input: HTMLInputElement) {
@@ -77,6 +77,10 @@ export class MainPensionerListComponent {
 
   addNewPension() {
     this.router.navigate(['/add-main-pensioners']);
+  }
+
+  openVoucherCalculationPage(subPno: string) {
+    this.router.navigate([`/voucher-calculation/${subPno}`]);
   }
 
   openEdit(id: number) {}

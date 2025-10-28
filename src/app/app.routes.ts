@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { authGuard } from './_guards/auth.guard';
 import { Home } from './home/home';
 import { RoleMenuMapping } from './pages/system/role-menu-mapping/role-menu-mapping';
-import { UserListComponent } from './pages/user/user-list/user-list.component';
 
 import { PensionerLevelList } from './pages/system/pensioner-level/pensioner-level-list/pensioner-level-list';
 import { PensionerPostList } from './pages/system/pensioner-post/pensioner-post-list/pensioner-post-list';
@@ -23,7 +22,6 @@ import { NidAndOtherUpdate } from './pages/other/nid-and-other-update/nid-and-ot
 import { BankAccountUpdate } from './pages/other/bank-account-update/bank-account-update';
 import { VoucherCalculationList } from './pages/pensioner/Voucher-calculation/voucher-calculation-list/voucher-calculation-list';
 import { DuesPayment } from './pages/system/dues-payment/dues-payment';
-import { MonthlyPensionGeneration } from './pages/system/monthly-pension-generation/monthly-pension-generation';
 import { TaxCalculation } from './pages/system/tax-calculation/tax-calculation';
 import { PensionerStatementReport } from './pages/reports/pensioner-statement-report/pensioner-statement-report';
 import { MonthlyPaymentReport } from './pages/reports/monthly-payment-report/monthly-payment-report';
@@ -35,6 +33,8 @@ import { DtcoCalculationReport } from './pages/reports/dtco-calculation-report/d
 import { PaymentDuesReport } from './pages/reports/payment-dues-report/payment-dues-report';
 import { UnapprovedListReport } from './pages/reports/unapproved-list-report/unapproved-list-report';
 import { AddVoucherCalculation } from './pages/pensioner/Voucher-calculation/add-voucher-calculation/add-voucher-calculation';
+import { MonthlyPaymentList } from './pages/system/monthly-pension-generation/monthly-payment-list/monthly-payment-list';
+import { MonthlyPensionGeneration } from './pages/system/monthly-pension-generation/monthly-pension-generation';
 
 export const routes: Routes = [
   {
@@ -44,8 +44,7 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    loadComponent: () =>
-      import('./auth/login/login').then((m) => m.LoginComponent),
+    loadComponent: () => import('./auth/login/login').then((m) => m.LoginComponent),
   },
 
   {
@@ -55,77 +54,68 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
-        loadComponent: () =>
-          import('./home/dashboard/dashboard').then((m) => m.Dashboard),
+        loadComponent: () => import('./home/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
         path: 'users',
-        loadComponent: () =>
-          import('./pages/user/user-list/user-list.component').then(
-            (m) => m.UserListComponent
-          ),
+        loadComponent: () => import('./pages/user/user-list/user-list.component').then((m) => m.UserListComponent),
       },
       {
         path: 'district-list',
-        loadComponent: () =>
-          import('./pages/system/offices/district-list/district-list').then(
-            (m) => m.DistrictList
-          ),
+        loadComponent: () => import('./pages/system/offices/district-list/district-list').then((m) => m.DistrictList),
       },
 
       {
         path: 'pensioner-type',
         loadComponent: () =>
-          import(
-            './pages/system/pensioner-type/pensioner-type-list/pensioner-type-list'
-          ).then((m) => m.PensionerTypeList),
+          import('./pages/system/pensioner-type/pensioner-type-list/pensioner-type-list').then((m) => m.PensionerTypeList),
       },
 
       {
         path: 'pensioner-other-type',
         loadComponent: () =>
-          import(
-            './pages/system/pensioner-other-type/pensioner-other-type-list/pensioner-other-type-list'
-          ).then((m) => m.PensionerOtherTypeList),
+          import('./pages/system/pensioner-other-type/pensioner-other-type-list/pensioner-other-type-list').then(
+            (m) => m.PensionerOtherTypeList,
+          ),
       },
 
       {
         path: 'pensioner-relation',
         loadComponent: () =>
-          import(
-            './pages/system/pensioner-relation/pensioner-relation-list/pensioner-relation-list'
-          ).then((m) => m.PensionerRelationList),
+          import('./pages/system/pensioner-relation/pensioner-relation-list/pensioner-relation-list').then(
+            (m) => m.PensionerRelationList,
+          ),
       },
 
       {
         path: 'pensioner-status',
         loadComponent: () =>
-          import(
-            './pages/system/pensioner-status/pensioner-status-list/pensioner-status-list'
-          ).then((m) => m.PensionerStatusList),
+          import('./pages/system/pensioner-status/pensioner-status-list/pensioner-status-list').then(
+            (m) => m.PensionerStatusList,
+          ),
       },
       {
         path: 'pension-calculation-type',
         loadComponent: () =>
-          import(
-            './pages/system/pension-calculation-type/pension-calculation-type-list/pension-calculation-type-list'
-          ).then((m) => m.PensionCalculationTypeList),
+          import('./pages/system/pension-calculation-type/pension-calculation-type-list/pension-calculation-type-list').then(
+            (m) => m.PensionCalculationTypeList,
+          ),
       },
 
       {
         path: 'pensioner-category',
         loadComponent: () =>
-          import(
-            './pages/system/pensioner-category/pensioner-category-list/pensioner-category-list'
-          ).then((m) => m.PensionerCategoryList),
+          import('./pages/system/pensioner-category/pensioner-category-list/pensioner-category-list').then(
+            (m) => m.PensionerCategoryList,
+          ),
       },
 
       {
         path: 'pension-increment',
         loadComponent: () =>
-          import(
-            './pages/system/pension-increment/pension-increment-list/pension-increment-list'
-          ).then((m) => m.PensionIncrementList),
+          import('./pages/system/pension-increment/pension-increment-list/pension-increment-list').then(
+            (m) => m.PensionIncrementList,
+          ),
       },
 
       { path: 'role-menu-mapping', component: RoleMenuMapping },
@@ -134,7 +124,9 @@ export const routes: Routes = [
       { path: 'pensioner-posts', component: PensionerPostList },
       { path: 'pensioner-schemes', component: PensionerSchemeList },
       { path: 'pension-payment', component: DuesPayment },
+      { path: 'monthly-pension', component: MonthlyPaymentList },
       { path: 'monthly-pension-generate', component: MonthlyPensionGeneration },
+      { path: 'monthly-pension-generate/:id', component: MonthlyPensionGeneration },
       { path: 'tax-calculation', component: TaxCalculation },
       // ------------------------------------------------------------------
       // Main & Sub Pensioner Setup
@@ -170,6 +162,11 @@ export const routes: Routes = [
         component: VertualPresenceRegister,
       },
       { path: 'voucher-calculation', component: VoucherCalculationList },
+      { path: 'voucher-calculation/:pensionId', component: VoucherCalculationList },
+      {
+        path: 'add-voucher-calculation/:pensionId',
+        component: AddVoucherCalculation,
+      },
       { path: 'pensioner-presence-update', component: PensionerPresenceLive },
       { path: 'nid-update', component: NidAndOtherUpdate },
       { path: 'bank-account-update', component: BankAccountUpdate },
@@ -184,10 +181,6 @@ export const routes: Routes = [
       { path: 'dtco-calculation-list', component: DtcoCalculationReport },
       { path: 'payment-dues-list', component: PaymentDuesReport },
       { path: 'unapproved-list', component: UnapprovedListReport },
-      {
-        path: 'add-voucher-calculation/:pensionId',
-        component: AddVoucherCalculation,
-      },
     ],
   },
   {

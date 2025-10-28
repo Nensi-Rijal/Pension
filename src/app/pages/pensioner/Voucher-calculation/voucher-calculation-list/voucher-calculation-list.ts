@@ -4,7 +4,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSort, Sort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { defaultDialogConfig } from '../../../../_configs/default_dialog_config';
 import { PensionerRegistrationService } from '../../../../_services/pensioner-registration.service';
 import { UtilsService } from '../../../../_services/utils.service';
@@ -27,15 +27,7 @@ export class VoucherCalculationList {
 
   dataSourceSub = new MatTableDataSource<any>();
   dataSourceMain = new MatTableDataSource<any>();
-  tableColumnNames = [
-    'sn',
-    'id',
-    'calculationDate',
-    'pensionId',
-    'status',
-    'stage',
-    'action',
-  ];
+  tableColumnNames = ['sn', 'id', 'calculationDate', 'pensionId', 'status', 'stage', 'action'];
   tableColumnNamesMain = [
     'sn',
     'pensionId',
@@ -54,12 +46,13 @@ export class VoucherCalculationList {
   sort: MatSort = new MatSort();
 
   constructor(
+    private route: ActivatedRoute,
     private dialog: MatDialog,
     private fb: FormBuilder,
     private liveAnnouncer: LiveAnnouncer,
     private pensionerRegistrationService: PensionerRegistrationService,
     private utilsService: UtilsService,
-    private router: Router
+    private router: Router,
   ) {
     this.searchForm = this.fb.group({ subPNo: ['', Validators.required] });
   }
@@ -77,7 +70,19 @@ export class VoucherCalculationList {
     }
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.processRouteParameters();
+  }
+
+  private processRouteParameters() {
+    this.route.paramMap.subscribe((params) => {
+      const idParam = params.get('pensionId');
+      if (idParam) {
+        this.searchForm.get('subPNo')?.setValue(idParam);
+        this.getDataForPensionId();
+      }
+    });
+  }
 
   getDataForPensionId() {
     this.dataSourceMain = new MatTableDataSource<any>();
@@ -91,18 +96,16 @@ export class VoucherCalculationList {
 
   private getPensionerInfoBySubPNo(subPNo: string) {
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .getPensionerInfoBySubPNo(subPNo)
-      .subscribe({
-        next: (data) => {
-          this.dataSourceMain = new MatTableDataSource<any>(data);
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.getPensionerInfoBySubPNo(subPNo).subscribe({
+      next: (data) => {
+        this.dataSourceMain = new MatTableDataSource<any>(data);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   private getPensionerBankAccounts() {
@@ -110,18 +113,16 @@ export class VoucherCalculationList {
     if (!subPNo) return;
 
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .getPensionerBankAccounts(subPNo)
-      .subscribe({
-        next: (data) => {
-          this.dataSourceSub = new MatTableDataSource<any>(data);
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.getPensionerBankAccounts(subPNo).subscribe({
+      next: (data) => {
+        this.dataSourceSub = new MatTableDataSource<any>(data);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   loadPage(subPNo: string) {
@@ -134,35 +135,17 @@ export class VoucherCalculationList {
     this.editId = id;
     this.titleText = 'Update Voucher Calculation';
     this.isEdit = true;
-    this.showDialogAdd(
-      this.editId,
-      this.titleText,
-      this.isEdit,
-      subPNo,
-      nameNep
-    );
+    this.showDialogAdd(this.editId, this.titleText, this.isEdit, subPNo, nameNep);
   }
 
   openSaveDialog(subPNo: string, nameNep: string): void {
     this.editId = '';
     this.titleText = 'New Voucher Calculations';
     this.isEdit = false;
-    this.showDialogAdd(
-      this.editId,
-      this.titleText,
-      this.isEdit,
-      subPNo,
-      nameNep
-    );
+    this.showDialogAdd(this.editId, this.titleText, this.isEdit, subPNo, nameNep);
   }
 
-  showDialogAdd(
-    id: string,
-    titleText: String,
-    isEdit: boolean,
-    subPNo: string,
-    nameNep: string
-  ): void {
+  showDialogAdd(id: string, titleText: String, isEdit: boolean, subPNo: string, nameNep: string): void {
     const dialogRef = this.dialog.open(AddVoucherCalculation, {
       ...defaultDialogConfig,
       width: '60vw',

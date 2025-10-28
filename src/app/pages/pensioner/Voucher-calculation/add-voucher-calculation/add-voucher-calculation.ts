@@ -52,7 +52,7 @@ export class AddVoucherCalculation {
     private voucherService: VoucherService,
     private schemeService: PensionerSchemeService,
     private pensionerRegistrationService: PensionerRegistrationService,
-    private utilsService: UtilsService
+    private utilsService: UtilsService,
   ) {
     this.entryForm = this.fb.group({
       id: [''],
@@ -92,9 +92,7 @@ export class AddVoucherCalculation {
     forkJoin([
       this.commonService.getActivePensionCalculationType(),
       this.schemeService.getActiveSummaries(),
-      this.commonService.getMonthlyLastDate(
-        sessionStorage.getItem('CURRENT_DATE_NEP')!
-      ),
+      this.commonService.getMonthlyLastDate(sessionStorage.getItem('CURRENT_DATE_NEP')!),
     ]).subscribe({
       next: ([calculationTypeData, schemeData, dateData]) => {
         this.calculationTypes = calculationTypeData;
@@ -112,21 +110,18 @@ export class AddVoucherCalculation {
 
   private getPensionerInfoBySubPNo(subPNo: string) {
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .getPensionerInfoBySubPNo(subPNo)
-      .subscribe({
-        next: (data) => {
-          this.pensionerInfo = data[0];
-          this.entryForm
-            .get('pensionAmount')
-            ?.setValue(this.pensionerInfo.pension_amount_per_month);
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.getPensionerInfoBySubPNo(subPNo).subscribe({
+      next: (data) => {
+        this.pensionerInfo = data[0];
+        this.entryForm.get('pensionAmount')?.setValue(this.pensionerInfo.pension_amount_per_month);
+        this.entryForm.get('startDate')?.setValue(this.pensionerInfo.pension_date_nep);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   // private getById() {

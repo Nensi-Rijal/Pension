@@ -24,16 +24,7 @@ export class SubPensionerListDirect {
 
   dataSourceSub = new MatTableDataSource<any>();
   dataSourceMain = new MatTableDataSource<any>();
-  tableColumnNames = [
-    'sn',
-    'subPensionId',
-    'subNameNep',
-    'subNameEng',
-    'scheme',
-    'status',
-    'stage',
-    'action',
-  ];
+  tableColumnNames = ['sn', 'subPensionId', 'subNameNep', 'subNameEng', 'scheme', 'status', 'stage', 'action'];
   tableColumnNamesMain = [
     'sn',
     'pensionId',
@@ -56,7 +47,7 @@ export class SubPensionerListDirect {
     private liveAnnouncer: LiveAnnouncer,
     private pensionerRegistrationService: PensionerRegistrationService,
     private utilsService: UtilsService,
-    private router: Router
+    private router: Router,
   ) {
     this.searchForm = this.fb.group({ pensionId: ['', Validators.required] });
   }
@@ -87,19 +78,17 @@ export class SubPensionerListDirect {
 
   private getMainPensionerInfo(pensionId: string) {
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .getDirectSubPensioner(pensionId)
-      .subscribe({
-        next: (data) => {
-          this.dataSourceMain = new MatTableDataSource<any>(data);
-          this.dataSourceSub = new MatTableDataSource<any>(data);
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.getDirectSubPensioner(pensionId).subscribe({
+      next: (data) => {
+        this.dataSourceMain = new MatTableDataSource<any>(data);
+        this.dataSourceSub = new MatTableDataSource<any>(data);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   addNewPension() {
@@ -107,6 +96,10 @@ export class SubPensionerListDirect {
     if (!this.dataSourceMain) return;
 
     this.router.navigate([`/sub-pensioner-registration-direct`]);
+  }
+
+  openVoucherCalculationPage(subPno: string) {
+    this.router.navigate([`/voucher-calculation/${subPno}`]);
   }
 
   openEdit(id: number) {}

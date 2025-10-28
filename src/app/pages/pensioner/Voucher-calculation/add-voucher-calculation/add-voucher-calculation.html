@@ -16,21 +16,19 @@
   <div class="card-body">
     <form [formGroup]="entryForm">
       <div class="row">
-        <div class="col-6">
+        <div class="col-4">
           <label>Pension Id</label>
-          <input
-            class="form-control-plaintext"
-            formControlName="pensionSubPNo"
-            readonly
-          />
+          <input class="form-control-plaintext" formControlName="pensionSubPNo" readonly />
         </div>
 
-        <div class="col-6">
+        <div class="col-4">
           <label>Pensioner Name</label>
-          <input
-            class="form-control-plaintext"
-            [value]="pensionerInfo.name_nep"
-          />
+          <input class="form-control-plaintext" [value]="pensionerInfo.name_nep" />
+        </div>
+
+        <div class="col-4">
+          <label>Post</label>
+          <input class="form-control-plaintext" [value]="pensionerInfo.post_name_nep" />
         </div>
       </div>
 
@@ -79,27 +77,17 @@
 
         <div class="col-md-1">
           <label class="form-label fw-semibold">Amount</label>
-          <input
-            type="number"
-            class="form-control"
-            formControlName="pensionAmount"
-          />
+          <input type="number" class="form-control" formControlName="pensionAmount" />
         </div>
 
         <div class="col-md-1">
-          <mat-checkbox class="mt-4" formControlName="continue"
-            >Continue</mat-checkbox
-          >
+          <mat-checkbox class="mt-4" formControlName="continue">Continue</mat-checkbox>
         </div>
       </div>
 
       <!-- =================== Action Buttons ==================== -->
       <div class="d-grid gap-3 d-md-flex justify-content-md-end">
-        <button
-          type="button"
-          class="btn btn-outline-secondary px-4 me-md-2"
-          (click)="onReset()"
-        >
+        <button type="button" class="btn btn-outline-secondary px-4 me-md-2" (click)="onReset()">
           <i class="bi bi-arrow-clockwise me-2"></i>
           Reset
         </button>
@@ -112,10 +100,7 @@
         >
           <i class="bi bi-calculator me-2"></i>
           Calculate
-          <span
-            *ngIf="isCalculating"
-            class="spinner-border spinner-border-sm ms-2"
-          ></span>
+          <span *ngIf="isCalculating" class="spinner-border spinner-border-sm ms-2"></span>
         </button>
       </div>
     </form>
@@ -130,10 +115,7 @@
     </div>
 
     <!-- Transaction Table -->
-    <div
-      *ngIf="pensionerInfo && transactionData.length > 0"
-      class="table-responsive mb-4"
-    >
+    <div *ngIf="pensionerInfo && transactionData.length > 0" class="table-responsive mb-4">
       <table class="table table-striped table-hover">
         <thead class="table-primary">
           <tr>
@@ -155,33 +137,19 @@
             <td>{{ transaction.endDate }}</td>
 
             <td>
-              {{
-                transaction.receivableAmount
-                  | currency : "NPR " : "symbol" : "1.0-0"
-              }}
+              {{ transaction.receivableAmount | currency: "NPR " : "symbol" : "1.0-0" }}
             </td>
 
             <td>
-              {{
-                transaction.receiveAmount
-                  | currency : "NPR " : "symbol" : "1.0-0"
-              }}
+              {{ transaction.receiveAmount | currency: "NPR " : "symbol" : "1.0-0" }}
             </td>
 
-            <td
-              [class.text-danger]="transaction.difference < 0"
-              [class.text-success]="transaction.difference > 0"
-            >
-              {{
-                transaction.difference | currency : "NPR " : "symbol" : "1.0-0"
-              }}
+            <td [class.text-danger]="transaction.difference < 0" [class.text-success]="transaction.difference > 0">
+              {{ transaction.difference | currency: "NPR " : "symbol" : "1.0-0" }}
             </td>
 
             <td>
-              {{
-                transaction.totalDifference
-                  | currency : "NPR " : "symbol" : "1.0-0"
-              }}
+              {{ transaction.totalDifference | currency: "NPR " : "symbol" : "1.0-0" }}
             </td>
 
             <td>{{ transaction.increment }}</td>
@@ -215,75 +183,43 @@
     <div *ngIf="pensionerInfo" class="row g-3 mb-3">
       <div class="col-md-6">
         <label class="form-label fw-semibold">Calculation From Date</label>
-        <input
-          type="date"
-          class="form-control"
-          formControlName="calculationFromDate"
-        />
+        <input type="date" class="form-control" formControlName="calculationFromDate" />
       </div>
       <div class="col-md-6">
         <label class="form-label fw-semibold">Calculation To Date</label>
-        <input
-          type="date"
-          class="form-control"
-          formControlName="calculationToDate"
-        />
+        <input type="date" class="form-control" formControlName="calculationToDate" />
       </div>
     </div>
 
     <div *ngIf="pensionerInfo" class="row g-3 mb-3">
       <div class="col-md-6">
         <label class="form-label fw-semibold">New Pension Start Date</label>
-        <input
-          type="date"
-          class="form-control"
-          formControlName="newPensionStartDate"
-        />
+        <input type="date" class="form-control" formControlName="newPensionStartDate" />
       </div>
       <div class="col-md-6">
         <label class="form-label fw-semibold">New Pension End Date</label>
-        <input
-          type="date"
-          class="form-control"
-          formControlName="newPensionEndDate"
-        />
+        <input type="date" class="form-control" formControlName="newPensionEndDate" />
       </div>
     </div>
 
     <div *ngIf="pensionerInfo" class="row g-3 mb-3">
       <div class="col-md-6">
         <label class="form-label fw-semibold">New Pension Amount</label>
-        <input
-          type="number"
-          class="form-control"
-          formControlName="newPensionAmount"
-        />
+        <input type="number" class="form-control" formControlName="newPensionAmount" />
       </div>
       <div class="col-md-6">
         <div class="row g-2">
           <div class="col-4">
             <label class="form-label fw-semibold">60</label>
-            <input
-              type="number"
-              class="form-control"
-              formControlName="age60Amount"
-            />
+            <input type="number" class="form-control" formControlName="age60Amount" />
           </div>
           <div class="col-4">
             <label class="form-label fw-semibold">75</label>
-            <input
-              type="number"
-              class="form-control"
-              formControlName="age75Amount"
-            />
+            <input type="number" class="form-control" formControlName="age75Amount" />
           </div>
           <div class="col-4">
             <label class="form-label fw-semibold">85</label>
-            <input
-              type="number"
-              class="form-control"
-              formControlName="age85Amount"
-            />
+            <input type="number" class="form-control" formControlName="age85Amount" />
           </div>
         </div>
       </div>
@@ -293,32 +229,15 @@
     <div *ngIf="pensionerInfo" class="row g-3 mb-3">
       <div class="col-md-4">
         <label class="form-label fw-semibold">Calculation Amount</label>
-        <input
-          type="number"
-          class="form-control bg-light"
-          [value]="calculatedAmounts.calculationAmount"
-          readonly
-        />
+        <input type="number" class="form-control bg-light" [value]="calculatedAmounts.calculationAmount" readonly />
       </div>
       <div class="col-md-4">
-        <label class="form-label fw-semibold"
-          >Total Adjustment Amt (- deduction)</label
-        >
-        <input
-          type="number"
-          class="form-control bg-light"
-          [value]="calculatedAmounts.totalAdjustmentAmt"
-          readonly
-        />
+        <label class="form-label fw-semibold">Total Adjustment Amt (- deduction)</label>
+        <input type="number" class="form-control bg-light" [value]="calculatedAmounts.totalAdjustmentAmt" readonly />
       </div>
       <div class="col-md-4">
         <label class="form-label fw-semibold">Total Payment Amt</label>
-        <input
-          type="number"
-          class="form-control bg-light"
-          [value]="calculatedAmounts.totalPaymentAmt"
-          readonly
-        />
+        <input type="number" class="form-control bg-light" [value]="calculatedAmounts.totalPaymentAmt" readonly />
       </div>
     </div>
 
@@ -329,47 +248,26 @@
       </div>
       <div class="col-md-4">
         <label class="form-label fw-semibold">Statement Date</label>
-        <input
-          type="date"
-          class="form-control"
-          formControlName="statementDate"
-        />
+        <input type="date" class="form-control" formControlName="statementDate" />
       </div>
       <div class="col-md-4">
         <label class="form-label fw-semibold">Statement Amount</label>
-        <input
-          type="number"
-          class="form-control bg-light"
-          [value]="calculatedAmounts.statementAmount"
-          readonly
-        />
+        <input type="number" class="form-control bg-light" [value]="calculatedAmounts.statementAmount" readonly />
       </div>
     </div>
 
     <div *ngIf="pensionerInfo" class="row g-3 mb-4">
       <div class="col-md-3">
         <label class="form-label fw-semibold">Transfer To Govt. Adj.</label>
-        <input
-          type="number"
-          class="form-control"
-          formControlName="transferToGovtAdj"
-        />
+        <input type="number" class="form-control" formControlName="transferToGovtAdj" />
       </div>
       <div class="col-md-3">
         <label class="form-label fw-semibold">Payment from bank A/c</label>
-        <input
-          type="number"
-          class="form-control"
-          formControlName="paymentFromBankAc"
-        />
+        <input type="number" class="form-control" formControlName="paymentFromBankAc" />
       </div>
       <div class="col-md-3">
         <label class="form-label fw-semibold">Additional pay Amount</label>
-        <input
-          type="number"
-          class="form-control"
-          formControlName="additionalPayAmount"
-        />
+        <input type="number" class="form-control" formControlName="additionalPayAmount" />
       </div>
     </div>
 
@@ -386,12 +284,7 @@
     <div *ngIf="pensionerInfo" class="row g-3 mb-3">
       <div class="col-md-6">
         <label class="form-label fw-semibold">Nominee</label>
-        <input
-          type="text"
-          class="form-control"
-          formControlName="nominee"
-          placeholder="Enter nominee name"
-        />
+        <input type="text" class="form-control" formControlName="nominee" placeholder="Enter nominee name" />
       </div>
       <div class="col-md-6">
         <label class="form-label fw-semibold">New Scheme</label>
@@ -405,12 +298,7 @@
     <div *ngIf="pensionerInfo" class="row g-3 mb-4">
       <div class="col-12">
         <label class="form-label fw-semibold">Remarks</label>
-        <textarea
-          class="form-control"
-          formControlName="remarks"
-          rows="2"
-          placeholder="Enter remarks"
-        ></textarea>
+        <textarea class="form-control" formControlName="remarks" rows="2" placeholder="Enter remarks"></textarea>
       </div>
     </div>
 
@@ -422,10 +310,7 @@
       <div class="alert alert-success mt-4">
         <strong>Calculation Complete:</strong> Voucher ID:
         {{ calculationResult.voucherId }}
-        <button
-          class="btn btn-sm btn-outline-primary ms-3"
-          (click)="onDownloadStatement()"
-        >
+        <button class="btn btn-sm btn-outline-primary ms-3" (click)="onDownloadStatement()">
           <i class="bi bi-download"></i> Download PDF
         </button>
       </div>
@@ -440,27 +325,27 @@
         </thead>
         <tbody>
           <tr *ngFor="let row of calculationResult.table">
-            <td>{{ row.fromDate | date : "yyyy-MM-dd" }}</td>
-            <td>{{ row.toDate | date : "yyyy-MM-dd" }}</td>
+            <td>{{ row.fromDate | date: "yyyy-MM-dd" }}</td>
+            <td>{{ row.toDate | date: "yyyy-MM-dd" }}</td>
             <td>{{ row.days }}</td>
-            <td>{{ row.amount | number : "1.0-2" }}</td>
+            <td>{{ row.amount | number: "1.0-2" }}</td>
           </tr>
         </tbody>
         <tfoot>
           <tr>
             <td colspan="3"><b>Total</b></td>
             <td>
-              <b>{{ calculationResult.total | number : "1.0-2" }}</b>
+              <b>{{ calculationResult.total | number: "1.0-2" }}</b>
             </td>
           </tr>
           <tr>
             <td colspan="3">Tax</td>
-            <td>{{ calculationResult.tax | number : "1.0-2" }}</td>
+            <td>{{ calculationResult.tax | number: "1.0-2" }}</td>
           </tr>
           <tr>
             <td colspan="3">Net Payment</td>
             <td>
-              {{ calculationResult.netPayment | number : "1.0-2" }}
+              {{ calculationResult.netPayment | number: "1.0-2" }}
             </td>
           </tr>
         </tfoot>
