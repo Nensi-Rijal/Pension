@@ -10,6 +10,7 @@ import { PensionerRegistrationService } from '../../../../_services/pensioner-re
 import { UtilsService } from '../../../../_services/utils.service';
 import { SharedModule } from '../../../../shared/shared-module';
 import { AddVoucherCalculation } from '../add-voucher-calculation/add-voucher-calculation';
+import { VoucherService } from '../../../../_services/voucher.service';
 
 @Component({
   selector: 'app-voucher-calculation-list',
@@ -27,7 +28,7 @@ export class VoucherCalculationList {
 
   dataSourceSub = new MatTableDataSource<any>();
   dataSourceMain = new MatTableDataSource<any>();
-  tableColumnNames = ['sn', 'id', 'calculationDate', 'pensionId', 'status', 'stage', 'action'];
+  tableColumnNames = ['sn', 'pensionId', 'calculationType', 'startDate', 'endDate', 'status', 'stage', 'action'];
   tableColumnNamesMain = [
     'sn',
     'pensionId',
@@ -51,6 +52,7 @@ export class VoucherCalculationList {
     private fb: FormBuilder,
     private liveAnnouncer: LiveAnnouncer,
     private pensionerRegistrationService: PensionerRegistrationService,
+    private voucherService: VoucherService,
     private utilsService: UtilsService,
     private router: Router,
   ) {
@@ -91,7 +93,7 @@ export class VoucherCalculationList {
     if (!pensionId) return;
 
     this.getPensionerInfoBySubPNo(pensionId);
-    this.getPensionerBankAccounts();
+    this.getVoucherTransactionsForPensioner();
   }
 
   private getPensionerInfoBySubPNo(subPNo: string) {
@@ -108,12 +110,12 @@ export class VoucherCalculationList {
     });
   }
 
-  private getPensionerBankAccounts() {
+  private getVoucherTransactionsForPensioner() {
     const subPNo = this.searchForm.get('subPNo')?.value;
     if (!subPNo) return;
 
     this.isLoading = true;
-    this.pensionerRegistrationService.getPensionerBankAccounts(subPNo).subscribe({
+    this.voucherService.getTransactionsForPensioner(subPNo).subscribe({
       next: (data) => {
         this.dataSourceSub = new MatTableDataSource<any>(data);
         this.isLoading = false;
@@ -160,7 +162,7 @@ export class VoucherCalculationList {
 
     dialogRef.afterClosed().subscribe((result) => {
       if (result == 'Save') {
-        this.getPensionerBankAccounts();
+        this.getVoucherTransactionsForPensioner();
       }
     });
   }

@@ -2,6 +2,7 @@
   <mat-spinner *ngIf="isLoading"></mat-spinner>
   <span class="loading-text">Loading...</span>
 </div>
+
 <div class="container-fluid p-0">
   <div class="card shadow-lg border-0">
     <div class="card-header card-bg text-white py-2">
@@ -299,7 +300,8 @@
                   class="mt-4"
                   mat-raised-button
                   color="primary"
-                  [disabled]="!pensionerRegistrationForm.get('nationalId')?.value"
+                  [disabled]="isLoading || !pensionerRegistrationForm.get('nationalId')?.value"
+                  (click)="verifyNid()"
                 >
                   Verify NID
                 </button>
@@ -527,7 +529,6 @@
           >
             <i class="bi bi-check-circle me-2"></i>
             Save
-            <span *ngIf="isSaving" class="spinner-border spinner-border-sm ms-2"></span>
           </button>
         </div>
       </form>

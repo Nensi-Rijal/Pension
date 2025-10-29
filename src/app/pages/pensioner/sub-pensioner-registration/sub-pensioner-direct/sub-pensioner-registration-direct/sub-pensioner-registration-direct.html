@@ -317,7 +317,12 @@
                       </div>
 
                       <div class="col-md-2 d-flex align-items-end">
-                        <button mat-raised-button color="primary" [disabled]="!subPensionFormDirect.get('nationalId')?.value">
+                        <button
+                          mat-raised-button
+                          color="primary"
+                          [disabled]="isLoading || !subPensionFormDirect.get('nationalId')?.value"
+                          (click)="verifyNid()"
+                        >
                           Verify NID
                         </button>
                       </div>

@@ -13,26 +13,42 @@
       </div>
     </div>
     <div class="card-body">
-      <div class="row">
-        <div class="col-3">
-          <label>Pensioner</label>
-          <ng-select></ng-select>
-        </div>
+      <form [formGroup]="reportForm">
+        <div class="row">
+          <div class="col-3">
+            <label>Pensioner</label>
+            <ng-select
+              appendTo="body"
+              [items]="pensionerList"
+              bindLabel="name"
+              bindValue="pension_subpno"
+              formControlName="pensionSubPNo"
+            ></ng-select>
+          </div>
 
-        <div class="col-3">
-          <label>Date From</label>
-          <input class="form-control" />
-        </div>
+          <div class="col-3">
+            <label>Date From</label>
+            <input class="form-control" />
+          </div>
 
-        <div class="col-3">
-          <label>Date To</label>
-          <input class="form-control" />
-        </div>
+          <div class="col-3">
+            <label>Date To</label>
+            <input class="form-control" />
+          </div>
 
-        <div class="col-3">
-          <button class="mt-4" mat-raised-button color="primary" (click)="loadReport()">Preview</button>
+          <div class="col-3">
+            <button
+              class="mt-4"
+              mat-raised-button
+              color="primary"
+              [disabled]="isLoading || !reportForm.valid"
+              (click)="loadReport()"
+            >
+              Preview
+            </button>
+          </div>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 </div>

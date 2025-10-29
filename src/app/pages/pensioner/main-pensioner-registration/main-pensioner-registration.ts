@@ -10,6 +10,7 @@ import { PensionerPostService } from '../../../_services/pensioner-post.service'
 import { forkJoin } from 'rxjs';
 import { OfficeService } from '../../../_services/offices.service';
 import { PensionerSchemeService } from '../../../_services/pensioner-scheme.service';
+import { NidService } from '../../../_services/nid.service';
 
 interface District {
   code: string;
@@ -34,17 +35,7 @@ interface Branch {
   styleUrl: './main-pensioner-registration.css',
 })
 export class MainPensionerRegistration implements OnInit {
-  currentStep = 1;
-  totalSteps = 9;
   pensionerRegistrationForm!: FormGroup;
-  availableDistricts: District[] = [];
-  availableBanks: Bank[] = [];
-  availableBranches: Branch[] = [];
-  uploadedFiles: File[] = [];
-  isDragOver = false;
-  isSaving = false;
-  isGeneratingVoucher = false;
-  isProcessing = false;
   isLoading = false;
   isOnline = false;
 
@@ -109,7 +100,8 @@ export class MainPensionerRegistration implements OnInit {
     private pensionerPostService: PensionerPostService,
     private pensionerSchemeService: PensionerSchemeService,
     private officeService: OfficeService,
-    public utilsService: UtilsService
+    private nidService: NidService,
+    public utilsService: UtilsService,
   ) {
     this.initializeForm();
   }
@@ -146,10 +138,7 @@ export class MainPensionerRegistration implements OnInit {
       pensionEndDateNep: [''],
 
       sanketNo: [''],
-      pensionPhoneNo: [
-        '',
-        [Validators.required, Validators.pattern(/^\d{10}$/)],
-      ],
+      pensionPhoneNo: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
       pensionEmail: ['', [Validators.required, Validators.email]],
       panNumber: [''],
       citizenshipNo: [''],
@@ -203,13 +192,7 @@ export class MainPensionerRegistration implements OnInit {
       this.officeService.getMainBanks(),
       this.commonService.getActivePensionerOtherTypes(),
     ]).subscribe({
-      next: ([
-        pensionerTypeData,
-        provinceData,
-        genderData,
-        mainBankData,
-        otherTypeData,
-      ]) => {
+      next: ([pensionerTypeData, provinceData, genderData, mainBankData, otherTypeData]) => {
         this.pensionerTypeList = pensionerTypeData;
         this.provinceList = provinceData;
         this.genderList = genderData;
@@ -224,22 +207,14 @@ export class MainPensionerRegistration implements OnInit {
     const type = this.pensionerRegistrationForm.get('pensionTypeCode')?.value;
     if (!type) return;
     this.pensionerRegistrationForm.reset({
-      pensionTypeCode:
-        this.pensionerRegistrationForm.get('pensionTypeCode')?.value,
+      pensionTypeCode: this.pensionerRegistrationForm.get('pensionTypeCode')?.value,
       otherTypeCode: this.pensionerRegistrationForm.get('otherTypeCode')?.value,
       festivalMonth: this.pensionerRegistrationForm.get('festivalMonth')?.value,
       isIncrement: this.pensionerRegistrationForm.get('isIncrement')?.value,
-      insuranceAmount:
-        this.pensionerRegistrationForm.get('insuranceAmount')?.value,
-      pensionIncrementPercentage: this.pensionerRegistrationForm.get(
-        'pensionIncrementPercentage'
-      )?.value,
-      pensionReceivePercentage: this.pensionerRegistrationForm.get(
-        'pensionReceivePercentage'
-      )?.value,
-      pensionMaritalStatus: this.pensionerRegistrationForm.get(
-        'pensionMaritalStatus'
-      )?.value,
+      insuranceAmount: this.pensionerRegistrationForm.get('insuranceAmount')?.value,
+      pensionIncrementPercentage: this.pensionerRegistrationForm.get('pensionIncrementPercentage')?.value,
+      pensionReceivePercentage: this.pensionerRegistrationForm.get('pensionReceivePercentage')?.value,
+      pensionMaritalStatus: this.pensionerRegistrationForm.get('pensionMaritalStatus')?.value,
       pensionStatus: this.pensionerRegistrationForm.get('pensionStatus')?.value,
     });
     this.pensionerCategoryList = [];
@@ -276,9 +251,7 @@ export class MainPensionerRegistration implements OnInit {
   }
 
   loadPensionerPost() {
-    const category = this.pensionerRegistrationForm.get(
-      'pensionCategoryCode'
-    )?.value;
+    const category = this.pensionerRegistrationForm.get('pensionCategoryCode')?.value;
     const level = this.pensionerRegistrationForm.get('pensionLevelCode')?.value;
     if (!category || !level) return;
 
@@ -289,23 +262,20 @@ export class MainPensionerRegistration implements OnInit {
 
   private getPensionerPostByCategoryAndLevel(category: string, level: string) {
     this.isLoading = true;
-    this.pensionerPostService
-      .getActiveSummariesByCategoryAndLevel(category, level)
-      .subscribe({
-        next: (data) => {
-          this.pensionerPostList = data;
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerPostService.getActiveSummariesByCategoryAndLevel(category, level).subscribe({
+      next: (data) => {
+        this.pensionerPostList = data;
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   onProvinceChange() {
-    const province =
-      this.pensionerRegistrationForm.get('pensionProvince')?.value;
+    const province = this.pensionerRegistrationForm.get('pensionProvince')?.value;
     if (!province) return;
 
     this.districtList = [];
@@ -330,8 +300,7 @@ export class MainPensionerRegistration implements OnInit {
   }
 
   onDistrictChange() {
-    const district =
-      this.pensionerRegistrationForm.get('pensionDistrict')?.value;
+    const district = this.pensionerRegistrationForm.get('pensionDistrict')?.value;
     if (!district) return;
 
     this.palikaList = [];
@@ -386,15 +355,10 @@ export class MainPensionerRegistration implements OnInit {
         const patchedData = { ...data };
 
         if (data.pensionRetireNep) {
-          patchedData.pensionRetireNep = this.cleanDateOnly(
-            data.pensionRetireNep
-          );
+          patchedData.pensionRetireNep = this.cleanDateOnly(data.pensionRetireNep);
         }
 
-        this.utilsService.patchFormValues(
-          this.pensionerRegistrationForm,
-          patchedData
-        );
+        this.utilsService.patchFormValues(this.pensionerRegistrationForm, patchedData);
         this.isLoading = false;
       },
       error: (err) => {
@@ -421,68 +385,22 @@ export class MainPensionerRegistration implements OnInit {
     });
   }
 
-  // File upload methods (unchanged from your template)
-  onDragOver(event: DragEvent): void {
-    event.preventDefault();
-    this.isDragOver = true;
-  }
-  onDragLeave(event: DragEvent): void {
-    event.preventDefault();
-    this.isDragOver = false;
-  }
-  onDrop(event: DragEvent): void {
-    event.preventDefault();
-    this.isDragOver = false;
-    const files = event.dataTransfer?.files;
-    if (files) this.handleFiles(files);
-  }
+  verifyNid() {
+    const nid = this.pensionerRegistrationForm.get('nationalId')?.value;
+    if (!nid) return;
 
-  triggerFileInput(): void {
-    const fileInput = document.getElementById('fileInput') as HTMLInputElement;
-    fileInput.click();
-  }
-
-  onFileSelect(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files) this.handleFiles(input.files);
-  }
-  private handleFiles(files: FileList): void {
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const allowedTypes = [
-        'application/pdf',
-        'image/jpeg',
-        'image/jpg',
-        'image/png',
-        'application/msword',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      ];
-      if (allowedTypes.includes(file.type)) {
-        const exists = this.uploadedFiles.some(
-          (existingFile) =>
-            existingFile.name === file.name && existingFile.size === file.size
-        );
-        if (!exists) this.uploadedFiles.push(file);
-      } else alert(`File type not allowed: ${file.name}`);
-    }
-  }
-
-  removeFile(index: number): void {
-    this.uploadedFiles.splice(index, 1);
-  }
-
-  formatFileSize(bytes: number): string {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024,
-      sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  }
-
-  // --- Dynamic bank branch load ---
-  onBankChange(): void {
-    const bankCode =
-      this.pensionerRegistrationForm.get('pensionBankCode')?.value;
+    this.isLoading = true;
+    this.nidService.verifyNin(nid).subscribe({
+      next: (data) => {
+        if (data.valid) this.utilsService.openSnackBar('Valid NIN');
+        else this.utilsService.openSnackBar('Invalid NIN');
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   isFieldInvalid(fieldName: string): boolean {
@@ -492,89 +410,20 @@ export class MainPensionerRegistration implements OnInit {
 
   saveMainPensioner() {
     this.isLoading = true;
-    this.mainPensionerService
-      .saveMainPensioner(this.pensionerRegistrationForm.value)
-      .subscribe({
-        next: (data) => {
-          this.utilsService.openSnackBar(data.message);
-          this.isLoading = false;
-          this.router.navigate(['/main-pensioners-registration']);
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.mainPensionerService.saveMainPensioner(this.pensionerRegistrationForm.value).subscribe({
+      next: (data) => {
+        this.utilsService.openSnackBar(data.message);
+        this.isLoading = false;
+        this.router.navigate(['main-pensioners-registration']);
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
-
-  // onSubmit(): void {
-  //   if (this.pensionerRegistrationForm.invalid) return;
-  //   this.isSaving = true;
-  //   this.isProcessing = true;
-
-  //   const formFields = this.pensionerRegistrationForm.value;
-  //   const formData = new FormData();
-  //   Object.entries(formFields).forEach(([key, value]) => {
-  //     if (value !== undefined && value !== null)
-  //       formData.append(key, value as any);
-  //   });
-  //   this.uploadedFiles.forEach((file) => formData.append('documents', file));
-
-  //   this.mainPensionerService.saveMainPensioner(formData).subscribe({
-  //     next: () => {
-  //       this.isSaving = false;
-  //       this.isProcessing = false;
-  //       alert('Pensioner registered successfully!');
-  //       this.router.navigate(['/dashboard']);
-  //     },
-  //     error: (err) => {
-  //       this.isSaving = false;
-  //       this.isProcessing = false;
-  //       alert('Registration failed: ' + (err.error?.message || err.message));
-  //     },
-  //   });
-  // }
-
-  // onGenerateVoucher(): void {
-  //   const pensionId = this.pensionerRegistrationForm.get('pensionId')?.value;
-  //   if (!pensionId) {
-  //     alert('Pension ID required');
-  //     return;
-  //   }
-  //   this.isGeneratingVoucher = true;
-  //   this.isProcessing = true;
-  //   this.pensionerService.downloadVoucher(pensionId).subscribe({
-  //     next: (blob) => {
-  //       const url = window.URL.createObjectURL(blob);
-  //       const a = document.createElement('a');
-  //       a.href = url;
-  //       a.download = `voucher-${pensionId}.pdf`;
-  //       a.click();
-  //       window.URL.revokeObjectURL(url);
-  //       this.isGeneratingVoucher = false;
-  //       this.isProcessing = false;
-  //     },
-  //     error: () => {
-  //       this.isGeneratingVoucher = false;
-  //       this.isProcessing = false;
-  //       alert('Voucher download failed');
-  //     },
-  //   });
-  // }
 
   onCancel(): void {
-    this.router.navigate(['/dashboard']);
-  }
-
-  nextStep() {
-    if (this.currentStep < this.totalSteps) {
-      this.currentStep++;
-    }
-  }
-
-  prevStep() {
-    if (this.currentStep > 1) {
-      this.currentStep--;
-    }
+    this.router.navigate(['main-pensioners-registration']);
   }
 }

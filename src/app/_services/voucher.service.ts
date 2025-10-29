@@ -32,6 +32,14 @@ export class VoucherService {
 
   constructor(private http: HttpClient) {}
 
+  getTransactionsForPensioner(subPNo: string) {
+    return this.http.get<any>(this.baseUrl + `/by-pensioner?subPNo=${subPNo}`);
+  }
+
+  saveTransaction(data: any) {
+    return this.http.post<any>(this.baseUrl + `/save`, data);
+  }
+
   calculateVoucher(payload: any) {
     return this.http.post<any>(`${this.baseUrl}/pension-calculation`, payload);
   }
@@ -47,11 +55,8 @@ export class VoucherService {
   }
 
   getVoucherStatementPdf(voucherId: string): Observable<Blob> {
-    return this.http.get(
-      `/api/vouchers/${encodeURIComponent(voucherId)}/statement/pdf`,
-      {
-        responseType: 'blob',
-      }
-    );
+    return this.http.get(`/api/vouchers/${encodeURIComponent(voucherId)}/statement/pdf`, {
+      responseType: 'blob',
+    });
   }
 }

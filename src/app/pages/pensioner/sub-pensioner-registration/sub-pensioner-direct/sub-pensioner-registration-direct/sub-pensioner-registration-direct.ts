@@ -10,6 +10,7 @@ import { PensionerSchemeService } from '../../../../../_services/pensioner-schem
 import { UtilsService } from '../../../../../_services/utils.service';
 import { SharedModule } from '../../../../../shared/shared-module';
 import { PensionerRegistrationService } from '../../../../../_services/pensioner-registration.service';
+import { NidService } from '../../../../../_services/nid.service';
 
 @Component({
   selector: 'app-sub-pensioner-registration-direct',
@@ -20,9 +21,6 @@ import { PensionerRegistrationService } from '../../../../../_services/pensioner
 export class SubPensionerRegistrationDirect implements OnInit {
   subPensionFormDirect!: FormGroup;
   isLoading = false;
-
-  uploadedFiles: File[] = [];
-  isDragOver = false;
 
   pensionerTypeList: any[] = [];
   pensionerCategoryList: any[] = [];
@@ -88,6 +86,7 @@ export class SubPensionerRegistrationDirect implements OnInit {
     private pensionerLevelService: PensionerLevelService,
     private commonService: CommonService,
     private officeService: OfficeService,
+    private nidService: NidService,
     public utilsService: UtilsService,
     private pensionerPostService: PensionerPostService,
   ) {
@@ -304,6 +303,24 @@ export class SubPensionerRegistrationDirect implements OnInit {
     });
   }
 
+  verifyNid() {
+    const nid = this.subPensionFormDirect.get('nationalId')?.value;
+    if (!nid) return;
+
+    this.isLoading = true;
+    this.nidService.verifyNin(nid).subscribe({
+      next: (data) => {
+        if (data.valid) this.utilsService.openSnackBar('Valid NIN');
+        else this.utilsService.openSnackBar('Invalid NIN');
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
+  }
+
   isFieldInvalid(fieldName: string): boolean {
     const control = this.subPensionFormDirect.get(fieldName);
     return !!(control && control.invalid && (control.dirty || control.touched));
@@ -326,62 +343,5 @@ export class SubPensionerRegistrationDirect implements OnInit {
 
   onCancel(): void {
     this.router.navigate(['/sub-pensioner-list-direct']);
-  }
-
-  // File upload methods (unchanged from your template)
-  onDragOver(event: DragEvent): void {
-    event.preventDefault();
-    this.isDragOver = true;
-  }
-  onDragLeave(event: DragEvent): void {
-    event.preventDefault();
-    this.isDragOver = false;
-  }
-  onDrop(event: DragEvent): void {
-    event.preventDefault();
-    this.isDragOver = false;
-    const files = event.dataTransfer?.files;
-    if (files) this.handleFiles(files);
-  }
-
-  triggerFileInput(): void {
-    const fileInput = document.getElementById('fileInput') as HTMLInputElement;
-    fileInput.click();
-  }
-
-  onFileSelect(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files) this.handleFiles(input.files);
-  }
-  private handleFiles(files: FileList): void {
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const allowedTypes = [
-        'application/pdf',
-        'image/jpeg',
-        'image/jpg',
-        'image/png',
-        'application/msword',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      ];
-      if (allowedTypes.includes(file.type)) {
-        const exists = this.uploadedFiles.some(
-          (existingFile) => existingFile.name === file.name && existingFile.size === file.size,
-        );
-        if (!exists) this.uploadedFiles.push(file);
-      } else alert(`File type not allowed: ${file.name}`);
-    }
-  }
-
-  removeFile(index: number): void {
-    this.uploadedFiles.splice(index, 1);
-  }
-
-  formatFileSize(bytes: number): string {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024,
-      sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   }
 }

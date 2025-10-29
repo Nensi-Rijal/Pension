@@ -8,31 +8,26 @@ export class PensionerRegistrationService {
   private apiUrl = environment.apiUrl;
   constructor(private http: HttpClient) {}
 
+  getActivePensioners() {
+    return this.http.get<any>(this.apiUrl + `/pensioner-registration/active`);
+  }
+
   getAllMainPensioners() {
     return this.http.get<any>(this.apiUrl + `/pensioner-registration/main/all`);
   }
 
   searchWithPisNumber(pisNo: string) {
     var data = { pisNo: pisNo };
-    return this.http.post<any>(
-      this.apiUrl + `/pensioner-registration/search-with-pis-number`,
-      data
-    );
+    return this.http.post<any>(this.apiUrl + `/pensioner-registration/search-with-pis-number`, data);
   }
 
   searchWithPIDNumber(pidNo: string) {
     var data = { pidNo: pidNo };
-    return this.http.post<any>(
-      this.apiUrl + `/pensioner-registration/search-with-pid-number`,
-      data
-    );
+    return this.http.post<any>(this.apiUrl + `/pensioner-registration/search-with-pid-number`, data);
   }
 
   saveMainPensioner(data: any): Observable<any> {
-    return this.http.post(
-      this.apiUrl + '/pensioner-registration/main/save',
-      data
-    );
+    return this.http.post(this.apiUrl + '/pensioner-registration/main/save', data);
   }
 
   getMainPensionerByPensionId(pNo: string): Observable<any> {
@@ -40,41 +35,27 @@ export class PensionerRegistrationService {
   }
 
   saveSubPensioner(data: any): Observable<any> {
-    return this.http.post(
-      this.apiUrl + '/pensioner-registration/sub/save',
-      data
-    );
+    return this.http.post(this.apiUrl + '/pensioner-registration/sub/save', data);
   }
 
   getSubPensionersByPensionNo(pensionNo: string) {
-    return this.http.get<any>(
-      this.apiUrl + `/pensioner-registration/sub/all?pensionNo=${pensionNo}`
-    );
+    return this.http.get<any>(this.apiUrl + `/pensioner-registration/sub/all?pensionNo=${pensionNo}`);
   }
 
   saveDirectSubPensioner(data: any): Observable<any> {
-    return this.http.post(
-      this.apiUrl + '/pensioner-registration/sub/direct/save',
-      data
-    );
+    return this.http.post(this.apiUrl + '/pensioner-registration/sub/direct/save', data);
   }
 
   getDirectSubPensioner(pNo: string): Observable<any> {
-    return this.http.get(
-      this.apiUrl + `/pensioner-registration/sub/direct/${pNo}`
-    );
+    return this.http.get(this.apiUrl + `/pensioner-registration/sub/direct/${pNo}`);
   }
 
   getPensionerInfoBySubPNo(subPNo: string) {
-    return this.http.get<any>(
-      this.apiUrl + `/pensioner-registration/pensioner-info?subPNo=${subPNo}`
-    );
+    return this.http.get<any>(this.apiUrl + `/pensioner-registration/pensioner-info?subPNo=${subPNo}`);
   }
 
   getVirtualPresenceDataBySubPNo(subPNo: string) {
-    return this.http.get<any>(
-      this.apiUrl + `/pensioner-registration/virtual-presence?subPNo=${subPNo}`
-    );
+    return this.http.get<any>(this.apiUrl + `/pensioner-registration/virtual-presence?subPNo=${subPNo}`);
   }
 
   addVirtualPresence(file: File, data: any) {
@@ -84,61 +65,39 @@ export class PensionerRegistrationService {
     });
     formData.append('faceImage', file);
 
-    return this.http.post<any>(
-      this.apiUrl + `/pensioner-registration/virtual-presence`,
-      formData
-    );
+    return this.http.post<any>(this.apiUrl + `/pensioner-registration/virtual-presence`, formData);
   }
 
   getPensionerBankAccounts(subPNo: string) {
-    return this.http.get<any>(
-      this.apiUrl + `/pensioner-registration/bank-accounts?subPNo=${subPNo}`
-    );
+    return this.http.get<any>(this.apiUrl + `/pensioner-registration/bank-accounts?subPNo=${subPNo}`);
   }
 
   getPensionerBankById(id: number) {
-    return this.http.get<any>(
-      this.apiUrl + `/pensioner-registration/bank-accounts/${id}`
-    );
+    return this.http.get<any>(this.apiUrl + `/pensioner-registration/bank-accounts/${id}`);
   }
 
   savePensionerBankAccount(data: any) {
-    return this.http.post<any>(
-      this.apiUrl + `/pensioner-registration/bank-accounts/save`,
-      data
-    );
+    return this.http.post<any>(this.apiUrl + `/pensioner-registration/bank-accounts/save`, data);
   }
 
   getPensionerNidAndOtherDetails(subPNo: string) {
-    return this.http.get<any>(
-      this.apiUrl +
-        `/pensioner-registration/nid-and-other-details?subPNo=${subPNo}`
-    );
+    return this.http.get<any>(this.apiUrl + `/pensioner-registration/nid-and-other-details?subPNo=${subPNo}`);
   }
 
   getPensionerNidAndOtherDetailsById(id: number) {
-    return this.http.get<any>(
-      this.apiUrl + `/pensioner-registration/nid-and-other-details/${id}`
-    );
+    return this.http.get<any>(this.apiUrl + `/pensioner-registration/nid-and-other-details/${id}`);
   }
 
   savePensionerNidAndOtherDetails(data: any) {
-    return this.http.post<any>(
-      this.apiUrl + `/pensioner-registration/nid-and-other-details/save`,
-      data
-    );
+    return this.http.post<any>(this.apiUrl + `/pensioner-registration/nid-and-other-details/save`, data);
   }
 
   getPensionPresence(subPNo: string) {
-    return this.http.get<any>(
-      this.apiUrl + `/pensioner-registration/pension-presence?subPNo=${subPNo}`
-    );
+    return this.http.get<any>(this.apiUrl + `/pensioner-registration/pension-presence?subPNo=${subPNo}`);
   }
 
   getPensionPresenceById(id: number) {
-    return this.http.get<any>(
-      this.apiUrl + `/pensioner-registration/pension-presence/${id}`
-    );
+    return this.http.get<any>(this.apiUrl + `/pensioner-registration/pension-presence/${id}`);
   }
 
   savePensionPresence(file: File, data: any) {
@@ -148,9 +107,6 @@ export class PensionerRegistrationService {
     });
     formData.append('file', file);
 
-    return this.http.post<any>(
-      this.apiUrl + `/pensioner-registration/pension-presence/save`,
-      formData
-    );
+    return this.http.post<any>(this.apiUrl + `/pensioner-registration/pension-presence/save`, formData);
   }
 }

@@ -353,6 +353,23 @@
     </div>
   </div>
 
+  <div class="d-grid gap-3 d-md-flex justify-content-md-end">
+    <button type="button" class="btn btn-outline-secondary px-4 me-md-2" (click)="onCancel()">
+      <i class="bi bi-cross-circle me-2"></i>
+      Cancel
+    </button>
+
+    <button
+      type="submit"
+      class="btn btn-primary px-4 position-relative"
+      [disabled]="!entryForm.valid || isProcessing || !transactionInfo"
+      (click)="saveTransaction()"
+    >
+      <i class="bi bi-save-circle me-2"></i>
+      Save
+    </button>
+  </div>
+
   <!-- -------------------- Footer ------------------------------- -->
   <div class="card-footer bg-light border-0 py-3">
     <div class="text-muted text-center small">

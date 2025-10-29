@@ -44,9 +44,11 @@ export class AddVoucherCalculation {
   calculationTypes: any[] = [];
   schemeTypes: any[] = [];
   lastDateOfMonth: any;
+  transactionInfo: any;
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private fb: FormBuilder,
     private commonService: CommonService,
     private voucherService: VoucherService,
@@ -79,6 +81,7 @@ export class AddVoucherCalculation {
     this.route.paramMap.subscribe((params) => {
       const idParam = params.get('pensionId');
       if (idParam) {
+        this.subPNo = idParam;
         this.entryForm.get('pensionSubPNo')?.setValue(idParam);
         this.getPensionerInfoBySubPNo(idParam);
       } else {
@@ -144,7 +147,9 @@ export class AddVoucherCalculation {
     this.isLoading = true;
     this.voucherService.calculateVoucher(this.entryForm.value).subscribe({
       next: (data) => {
+        this.transactionInfo = data;
         this.utilsService.patchFormValues(this.entryForm, data.master);
+        this.entryForm.get('startDate')?.setValue(data.master.endDate);
         this.entryForm.get('endDate')?.setValue(this.lastDateOfMonth);
 
         const isContinue = this.entryForm.get('continue')?.value;
@@ -160,6 +165,26 @@ export class AddVoucherCalculation {
         this.isLoading = false;
       },
     });
+  }
+
+  saveTransaction() {
+    if (!this.transactionInfo) return;
+    this.isLoading = true;
+    this.voucherService.saveTransaction(this.transactionInfo).subscribe({
+      next: (data) => {
+        this.utilsService.openSnackBar(data.message);
+        this.isLoading = false;
+        this.router.navigate([`voucher-calculation/${this.subPNo}`]);
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
+  }
+
+  onCancel() {
+    this.router.navigate([`voucher-calculation/${this.subPNo}`]);
   }
 
   onReset(): void {
