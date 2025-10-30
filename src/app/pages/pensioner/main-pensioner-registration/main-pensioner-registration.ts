@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { SharedModule } from '../../../shared/shared-module';
 import { PensionerRegistrationService } from '../../../_services/pensioner-registration.service';
@@ -38,6 +38,8 @@ export class MainPensionerRegistration implements OnInit {
   pensionerRegistrationForm!: FormGroup;
   isLoading = false;
   isOnline = false;
+  isEdit = false;
+  editId: any;
 
   pensionerTypeList: any[] = [];
   pensionerCategoryList: any[] = [];
@@ -93,6 +95,7 @@ export class MainPensionerRegistration implements OnInit {
 
   constructor(
     private fb: FormBuilder,
+    private route: ActivatedRoute,
     private router: Router,
     private mainPensionerService: PensionerRegistrationService,
     private commonService: CommonService,
@@ -109,10 +112,42 @@ export class MainPensionerRegistration implements OnInit {
   ngOnInit(): void {
     this.pensionerRegistrationForm.reset;
     this.loadInitialData();
+    this.processRouteParameters();
+  }
+
+  private processRouteParameters() {
+    this.route.paramMap.subscribe((params) => {
+      const idParam = params.get('id');
+      if (idParam) {
+        this.isEdit = true;
+        this.editId = idParam;
+        this.getById();
+      }
+    });
+  }
+
+  private getById() {
+    this.isLoading = true;
+    this.mainPensionerService.getPensionerById(this.editId).subscribe({
+      next: (data) => {
+        this.utilsService.patchFormValues(this.pensionerRegistrationForm, data);
+        this.getPensionerCategoriesSchemesAndLevelsByType(data.pensionTypeCode);
+        this.getPensionerPostByCategoryAndLevel(data.pensionCategoryCode, data.pensionLevelCode);
+        this.getDistrictsByProvince(data.pensionProvince);
+        this.getPalikaByDistrict(data.pensionDistrict);
+        this.getBankBranchesByMainBank(data.mainBankCode);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   private initializeForm(): void {
     this.pensionerRegistrationForm = this.fb.group({
+      id: [''],
       pensionNo: ['', Validators.required],
       pensionTypeCode: ['', Validators.required],
       pensionCategoryCode: ['', Validators.required],

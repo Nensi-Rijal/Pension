@@ -20,7 +20,7 @@ export class MonthlyPensionGeneration implements OnInit {
   masterId: any;
   dataSource = new MatTableDataSource<any>();
   entryForm: FormGroup;
-  tableColumnNames = ['sn', 'name', 'post', 'amount', 'increment', 'total'];
+  tableColumnNames = ['sn', 'name', 'post', 'amount', 'increment', 'tax', 'total'];
 
   calculationTypes = [
     { id: 1, name: 'Monthly' },

@@ -83,5 +83,7 @@ export class MainPensionerListComponent {
     this.router.navigate([`/voucher-calculation/${subPno}`]);
   }
 
-  openEdit(id: number) {}
+  openEdit(id: number) {
+    this.router.navigate([`/update-main-pensioners/${id}`]);
+  }
 }

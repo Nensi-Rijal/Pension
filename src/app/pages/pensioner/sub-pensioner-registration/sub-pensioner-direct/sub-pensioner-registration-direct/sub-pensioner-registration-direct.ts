@@ -21,6 +21,8 @@ import { NidService } from '../../../../../_services/nid.service';
 export class SubPensionerRegistrationDirect implements OnInit {
   subPensionFormDirect!: FormGroup;
   isLoading = false;
+  isEdit = false;
+  editId: any;
 
   pensionerTypeList: any[] = [];
   pensionerCategoryList: any[] = [];
@@ -95,10 +97,23 @@ export class SubPensionerRegistrationDirect implements OnInit {
 
   ngOnInit(): void {
     this.loadInitialData();
+    this.processRouteParameters();
+  }
+
+  private processRouteParameters() {
+    this.route.paramMap.subscribe((params) => {
+      const idParam = params.get('id');
+      if (idParam) {
+        this.isEdit = true;
+        this.editId = idParam;
+        this.getById();
+      }
+    });
   }
 
   private initializeForm(): void {
     this.subPensionFormDirect = this.fb.group({
+      id: [''],
       pensionNo: ['', Validators.required],
       pensionTypeCode: ['', Validators.required],
       pensionCategoryCode: ['', Validators.required],
@@ -180,6 +195,23 @@ export class SubPensionerRegistrationDirect implements OnInit {
         this.mainBankList = mainBankData;
         this.otherTypeList = otherTypeData;
         this.relationList = relationData;
+        this.isLoading = false;
+      },
+    });
+  }
+
+  private getById() {
+    this.isLoading = true;
+    this.pensionerRegistrationService.getPensionerById(this.editId).subscribe({
+      next: (data) => {
+        this.utilsService.patchFormValues(this.subPensionFormDirect, data);
+        this.getPensionerCategoriesSchemesAndLevelsByType(data.pensionTypeCode);
+        this.getPensionerPostByCategoryAndLevel(data.pensionCategoryCode, data.pensionLevelCode);
+        this.getBankBranchesByMainBank(data.mainBankCode);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
         this.isLoading = false;
       },
     });

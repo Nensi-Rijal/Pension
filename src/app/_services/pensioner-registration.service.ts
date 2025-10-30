@@ -12,6 +12,10 @@ export class PensionerRegistrationService {
     return this.http.get<any>(this.apiUrl + `/pensioner-registration/active`);
   }
 
+  getPensionerById(id: number) {
+    return this.http.get<any>(this.apiUrl + `/pensioner-registration/${id}`);
+  }
+
   getAllMainPensioners() {
     return this.http.get<any>(this.apiUrl + `/pensioner-registration/main/all`);
   }

@@ -22,6 +22,8 @@ export class SubPensionerRegistration implements OnInit {
   subPensionForm!: FormGroup;
   isLoading = false;
   pensionerInfo: any;
+  isEdit = false;
+  editId: any;
 
   pensionerTypeList: any[] = [];
   pensionerCategoryList: any[] = [];
@@ -98,6 +100,7 @@ export class SubPensionerRegistration implements OnInit {
 
   private initializeForm(): void {
     this.subPensionForm = this.fb.group({
+      id: [''],
       pensionDeathDateNep: ['', Validators.required], // for main-pensioner
       pensionNo: ['', Validators.required],
       pensionSubPNo: ['', Validators.required],
@@ -141,10 +144,15 @@ export class SubPensionerRegistration implements OnInit {
 
   private processRouteParameters() {
     this.route.paramMap.subscribe((params) => {
-      const idParam = params.get('pensionId');
-      if (idParam) {
-        this.subPensionForm.get('pensionNo')?.setValue(idParam);
-        this.getMainPensionerInfo(idParam);
+      const pensionIdParam = params.get('pensionId');
+      const idParam = params.get('id');
+      if (pensionIdParam) {
+        this.subPensionForm.get('pensionNo')?.setValue(pensionIdParam);
+        this.getMainPensionerInfo(pensionIdParam);
+      } else if (idParam) {
+        this.isEdit = true;
+        this.editId = idParam;
+        this.getById();
       } else {
         this.utilsService.openSnackBar('PensionNo is missing');
       }
@@ -168,6 +176,22 @@ export class SubPensionerRegistration implements OnInit {
         this.otherTypeList = otherTypeData;
         this.relationList = relationData;
         this.subPensionerSchemeList = schemeData;
+        this.isLoading = false;
+      },
+    });
+  }
+
+  private getById() {
+    this.isLoading = true;
+    this.pensionerRegistrationService.getPensionerById(this.editId).subscribe({
+      next: (data) => {
+        this.utilsService.patchFormValues(this.subPensionForm, data);
+        this.getMainPensionerInfo(data.pensionNo);
+        this.getBankBranchesByMainBank(data.mainBankCode);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
         this.isLoading = false;
       },
     });

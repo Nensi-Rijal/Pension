@@ -130,24 +130,18 @@ export const routes: Routes = [
       { path: 'tax-calculation', component: TaxCalculation },
       // ------------------------------------------------------------------
       // Main & Sub Pensioner Setup
-      {
-        path: 'main-pensioners-registration',
-        component: MainPensionerListComponent,
-      },
+      { path: 'main-pensioners-registration', component: MainPensionerListComponent },
       { path: 'add-main-pensioners', component: MainPensionerRegistration },
-      {
-        path: 'sub-pensioners-registration',
-        component: SubPensionerListComponent,
-      },
+      { path: 'update-main-pensioners/:id', component: MainPensionerRegistration },
+
+      { path: 'sub-pensioners-registration', component: SubPensionerListComponent },
+      { path: 'add-sub-pensioners/:pensionId', component: SubPensionerRegistration },
+      { path: 'update-sub-pensioners/:id', component: SubPensionerRegistration },
+
       { path: 'sub-pensioner-list-direct', component: SubPensionerListDirect },
-      {
-        path: 'sub-pensioner-registration-direct',
-        component: SubPensionerRegistrationDirect,
-      },
-      {
-        path: 'add-sub-pensioners/:pensionId',
-        component: SubPensionerRegistration,
-      },
+      { path: 'sub-pensioner-registration-direct', component: SubPensionerRegistrationDirect },
+      { path: 'update-sub-pensioner-direct/:id', component: SubPensionerRegistrationDirect },
+
       {
         path: 'document-upload',
         component: PensionerDocumentList,

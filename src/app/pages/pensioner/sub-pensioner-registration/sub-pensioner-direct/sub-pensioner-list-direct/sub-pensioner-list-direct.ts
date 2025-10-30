@@ -102,5 +102,7 @@ export class SubPensionerListDirect {
     this.router.navigate([`/voucher-calculation/${subPno}`]);
   }
 
-  openEdit(id: number) {}
+  openEdit(id: number) {
+    this.router.navigate([`/update-sub-pensioner-direct/${id}`]);
+  }
 }
