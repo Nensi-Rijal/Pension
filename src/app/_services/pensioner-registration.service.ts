@@ -113,4 +113,16 @@ export class PensionerRegistrationService {
 
     return this.http.post<any>(this.apiUrl + `/pensioner-registration/pension-presence/save`, formData);
   }
+
+  getAllBlockReleaseForPensioner(subPNo: string) {
+    return this.http.get<any>(this.apiUrl + `/pensioner-registration/block-release?subPNo=${subPNo}`);
+  }
+
+  getPensionerBlockReleaseById(id: number) {
+    return this.http.get<any>(this.apiUrl + `/pensioner-registration/block-release/${id}`);
+  }
+
+  savePensionerBlockRelease(data: any) {
+    return this.http.post<any>(this.apiUrl + `/pensioner-registration/block-release/save`, data);
+  }
 }

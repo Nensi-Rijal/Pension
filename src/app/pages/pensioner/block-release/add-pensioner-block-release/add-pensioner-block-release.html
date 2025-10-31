@@ -1,0 +1,67 @@
+<div class="v2-loading-shade" *ngIf="isLoading">
+  <mat-spinner *ngIf="isLoading"></mat-spinner>
+  <span class="loading-text">Loading...</span>
+</div>
+
+<div class="card shadow-lg border-0">
+  <div class="card-header card-bg text-white py-2">
+    <div class="d-flex align-items-center">
+      <div>
+        <p class="mb-0 larger fw-bold">
+          {{ titleText }}
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    @if (pensionerInfo) {
+      <div class="row">
+        <div class="col-4">
+          <label>Pension Id</label>
+          <input class="form-control-plaintext" [value]="subPNo" readonly />
+        </div>
+
+        <div class="col-4">
+          <label>Pensioner Name</label>
+          <input class="form-control-plaintext" [value]="pensionerInfo.name_nep" />
+        </div>
+
+        <div class="col-4">
+          <label>Post</label>
+          <input class="form-control-plaintext" [value]="pensionerInfo.post_name_nep" />
+        </div>
+      </div>
+    }
+
+    <form [formGroup]="entryForm">
+      <div class="row">
+        <div class="col-3">
+          <label>प्रकार</label>
+          <ng-select appendTo="body" [items]="types" bindValue="id" bindLabel="name" formControlName="type"></ng-select>
+        </div>
+
+        <div class="col-9">
+          <label>रोक्का/फुकुवा गर्ने संस्था</label>
+          <input class="form-control" formControlName="organization" />
+        </div>
+
+        <div class="col-12">
+          <label>कैफियत</label>
+          <input class="form-control" formControlName="remarks" />
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="card-footer">
+    <div mat-dialog-actions class="mt-1" align="end">
+      <button mat-raised-button color="primary" class="me-1" [disabled]="isLoading || !entryForm.valid" (click)="save()">
+        <mat-icon>save</mat-icon>
+        Save
+      </button>
+      <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>
+        Close <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+</div>

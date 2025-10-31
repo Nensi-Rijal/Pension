@@ -35,6 +35,8 @@ import { UnapprovedListReport } from './pages/reports/unapproved-list-report/una
 import { AddVoucherCalculation } from './pages/pensioner/Voucher-calculation/add-voucher-calculation/add-voucher-calculation';
 import { MonthlyPaymentList } from './pages/system/monthly-pension-generation/monthly-payment-list/monthly-payment-list';
 import { MonthlyPensionGeneration } from './pages/system/monthly-pension-generation/monthly-pension-generation';
+import { LiabilityStatementReport } from './pages/reports/liability-statement-report/liability-statement-report';
+import { PensionerBlockReleaseList } from './pages/pensioner/block-release/pensioner-block-release-list/pensioner-block-release-list';
 
 export const routes: Routes = [
   {
@@ -146,27 +148,24 @@ export const routes: Routes = [
         path: 'document-upload',
         component: PensionerDocumentList,
       },
-      {
-        path: 'virtual-presence-registration-list',
-        component: VertualPresenceRegisterList,
-      },
+
+      { path: 'virtual-presence-registration-list', component: VertualPresenceRegisterList },
       { path: 'virtual-presence', component: LivenessVerification },
-      {
-        path: 'virtual-presence-registration',
-        component: VertualPresenceRegister,
-      },
+      { path: 'virtual-presence-registration', component: VertualPresenceRegister },
+
       { path: 'voucher-calculation', component: VoucherCalculationList },
       { path: 'voucher-calculation/:pensionId', component: VoucherCalculationList },
-      {
-        path: 'add-voucher-calculation/:pensionId',
-        component: AddVoucherCalculation,
-      },
+      { path: 'add-voucher-calculation/:pensionId', component: AddVoucherCalculation },
+
+      { path: 'pensioner-block-release', component: PensionerBlockReleaseList },
+
       { path: 'pensioner-presence-update', component: PensionerPresenceLive },
       { path: 'nid-update', component: NidAndOtherUpdate },
       { path: 'bank-account-update', component: BankAccountUpdate },
       // --------------------------------------------------------------------------
       // Reports
       { path: 'pensioner-statement', component: PensionerStatementReport },
+      { path: 'liability-statement', component: LiabilityStatementReport },
       { path: 'monthly-payment-report', component: MonthlyPaymentReport },
       { path: 'calculation-voucher-report', component: VoucherViewReport },
       { path: 'typewise-pensioner', component: TypewisePensionerReport },

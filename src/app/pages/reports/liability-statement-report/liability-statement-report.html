@@ -1,0 +1,44 @@
+<div class="container-fluid p-0">
+  <div class="card shadow-0 border-1">
+    <div class="v2-loading-shade" *ngIf="isLoading">
+      <mat-spinner *ngIf="isLoading"></mat-spinner>
+      <span class="loading-text">Loading...</span>
+    </div>
+    <div class="card-header card-bg text-white py-2">
+      <div class="d-flex align-items-center">
+        <i class="bi bi bi-arrow-right-circle-fill me-3 icon-block"></i>
+        <div>
+          <h6 class="card-title mb-1 mt-1 fw-bold">Liability Statement Report</h6>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="reportForm">
+        <div class="row">
+          <div class="col-3">
+            <label>Liability Type</label>
+            <ng-select
+              appendTo="body"
+              [items]="liabilityTypes"
+              bindLabel="name"
+              bindValue="id"
+              formControlName="liabilityType"
+            ></ng-select>
+          </div>
+
+          <div class="col-3">
+            <button
+              class="mt-4"
+              mat-raised-button
+              color="primary"
+              [disabled]="isLoading || !reportForm.valid"
+              (click)="loadReport()"
+            >
+              Preview
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

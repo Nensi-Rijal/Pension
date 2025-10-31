@@ -1,10 +1,5 @@
 import { Component, Inject } from '@angular/core';
-import {
-  FormGroup,
-  FormBuilder,
-  Validators,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatSelectModule } from '@angular/material/select';
@@ -15,15 +10,9 @@ import { OfficeService } from '../../../../_services/offices.service';
 import { UtilsService } from '../../../../_services/utils.service';
 import { SharedModule } from '../../../../shared/shared-module';
 
-
 @Component({
   selector: 'app-add-office',
-  imports: [
-    SharedModule,
-    ReactiveFormsModule,
-    MatDividerModule,
-    MatSelectModule,
-  ],
+  imports: [SharedModule, ReactiveFormsModule, MatDividerModule, MatSelectModule],
   templateUrl: './add-office.component.html',
   styleUrl: './add-office.component.css',
 })
@@ -45,7 +34,7 @@ export class AddOfficeComponent {
     @Inject(MAT_DIALOG_DATA) public dialogData: any,
     private commonService: CommonService,
     private officeService: OfficeService,
-    private utilsService: UtilsService
+    private utilsService: UtilsService,
   ) {
     this.entryForm = this.fb.group({
       officeTypeId: ['', Validators.required],
@@ -73,10 +62,7 @@ export class AddOfficeComponent {
 
   private loadInitialData() {
     this.isLoading = true;
-    forkJoin([
-      this.commonService.getActiveRoles(),
-      this.commonService.getStatusList(),
-    ]).subscribe({
+    forkJoin([this.commonService.getActiveRoles(), this.commonService.getStatusList()]).subscribe({
       next: ([roleData, statusData]) => {
         this.roleList = roleData;
         console.log(statusData);
@@ -130,19 +116,17 @@ export class AddOfficeComponent {
 
   update() {
     this.isLoading = true;
-    this.officeService
-      .updateOffice(this.editId, this.entryForm.value)
-      .subscribe({
-        next: (data) => {
-          this.utilsService.openSnackBar(data.message);
-          this.isLoading = false;
-          this.dialogRef.close('Save');
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.officeService.updateOffice(this.editId, this.entryForm.value).subscribe({
+      next: (data) => {
+        this.utilsService.openSnackBar(data.message);
+        this.isLoading = false;
+        this.dialogRef.close('Save');
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   closeDialog() {
