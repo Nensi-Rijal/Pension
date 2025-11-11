@@ -1,0 +1,115 @@
+<div class="v2-loading-shade" *ngIf="isLoading">
+  <mat-spinner *ngIf="isLoading"></mat-spinner>
+  <span class="loading-text">Loading...</span>
+</div>
+
+<div class="card shadow-lg border-0">
+  <div class="card-header card-bg text-white py-2">
+    <div class="d-flex align-items-center">
+      <div>
+        <p class="mb-0 larger fw-bold">Citizen Details</p>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    @if (nidDetails) {
+      <div class="row">
+        <div class="col-8">
+          <table>
+            <tr>
+              <th>Description</th>
+              <th>Value</th>
+            </tr>
+            <tr>
+              <td>First Name</td>
+              <td>
+                {{ nidDetails.firstName }}
+              </td>
+            </tr>
+            <tr>
+              <td>Middle Name</td>
+              <td>{{ nidDetails.middleName }}</td>
+            </tr>
+            <tr>
+              <td>Last Name</td>
+              <td>{{ nidDetails.lastName }}</td>
+            </tr>
+            <tr>
+              <td>Date of birth (AD)</td>
+              <td>{{ nidDetails.dob }}</td>
+            </tr>
+            <tr>
+              <td>Gender</td>
+              <td>{{ nidDetails.gender }}</td>
+            </tr>
+            <tr>
+              <td>Permanent State</td>
+              <td>{{ nidDetails.permState }}</td>
+            </tr>
+            <tr>
+              <td>Permanent District</td>
+              <td>{{ nidDetails.permDistrict }}</td>
+            </tr>
+            <tr>
+              <td>Permanent Palika</td>
+              <td>{{ nidDetails.permRurMun }}</td>
+            </tr>
+            <tr>
+              <td>Permanent Ward</td>
+              <td>{{ nidDetails.permWard }}</td>
+            </tr>
+            <tr>
+              <td>Permanent Village/Tole</td>
+              <td>{{ nidDetails.permVillageTol }}</td>
+            </tr>
+            <tr>
+              <td>Citizenship No.</td>
+              <td>{{ nidDetails.ccNumber }}</td>
+            </tr>
+            <tr>
+              <td>Citizenship Issuing District</td>
+              <td>{{ nidDetails.ccIssuingDistrict }}</td>
+            </tr>
+            <tr>
+              <td>CC Issuing Date</td>
+              <td>{{ nidDetails.ccIssuingDate }}</td>
+            </tr>
+            <tr>
+              <td>GrandFather First Name</td>
+              <td>{{ nidDetails.gfFirstName }}</td>
+            </tr>
+            <tr>
+              <td>GrandFather Middle Name</td>
+              <td>{{ nidDetails.gfMiddleName }}</td>
+            </tr>
+            <tr>
+              <td>GrandFather Last Name</td>
+              <td>{{ nidDetails.gfLastName }}</td>
+            </tr>
+            <tr>
+              <td>Cast</td>
+              <td>{{ nidDetails.cast }}</td>
+            </tr>
+            <tr>
+              <td>Religion</td>
+              <td>{{ nidDetails.religion }}</td>
+            </tr>
+          </table>
+        </div>
+        <!-- Image -->
+        <!-- <div class="col-4">
+          @if (imageUrl) {
+            <img [src]="imageUrl" alt="NID Image" width="200px" height="150px" />
+          }
+        </div> -->
+      </div>
+    }
+  </div>
+  <div class="card-footer">
+    <div mat-dialog-actions class="mt-1" align="end">
+      <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>
+        Close <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+</div>

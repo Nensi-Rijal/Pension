@@ -11,6 +11,9 @@ import { forkJoin } from 'rxjs';
 import { OfficeService } from '../../../_services/offices.service';
 import { PensionerSchemeService } from '../../../_services/pensioner-scheme.service';
 import { NidService } from '../../../_services/nid.service';
+import { MatDialog } from '@angular/material/dialog';
+import { NidDetails } from '../nid-details/nid-details';
+import { defaultDialogConfig } from '../../../_configs/default_dialog_config';
 
 interface District {
   code: string;
@@ -94,6 +97,7 @@ export class MainPensionerRegistration implements OnInit {
   ];
 
   constructor(
+    private dialog: MatDialog,
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
@@ -424,16 +428,24 @@ export class MainPensionerRegistration implements OnInit {
     const nid = this.pensionerRegistrationForm.get('nationalId')?.value;
     if (!nid) return;
 
-    this.isLoading = true;
-    this.nidService.verifyNin(nid).subscribe({
-      next: (data) => {
-        if (data.valid) this.utilsService.openSnackBar('Valid NIN');
-        else this.utilsService.openSnackBar('Invalid NIN');
-        this.isLoading = false;
-      },
-      error: (err) => {
-        this.utilsService.handleError(err);
-        this.isLoading = false;
+    // this.isLoading = true;
+    // this.nidService.verifyNin(nid).subscribe({
+    //   next: (data) => {
+    //     if (data.valid) this.utilsService.openSnackBar('Valid NIN');
+    //     else this.utilsService.openSnackBar('Invalid NIN');
+    //     this.isLoading = false;
+    //   },
+    //   error: (err) => {
+    //     this.utilsService.handleError(err);
+    //     this.isLoading = false;
+    //   },
+    // });
+
+    this.dialog.open(NidDetails, {
+      ...defaultDialogConfig,
+      width: '60vw',
+      data: {
+        nid,
       },
     });
   }
