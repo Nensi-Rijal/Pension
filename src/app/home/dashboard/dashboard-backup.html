@@ -1,0 +1,113 @@
+<main class="p-1">
+  <div class="container p-0">
+    <div class="row mb-2">
+      <div class="col-12">
+        <div class="card bg-success text-white">
+          <div class="card-header text-light bg-secondary">
+            <h5>Quick Action</h5>
+          </div>
+          <div class="card-body">
+            <div class="row g-2">
+              <!-- g-2 adds gap between cols -->
+
+              <div class="col-md-2 col-sm-12 d-flex" *ngFor="let btn of pageButtonList">
+                <button
+                  *ngIf="btn.pages_name == 'dashboard' && btn.view_role == roleName"
+                  class="btn btn-outline-light w-100"
+                  (click)="loadPage(btn.url)"
+                >
+                  <i class="bi me-1" [ngClass]="[btn.icon, btn.color]"></i> {{ btn.name_eng }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- User Profile Quick View  -->
+    <div class="row mb-2">
+      <div class="col-12">
+        <div class="card bg-info text-white">
+          <div class="card-body">
+            <div class="row g-2">
+              <!-- g-2 adds gap between cols -->
+              <div class="col-md-4 col-sm-12">
+                <h5>System Overview</h5>
+                <p *ngIf="groupName == 'PMO'">
+                  Total Users: {{ systemStats.totalUsers }} | Active Sessions: {{ systemStats.activeSessions }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerts & Notifications -->
+    <div class="row mb-2">
+      <div class="col-md-7 mb-1">
+        <div class="card">
+          <div class="card-header text-light bg-danger">
+            <h5>Important Alerts</h5>
+          </div>
+          <div class="card-body">
+            <div *ngFor="let alert of importantAlertsList">
+              <div class="alert" [ngClass]="alert.type" *ngIf="alert.view_group == groupName">
+                <div class="d-flex justify-content-between">
+                  <div>
+                    <strong>{{ alert.title_eng }}</strong>
+                    <p class="mb-0">{{ alert.message_eng }}</p>
+                  </div>
+                  <small class="text-muted">{{ alert.date_eng }}</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pensioner data  -->
+        <div class="col-md-12 mt-2" *ngIf="groupName == 'PMO'">
+          <div class="card">
+            <div class="card-header">
+              <h5>Type wise pensioer Status</h5>
+            </div>
+            <div class="card-body">
+              <div class="mb-3" *ngFor="let type of pensionTypeList">
+                <div class="d-flex justify-content-between mb-1">
+                  <span>{{ type.name_nep }}</span>
+                  <span>{{ type.count }}</span>
+                </div>
+                <div class="progress" style="height: 8px">
+                  <div class="progress-bar" [style.width.%]="type.percentage" [ngClass]="type.color"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- News and Updates  -->
+      <div class="col-md-5 mb-2">
+        <div class="card">
+          <div class="card-header">
+            <h5>Latest News & Updates</h5>
+          </div>
+          <div class="card-body">
+            <div class="mb-3" *ngFor="let news of latestNewsList">
+              <div class="d-flex" *ngIf="news.view_group == groupName">
+                <div class="flex-shrink-0">
+                  <span class="badge bg-primary">{{ news.category_eng }}</span>
+                </div>
+                <div class="flex-grow-1 ms-4">
+                  <h6 class="mb-1">{{ news.title_eng }}</h6>
+                  <p class="mb-1 text-muted small">{{ news.summary_eng }}</p>
+                  <small class="text-muted"> Date : {{ news.date_eng }}</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

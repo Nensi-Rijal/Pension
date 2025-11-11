@@ -1,14 +1,11 @@
-import { HttpClient } from '@angular/common/http';
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { VoucherService } from '../../../../_services/voucher.service';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { forkJoin } from 'rxjs';
 import { CommonService } from '../../../../_services/common.service';
 import { PensionerRegistrationService } from '../../../../_services/pensioner-registration.service';
 import { UtilsService } from '../../../../_services/utils.service';
-import { AddBankAccount } from '../../../other/bank-account-update/add-bank-account/add-bank-account';
 import { SharedModule } from '../../../../shared/shared-module';
 import { PensionerSchemeService } from '../../../../_services/pensioner-scheme.service';
 
@@ -54,19 +51,42 @@ export class AddVoucherCalculation {
     private voucherService: VoucherService,
     private schemeService: PensionerSchemeService,
     private pensionerRegistrationService: PensionerRegistrationService,
-    private utilsService: UtilsService,
+    public utilsService: UtilsService,
   ) {
     this.entryForm = this.fb.group({
       id: [''],
       pensionSubPNo: ['', Validators.required],
       voucherNo: [''],
-      schemeCode: [''],
+      voucherType: [1, Validators.required], // 1 = Adjustment
       calculationTypeCode: ['', Validators.required],
       pensionAmount: ['', Validators.required],
+      statementDate: ['', Validators.required],
       startDate: ['', Validators.required],
       endDate: ['', Validators.required],
       continue: [false, Validators.required],
+      // extra fields
+      calculationFromDate: [''],
+      calculationToDate: [''],
+      newPensionStartDate: [''],
+      newPensionEndDate: [''],
+      newPensionAmount: [''],
+      age60Amount: [''],
+      age75Amount: [''],
+      age85Amount: [''],
+      calculationAmount: [''],
+      totalAdjustmentAmt: [''],
+      totalPaymentAmt: [''],
+      tax: [''],
+      statementAmount: [''],
+      transferToGovtAdj: [''],
+      paymentFromBankAc: [''],
+      additionalPayAmount: [''],
+      nominee: [''],
+      newSchemeCode: [''],
+      remarks: [''],
     });
+
+    this.entryForm.get('statementDate')?.setValue(sessionStorage.getItem('CURRENT_DATE_NEP'));
   }
 
   ngOnInit(): void {
@@ -145,7 +165,7 @@ export class AddVoucherCalculation {
 
   calculate() {
     this.isLoading = true;
-    this.voucherService.calculateVoucher(this.entryForm.value).subscribe({
+    this.voucherService.calculateAdjustment(this.entryForm.value).subscribe({
       next: (data) => {
         this.transactionInfo = data;
         this.utilsService.patchFormValues(this.entryForm, data.master);
@@ -169,8 +189,9 @@ export class AddVoucherCalculation {
 
   saveTransaction() {
     if (!this.transactionInfo) return;
+    const data = { master: this.entryForm.value, details: this.transactionInfo.details };
     this.isLoading = true;
-    this.voucherService.saveTransaction(this.transactionInfo).subscribe({
+    this.voucherService.saveAdjustmentVoucherTransaction(data).subscribe({
       next: (data) => {
         this.utilsService.openSnackBar(data.message);
         this.isLoading = false;

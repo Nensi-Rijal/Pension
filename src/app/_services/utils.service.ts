@@ -154,15 +154,20 @@ export class UtilsService {
     const userRole = sessionStorage.getItem('USER_ROLE');
     const userId = sessionStorage.getItem('USER_ID');
 
+    const creatorInclusion = userIds.length == 0 || (userIds.length > 0 && userIds.includes(Number(userId)));
+
     if (!userId) return false;
-    if (userRole == 'Creator' && stageCode == 1 && userIds.length == 0) {
+    if (userRole == 'PMO_CREATOR' && stageCode == 1 && creatorInclusion) {
       return true;
-    } else if (userRole == 'Creator' && stageCode == 1 && userIds.length > 0) {
-      if (userIds.includes(Number(userId))) return true;
-      return false;
-    } else if (userRole == 'Reviewer' && stageCode == 2 && userIds.includes(Number(userId))) {
+    } else if (userRole == 'PMO_REVIEWER' && stageCode == 2 && userIds.includes(Number(userId))) {
       return true;
-    } else if (userRole == 'Accountant' && stageCode == 3 && userIds.includes(Number(userId))) {
+    } else if (userRole == 'BANK_CREATOR' && stageCode == 5 && creatorInclusion) {
+      return true;
+    } else if (userRole == 'BANK_REVIEWER' && stageCode == 6 && userIds.includes(Number(userId))) {
+      return true;
+    } else if (userRole == 'DTCO_CREATOR' && stageCode == 9 && creatorInclusion) {
+      return true;
+    } else if (userRole == 'DTCO_REVIEWER' && stageCode == 10 && userIds.includes(Number(userId))) {
       return true;
     } else {
       return false;
@@ -174,11 +179,18 @@ export class UtilsService {
     const userId = sessionStorage.getItem('USER_ID');
 
     if (!userId) return false;
-    if (userRole == 'Reviewer' && stageCode == 2 && userIds.includes(Number(userId))) {
+
+    if (userRole == 'PMO_REVIEWER' && stageCode == 2 && userIds.includes(Number(userId))) {
       return true;
-    } else if (userRole == 'Accountant' && stageCode == 3 && userIds.includes(Number(userId))) {
+    } else if (userRole == 'PMO_APPROVER' && stageCode == 3 && userIds.includes(Number(userId))) {
       return true;
-    } else if (userRole == 'Approver' && stageCode == 6 && userIds.includes(Number(userId))) {
+    } else if (userRole == 'BANK_REVIEWER' && stageCode == 6 && userIds.includes(Number(userId))) {
+      return true;
+    } else if (userRole == 'BANK_APPROVER' && stageCode == 7 && userIds.includes(Number(userId))) {
+      return true;
+    } else if (userRole == 'DTCO_REVIEWER' && stageCode == 10 && userIds.includes(Number(userId))) {
+      return true;
+    } else if (userRole == 'DTCO_APPROVER' && stageCode == 11 && userIds.includes(Number(userId))) {
       return true;
     } else {
       return false;
@@ -201,11 +213,4 @@ export class UtilsService {
       document.body.removeChild(link);
     }
   }
-
-  // unlimiteNepaliDate = {
-  //   placeholder: 'Select Nepali Date',
-  //   dateFormat: 'YYYY-MM-DD',
-  //   closeOnDateSelect: true,
-  //   maxDate: { year: 2099, month: 12, day: 29 },
-  // };
 }

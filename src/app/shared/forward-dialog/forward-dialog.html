@@ -1,0 +1,57 @@
+<div class="v2-loading-shade" *ngIf="isLoading">
+  <mat-spinner *ngIf="isLoading"></mat-spinner>
+  <span class="loading-text">Loading...</span>
+</div>
+<div class="dialog-title">{{ title }}</div>
+<div class="container-fluid dialog-content">
+  <form [formGroup]="entryForm">
+    <div class="row g-2 p-2">
+      <div class="col-4 mt-1">
+        <label>प्राप्त गर्नेको भूमिका *</label>
+        <ng-select
+          formControlName="receiveRole"
+          (change)="onRoleChange()"
+          appendTo="body"
+          [items]="forwardableFilteredRoles"
+          bindLabel="name"
+          bindValue="name"
+        >
+        </ng-select>
+      </div>
+
+      <div class="col-8 mt-1">
+        <label>प्राप्त गर्नेको विवरण *</label>
+        <ng-select formControlName="receiveUserId" appendTo="body" [items]="receiveUserList" bindValue="id" bindLabel="name">
+        </ng-select>
+      </div>
+
+      <div class="col-12">
+        <label>संक्षिप्त व्यहोरा *</label>
+        <input class="form-control" formControlName="note" />
+      </div>
+    </div>
+  </form>
+
+  <mat-divider class="mt-4 mb-2"> </mat-divider>
+
+  <div class="row g-2">
+    <div class="col-md-6 col-4"></div>
+
+    <div class="col-md-3 col-4">
+      <button mat-stroked-button color="warn" class="form-control" [disabled]="isLoading" (click)="closeDialog()">
+        No <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <div class="col-md-3 col-4">
+      <button
+        mat-stroked-button
+        color="primary"
+        class="me-1 form-control"
+        [disabled]="isLoading || !entryForm.valid"
+        (click)="saveForward()"
+      >
+        Yes <mat-icon>check</mat-icon>
+      </button>
+    </div>
+  </div>
+</div>

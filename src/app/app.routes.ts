@@ -37,6 +37,7 @@ import { MonthlyPaymentList } from './pages/system/monthly-pension-generation/mo
 import { MonthlyPensionGeneration } from './pages/system/monthly-pension-generation/monthly-pension-generation';
 import { LiabilityStatementReport } from './pages/reports/liability-statement-report/liability-statement-report';
 import { PensionerBlockReleaseList } from './pages/pensioner/block-release/pensioner-block-release-list/pensioner-block-release-list';
+import { AddDuesPayment } from './pages/system/dues-payment/add-dues-payment/add-dues-payment';
 
 export const routes: Routes = [
   {
@@ -125,11 +126,15 @@ export const routes: Routes = [
       { path: 'pensioner-levels', component: PensionerLevelList },
       { path: 'pensioner-posts', component: PensionerPostList },
       { path: 'pensioner-schemes', component: PensionerSchemeList },
+      { path: 'tax-calculation', component: TaxCalculation },
+
       { path: 'pension-payment', component: DuesPayment },
+      { path: 'add-pension-payment', component: AddDuesPayment },
+      { path: 'update-pension-payment/:id', component: AddDuesPayment },
+
       { path: 'monthly-pension', component: MonthlyPaymentList },
       { path: 'monthly-pension-generate', component: MonthlyPensionGeneration },
       { path: 'monthly-pension-generate/:id', component: MonthlyPensionGeneration },
-      { path: 'tax-calculation', component: TaxCalculation },
       // ------------------------------------------------------------------
       // Main & Sub Pensioner Setup
       { path: 'main-pensioners-registration', component: MainPensionerListComponent },

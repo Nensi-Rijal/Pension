@@ -11,6 +11,9 @@ import { UtilsService } from '../../../../_services/utils.service';
 import { SharedModule } from '../../../../shared/shared-module';
 import { AddVoucherCalculation } from '../add-voucher-calculation/add-voucher-calculation';
 import { VoucherService } from '../../../../_services/voucher.service';
+import { ForwardDialog } from '../../../../shared/forward-dialog/forward-dialog';
+import { BackwardDialog } from '../../../../shared/backward-dialog/backward-dialog';
+import { ApproveDialog } from '../../../../shared/approve-dialog/approve-dialog';
 
 @Component({
   selector: 'app-voucher-calculation-list',
@@ -23,12 +26,13 @@ export class VoucherCalculationList {
   editId: any;
   isEdit = false;
   titleText = '';
+  userRole: any;
   mainPensionerInfo: any;
   searchForm: FormGroup;
 
   dataSourceSub = new MatTableDataSource<any>();
   dataSourceMain = new MatTableDataSource<any>();
-  tableColumnNames = ['sn', 'pensionId', 'calculationType', 'startDate', 'endDate', 'status', 'stage', 'action'];
+  tableColumnNames = ['sn', 'pensionId', 'calculationType', 'startDate', 'endDate', 'status', 'stage', 'note', 'action'];
   tableColumnNamesMain = [
     'sn',
     'pensionId',
@@ -53,10 +57,11 @@ export class VoucherCalculationList {
     private liveAnnouncer: LiveAnnouncer,
     private pensionerRegistrationService: PensionerRegistrationService,
     private voucherService: VoucherService,
-    private utilsService: UtilsService,
+    public utilsService: UtilsService,
     private router: Router,
   ) {
     this.searchForm = this.fb.group({ subPNo: ['', Validators.required] });
+    this.userRole = sessionStorage.getItem('USER_ROLE');
   }
 
   // applyFilter(input: HTMLInputElement) {
@@ -93,7 +98,7 @@ export class VoucherCalculationList {
     if (!pensionId) return;
 
     this.getPensionerInfoBySubPNo(pensionId);
-    this.getVoucherTransactionsForPensioner();
+    this.getAdjustmentVoucherTransactionsForPensioner();
   }
 
   private getPensionerInfoBySubPNo(subPNo: string) {
@@ -110,12 +115,12 @@ export class VoucherCalculationList {
     });
   }
 
-  private getVoucherTransactionsForPensioner() {
+  private getAdjustmentVoucherTransactionsForPensioner() {
     const subPNo = this.searchForm.get('subPNo')?.value;
     if (!subPNo) return;
 
     this.isLoading = true;
-    this.voucherService.getTransactionsForPensioner(subPNo).subscribe({
+    this.voucherService.getAdjustmentTransactionsForPensioner(subPNo).subscribe({
       next: (data) => {
         this.dataSourceSub = new MatTableDataSource<any>(data);
         this.isLoading = false;
@@ -162,8 +167,54 @@ export class VoucherCalculationList {
 
     dialogRef.afterClosed().subscribe((result) => {
       if (result == 'Save') {
-        this.getVoucherTransactionsForPensioner();
+        this.getAdjustmentVoucherTransactionsForPensioner();
       }
+    });
+  }
+
+  showForwardDialog(masterId: number, stageCode: number, forwardId: any) {
+    const dialogRef = this.dialog.open(ForwardDialog, {
+      ...defaultDialogConfig,
+      width: '700px',
+      data: {
+        masterId: masterId,
+        formTypeId: 1,
+        sourceStage: stageCode,
+        forwardId: forwardId,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result == 'Save') this.getAdjustmentVoucherTransactionsForPensioner();
+    });
+  }
+
+  showBackwardDialog(forwardId: any, stageCode: number) {
+    const dialogRef = this.dialog.open(BackwardDialog, {
+      ...defaultDialogConfig,
+      width: '700px',
+      data: {
+        forwardId: forwardId,
+        sourceStage: stageCode,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result == 'Save') this.getAdjustmentVoucherTransactionsForPensioner();
+    });
+  }
+
+  showApproveDialog(forwardId: any) {
+    const dialogRef = this.dialog.open(ApproveDialog, {
+      ...defaultDialogConfig,
+      width: '400px',
+      data: {
+        forwardId: forwardId,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result == 'Save') this.getAdjustmentVoucherTransactionsForPensioner();
     });
   }
 }

@@ -1,17 +1,12 @@
-import {
-  Component,
-  ElementRef,
-  Inject,
-  OnDestroy,
-  ViewChild,
-} from '@angular/core';
+import { Component, ElementRef, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { SharedModule } from '../../../../shared/shared-module';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { forkJoin } from 'rxjs';
+import { forkJoin, Subscription } from 'rxjs';
 import { CommonService } from '../../../../_services/common.service';
 import { PensionerRegistrationService } from '../../../../_services/pensioner-registration.service';
 import { UtilsService } from '../../../../_services/utils.service';
+import { FingerprintService, FingerprintResponse } from '../../../../_services/fingerprint.service';
 
 @Component({
   selector: 'app-add-pensioner-presence-live',
@@ -19,7 +14,7 @@ import { UtilsService } from '../../../../_services/utils.service';
   templateUrl: './add-pensioner-presence-live.html',
   styleUrl: './add-pensioner-presence-live.css',
 })
-export class AddPensionerPresenceLive implements OnDestroy {
+export class AddPensionerPresenceLive implements OnInit, OnDestroy {
   isLoading = false;
   entryForm: FormGroup;
   editId: any;
@@ -28,6 +23,11 @@ export class AddPensionerPresenceLive implements OnDestroy {
   statusList: any;
   subPNo: string | null = null;
   nameNep: string | null = null;
+
+  private fingerprintSubscription: Subscription | null = null;
+  public fingerprintStatusMessage: string = 'Ready to scan.';
+  public isScanning: boolean = false;
+  public capturedFingerprintData: any = null;
 
   @ViewChild('videoElement') videoElement!: ElementRef<HTMLVideoElement>;
   @ViewChild('canvasElement') canvasElement!: ElementRef<HTMLCanvasElement>;
@@ -43,7 +43,8 @@ export class AddPensionerPresenceLive implements OnDestroy {
     @Inject(MAT_DIALOG_DATA) public dialogData: any,
     private commonService: CommonService,
     private pensionerRegistrationService: PensionerRegistrationService,
-    private utilsService: UtilsService
+    private fingerprintService: FingerprintService,
+    private utilsService: UtilsService,
   ) {
     this.entryForm = this.fb.group({
       id: [''],
@@ -67,10 +68,18 @@ export class AddPensionerPresenceLive implements OnDestroy {
     if (this.isEdit) {
       this.getById();
     }
+
+    this.fingerprintSubscription = this.fingerprintService.connect().subscribe((response: FingerprintResponse) => {
+      this.handleFingerprintResponse(response);
+    });
   }
 
   ngOnDestroy(): void {
     this.stopStream();
+    if (this.fingerprintSubscription) {
+      this.fingerprintSubscription.unsubscribe();
+    }
+    this.fingerprintService.disconnect();
   }
 
   private stopStream() {
@@ -80,6 +89,45 @@ export class AddPensionerPresenceLive implements OnDestroy {
       this.stream.getTracks().forEach((track) => track.stop());
     }
   }
+
+  // Fingerprint specifics
+  public onScanFingerprint(): void {
+    this.fingerprintStatusMessage = 'Connecting to device... Please place your finger on the scanner.';
+    this.isScanning = true;
+    this.capturedFingerprintData = null;
+
+    // Send the command to start the scan
+    this.fingerprintService.sendCommand({ command: 'start_scan' });
+  }
+
+  private handleFingerprintResponse(response: FingerprintResponse): void {
+    this.isScanning = false; // Assume scanning stops after a response
+
+    switch (response.status) {
+      case 'success':
+        this.fingerprintStatusMessage = `Scan successful! Verifying...`;
+        this.capturedFingerprintData = response.data;
+
+        // **IMPORTANT**: Now send the captured data to your backend for verification
+        this.verifyFingerprintOnBackend(this.capturedFingerprintData);
+        break;
+
+      case 'error':
+        this.fingerprintStatusMessage = `Error: ${response.message}`;
+        break;
+
+      case 'device_not_found':
+        this.fingerprintStatusMessage = 'Error: Fingerprint scanner not found. Please check the connection.';
+        break;
+
+      default:
+        this.fingerprintStatusMessage = 'An unknown response was received from the agent.';
+        break;
+    }
+  }
+
+  private verifyFingerprintOnBackend(fingerprintData: any): void {}
+  // Fingerprint specifics ends
 
   private loadInitialData() {
     this.isLoading = true;
@@ -97,19 +145,17 @@ export class AddPensionerPresenceLive implements OnDestroy {
 
   private getById() {
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .getPensionPresenceById(this.editId)
-      .subscribe({
-        next: (data) => {
-          this.utilsService.patchFormValues(this.entryForm, data);
-          this.capturedFileDataUrl = 'data:image/png;base64,' + data.fileData;
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.getPensionPresenceById(this.editId).subscribe({
+      next: (data) => {
+        this.utilsService.patchFormValues(this.entryForm, data);
+        this.capturedFileDataUrl = 'data:image/png;base64,' + data.fileData;
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   async startCamera(): Promise<void> {
@@ -169,19 +215,17 @@ export class AddPensionerPresenceLive implements OnDestroy {
     if (!this.capturedFile) return;
 
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .savePensionPresence(this.capturedFile, this.entryForm.value)
-      .subscribe({
-        next: (data) => {
-          this.utilsService.openSnackBar(data.message);
-          this.isLoading = false;
-          this.dialogRef.close('Save');
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.savePensionPresence(this.capturedFile, this.entryForm.value).subscribe({
+      next: (data) => {
+        this.utilsService.openSnackBar(data.message);
+        this.isLoading = false;
+        this.dialogRef.close('Save');
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   // update() {

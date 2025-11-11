@@ -25,8 +25,11 @@ export class PensionerStatementReport implements OnInit {
     this.reportForm = this.fb.group({
       reportName: ['pension-statement-report', Validators.required],
       pensionSubPNo: ['', Validators.required],
+      dateNep: ['', Validators.required],
       reportFormat: ['pdf', Validators.required],
     });
+
+    this.reportForm.get('dateNep')?.setValue(sessionStorage.getItem('CURRENT_DATE_NEP'));
   }
 
   ngOnInit(): void {

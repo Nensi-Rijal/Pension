@@ -149,7 +149,7 @@
             </td>
 
             <td>
-              {{ transaction.totalDifference | currency: "NPR " : "symbol" : "1.0-0" }}
+              {{ transaction.totalAmount | currency: "NPR " : "symbol" : "1.0-0" }}
             </td>
 
             <td>{{ transaction.increment }}</td>
@@ -171,141 +171,195 @@
     </div>
 
     <!-- ============== CALCULATION DETAILS ===================== -->
-    <div *ngIf="pensionerInfo" class="section-header mb-3">
-      <h5 class="text-danger fw-bold">
-        <i class="bi bi-calculator-fill me-2"></i>
-        Final Calculation
-      </h5>
-      <hr class="text-danger" />
-    </div>
+    <form [formGroup]="entryForm">
+      <div *ngIf="pensionerInfo" class="section-header mb-3">
+        <h5 class="text-danger fw-bold">
+          <i class="bi bi-calculator-fill me-2"></i>
+          Final Calculation
+        </h5>
+        <hr class="text-danger" />
+      </div>
 
-    <!-- Calculation Details -->
-    <div *ngIf="pensionerInfo" class="row g-3 mb-3">
-      <div class="col-md-6">
-        <label class="form-label fw-semibold">Calculation From Date</label>
-        <input type="date" class="form-control" formControlName="calculationFromDate" />
-      </div>
-      <div class="col-md-6">
-        <label class="form-label fw-semibold">Calculation To Date</label>
-        <input type="date" class="form-control" formControlName="calculationToDate" />
-      </div>
-    </div>
+      <!-- Calculation Details -->
 
-    <div *ngIf="pensionerInfo" class="row g-3 mb-3">
-      <div class="col-md-6">
-        <label class="form-label fw-semibold">New Pension Start Date</label>
-        <input type="date" class="form-control" formControlName="newPensionStartDate" />
-      </div>
-      <div class="col-md-6">
-        <label class="form-label fw-semibold">New Pension End Date</label>
-        <input type="date" class="form-control" formControlName="newPensionEndDate" />
-      </div>
-    </div>
+      <div *ngIf="pensionerInfo" class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Calculation From Date</label>
+          <input
+            class="form-control"
+            formControlName="calculationFromDate"
+            placeholder="yyyy-mm-dd"
+            #calculationFromDate
+            (keydown)="utilsService.dateInput(calculationFromDate, $event)"
+            (blur)="utilsService.validateNepaliDate(calculationFromDate)"
+          />
+        </div>
 
-    <div *ngIf="pensionerInfo" class="row g-3 mb-3">
-      <div class="col-md-6">
-        <label class="form-label fw-semibold">New Pension Amount</label>
-        <input type="number" class="form-control" formControlName="newPensionAmount" />
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Calculation To Date</label>
+          <input
+            class="form-control"
+            formControlName="calculationToDate"
+            placeholder="yyyy-mm-dd"
+            #calculationToDate
+            (keydown)="utilsService.dateInput(calculationToDate, $event)"
+            (blur)="utilsService.validateNepaliDate(calculationToDate)"
+          />
+        </div>
       </div>
-      <div class="col-md-6">
-        <div class="row g-2">
-          <div class="col-4">
-            <label class="form-label fw-semibold">60</label>
-            <input type="number" class="form-control" formControlName="age60Amount" />
-          </div>
-          <div class="col-4">
-            <label class="form-label fw-semibold">75</label>
-            <input type="number" class="form-control" formControlName="age75Amount" />
-          </div>
-          <div class="col-4">
-            <label class="form-label fw-semibold">85</label>
-            <input type="number" class="form-control" formControlName="age85Amount" />
+
+      <div *ngIf="pensionerInfo" class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">New Pension Start Date</label>
+          <input
+            class="form-control"
+            formControlName="newPensionStartDate"
+            placeholder="yyyy-mm-dd"
+            #newPensionStartDate
+            (keydown)="utilsService.dateInput(newPensionStartDate, $event)"
+            (blur)="utilsService.validateNepaliDate(newPensionStartDate)"
+          />
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">New Pension End Date</label>
+          <input
+            class="form-control"
+            formControlName="newPensionEndDate"
+            placeholder="yyyy-mm-dd"
+            #newPensionEndDate
+            (keydown)="utilsService.dateInput(newPensionEndDate, $event)"
+            (blur)="utilsService.validateNepaliDate(newPensionEndDate)"
+          />
+        </div>
+      </div>
+
+      <div *ngIf="pensionerInfo" class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">New Pension Amount</label>
+          <input type="number" class="form-control" formControlName="newPensionAmount" />
+        </div>
+
+        <div class="col-md-6">
+          <div class="row g-2">
+            <div class="col-4">
+              <label class="form-label fw-semibold">60</label>
+              <input type="number" class="form-control" formControlName="age60Amount" />
+            </div>
+
+            <div class="col-4">
+              <label class="form-label fw-semibold">75</label>
+              <input type="number" class="form-control" formControlName="age75Amount" />
+            </div>
+
+            <div class="col-4">
+              <label class="form-label fw-semibold">85</label>
+              <input type="number" class="form-control" formControlName="age85Amount" />
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- ============== FINAL AMOUNTS =========================== -->
-    <div *ngIf="pensionerInfo" class="row g-3 mb-3">
-      <div class="col-md-4">
-        <label class="form-label fw-semibold">Calculation Amount</label>
-        <input type="number" class="form-control bg-light" [value]="calculatedAmounts.calculationAmount" readonly />
-      </div>
-      <div class="col-md-4">
-        <label class="form-label fw-semibold">Total Adjustment Amt (- deduction)</label>
-        <input type="number" class="form-control bg-light" [value]="calculatedAmounts.totalAdjustmentAmt" readonly />
-      </div>
-      <div class="col-md-4">
-        <label class="form-label fw-semibold">Total Payment Amt</label>
-        <input type="number" class="form-control bg-light" [value]="calculatedAmounts.totalPaymentAmt" readonly />
-      </div>
-    </div>
+      <!-- ============== FINAL AMOUNTS =========================== -->
+      <div *ngIf="pensionerInfo" class="row g-3 mb-3">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Calculation Amount</label>
+          <input type="number" class="form-control bg-light" formControlName="calculationAmount" />
+        </div>
 
-    <div *ngIf="pensionerInfo" class="row g-3 mb-3">
-      <div class="col-md-4">
-        <label class="form-label fw-semibold">Tax</label>
-        <input type="number" class="form-control" formControlName="tax" />
-      </div>
-      <div class="col-md-4">
-        <label class="form-label fw-semibold">Statement Date</label>
-        <input type="date" class="form-control" formControlName="statementDate" />
-      </div>
-      <div class="col-md-4">
-        <label class="form-label fw-semibold">Statement Amount</label>
-        <input type="number" class="form-control bg-light" [value]="calculatedAmounts.statementAmount" readonly />
-      </div>
-    </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Total Adjustment Amt (- deduction)</label>
+          <input type="number" class="form-control bg-light" formControlName="totalAdjustmentAmt" />
+        </div>
 
-    <div *ngIf="pensionerInfo" class="row g-3 mb-4">
-      <div class="col-md-3">
-        <label class="form-label fw-semibold">Transfer To Govt. Adj.</label>
-        <input type="number" class="form-control" formControlName="transferToGovtAdj" />
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Total Payment Amt</label>
+          <input type="number" class="form-control bg-light" formControlName="totalPaymentAmt" />
+        </div>
       </div>
-      <div class="col-md-3">
-        <label class="form-label fw-semibold">Payment from bank A/c</label>
-        <input type="number" class="form-control" formControlName="paymentFromBankAc" />
-      </div>
-      <div class="col-md-3">
-        <label class="form-label fw-semibold">Additional pay Amount</label>
-        <input type="number" class="form-control" formControlName="additionalPayAmount" />
-      </div>
-    </div>
 
-    <!-- ============== AMOUNT CALCULATION SECTION ============== -->
-    <div *ngIf="pensionerInfo" class="section-header mb-3">
-      <h5 class="text-warning fw-bold">
-        <i class="bi bi-calculator me-2"></i>
-        Amount Calculation
-      </h5>
-      <hr class="text-warning" />
-    </div>
+      <div *ngIf="pensionerInfo" class="row g-3 mb-3">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Tax</label>
+          <input type="number" class="form-control" formControlName="tax" />
+        </div>
 
-    <!-- Nominee and New Scheme -->
-    <div *ngIf="pensionerInfo" class="row g-3 mb-3">
-      <div class="col-md-6">
-        <label class="form-label fw-semibold">Nominee</label>
-        <input type="text" class="form-control" formControlName="nominee" placeholder="Enter nominee name" />
-      </div>
-      <div class="col-md-6">
-        <label class="form-label fw-semibold">New Scheme</label>
-        <select class="form-select" formControlName="newScheme">
-          <!-- Call from API -->
-        </select>
-      </div>
-    </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Statement Date</label>
+          <input
+            class="form-control"
+            formControlName="statementDate"
+            placeholder="yyyy-mm-dd"
+            #statementDate
+            (keydown)="utilsService.dateInput(statementDate, $event)"
+            (blur)="utilsService.validateNepaliDate(statementDate)"
+          />
+        </div>
 
-    <!-- Remarks -->
-    <div *ngIf="pensionerInfo" class="row g-3 mb-4">
-      <div class="col-12">
-        <label class="form-label fw-semibold">Remarks</label>
-        <textarea class="form-control" formControlName="remarks" rows="2" placeholder="Enter remarks"></textarea>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Statement Amount</label>
+          <input type="number" class="form-control bg-light" formControlName="statementAmount" />
+        </div>
       </div>
-    </div>
+
+      <div *ngIf="pensionerInfo" class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Transfer To Govt. Adj.</label>
+          <input type="number" class="form-control" formControlName="transferToGovtAdj" />
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Payment from bank A/c</label>
+          <input type="number" class="form-control" formControlName="paymentFromBankAc" />
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Additional pay Amount</label>
+          <input type="number" class="form-control" formControlName="additionalPayAmount" />
+        </div>
+      </div>
+
+      <!-- ============== AMOUNT CALCULATION SECTION ============== -->
+      <div *ngIf="pensionerInfo" class="section-header mb-3">
+        <h5 class="text-warning fw-bold">
+          <i class="bi bi-calculator me-2"></i>
+          Amount Calculation
+        </h5>
+        <hr class="text-warning" />
+      </div>
+
+      <!-- Nominee and New Scheme -->
+      <div *ngIf="pensionerInfo" class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Nominee</label>
+          <input class="form-control" formControlName="nominee" placeholder="Enter nominee name" />
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">New Scheme</label>
+          <ng-select
+            appendTo="body"
+            [items]="schemeTypes"
+            bindValue="code"
+            bindLabel="name"
+            formControlName="newSchemeCode"
+          ></ng-select>
+        </div>
+      </div>
+
+      <!-- Remarks -->
+      <div *ngIf="pensionerInfo" class="row g-3 mb-4">
+        <div class="col-12">
+          <label class="form-label fw-semibold">Remarks</label>
+          <textarea class="form-control" formControlName="remarks" rows="2" placeholder="Enter remarks"></textarea>
+        </div>
+      </div>
+    </form>
 
     <!-- ===============================================================
                Calculation Result Section (MERGED)
                ===============================================================-->
-    <div *ngIf="calculationResult">
+    <!-- <div *ngIf="calculationResult">
       <hr class="my-4" />
       <div class="alert alert-success mt-4">
         <strong>Calculation Complete:</strong> Voucher ID:
@@ -351,30 +405,23 @@
         </tfoot>
       </table>
     </div>
-  </div>
+  </div> -->
 
-  <div class="d-grid gap-3 d-md-flex justify-content-md-end">
-    <button type="button" class="btn btn-outline-secondary px-4 me-md-2" (click)="onCancel()">
-      <i class="bi bi-cross-circle me-2"></i>
-      Cancel
-    </button>
+    <div class="d-grid gap-3 d-md-flex justify-content-md-end">
+      <button type="button" class="btn btn-outline-secondary px-4 me-md-2" (click)="onCancel()">
+        <i class="bi bi-cross-circle me-2"></i>
+        Cancel
+      </button>
 
-    <button
-      type="submit"
-      class="btn btn-primary px-4 position-relative"
-      [disabled]="!entryForm.valid || isProcessing || !transactionInfo"
-      (click)="saveTransaction()"
-    >
-      <i class="bi bi-save-circle me-2"></i>
-      Save
-    </button>
-  </div>
-
-  <!-- -------------------- Footer ------------------------------- -->
-  <div class="card-footer bg-light border-0 py-3">
-    <div class="text-muted text-center small">
-      <i class="bi bi-shield-check me-1"></i>
-      All voucher calculations are automatically saved and audited
+      <button
+        type="submit"
+        class="btn btn-primary px-4 position-relative"
+        [disabled]="!entryForm.valid || isProcessing || !transactionInfo"
+        (click)="saveTransaction()"
+      >
+        <i class="bi bi-save-circle me-2"></i>
+        Save
+      </button>
     </div>
   </div>
 </div>

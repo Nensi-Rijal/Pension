@@ -5,8 +5,8 @@ import { UtilsService } from '../../../_services/utils.service';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSort, Sort } from '@angular/material/sort';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { MonthlyPensionCalculationService } from '../../../_services/monthly-pension-calculation.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { VoucherService } from '../../../_services/voucher.service';
 
 @Component({
   selector: 'app-monthly-pension-generation',
@@ -22,9 +22,9 @@ export class MonthlyPensionGeneration implements OnInit {
   entryForm: FormGroup;
   tableColumnNames = ['sn', 'name', 'post', 'amount', 'increment', 'tax', 'total'];
 
-  calculationTypes = [
-    { id: 1, name: 'Monthly' },
-    { id: 2, name: 'Increment' },
+  voucherTypes = [
+    { id: 2, name: 'Monthly Pension' },
+    { id: 3, name: 'Increment Calculation' },
   ];
 
   monthList = [
@@ -50,16 +50,16 @@ export class MonthlyPensionGeneration implements OnInit {
     private router: Router,
     private fb: FormBuilder,
     private liveAnnouncer: LiveAnnouncer,
-    private monthlyCalculationService: MonthlyPensionCalculationService,
+    private voucherService: VoucherService,
     private utilsService: UtilsService,
   ) {
     this.entryForm = this.fb.group({
       month: ['', Validators.required],
-      calculationType: ['', Validators.required],
-      calculationDate: ['', Validators.required],
+      voucherType: ['', Validators.required],
+      statementDate: ['', Validators.required],
     });
 
-    this.entryForm.get('calculationDate')?.setValue(sessionStorage.getItem('CURRENT_DATE_NEP'));
+    this.entryForm.get('statementDate')?.setValue(sessionStorage.getItem('CURRENT_DATE_NEP'));
   }
 
   announceSortChange(sortState: Sort) {
@@ -88,7 +88,7 @@ export class MonthlyPensionGeneration implements OnInit {
 
   private getMasterById(id: number) {
     this.isLoading = true;
-    this.monthlyCalculationService.getMasterById(id).subscribe({
+    this.voucherService.getMonthlyVoucherById(id).subscribe({
       next: (data) => {
         this.utilsService.patchFormValues(this.entryForm, data);
         this.isLoading = false;
@@ -102,7 +102,7 @@ export class MonthlyPensionGeneration implements OnInit {
 
   private getDetailsByMaster(masterId: number) {
     this.isLoading = true;
-    this.monthlyCalculationService.getMonthlyPensionDetailsByMaster(masterId).subscribe({
+    this.voucherService.getMonthlyVoucherDetailsByMaster(masterId).subscribe({
       next: (data) => {
         this.dataSource = new MatTableDataSource<any>(data);
         this.isLoading = false;
@@ -116,7 +116,7 @@ export class MonthlyPensionGeneration implements OnInit {
 
   calculate() {
     this.isLoading = true;
-    this.monthlyCalculationService.generateMonthlyPension(this.entryForm.value).subscribe({
+    this.voucherService.generateMonthlyVoucher(this.entryForm.value).subscribe({
       next: (data) => {
         this.dataSource = new MatTableDataSource<any>(data);
         if (data.length > 0) this.masterId = data[0].master_id;
@@ -133,7 +133,7 @@ export class MonthlyPensionGeneration implements OnInit {
     if (!this.masterId) return;
 
     this.isLoading = true;
-    this.monthlyCalculationService.finalizeCalculation(this.masterId).subscribe({
+    this.voucherService.finalizeMonthlyVoucher(this.masterId).subscribe({
       next: (data) => {
         this.utilsService.openSnackBar(data.message);
         this.isLoading = false;

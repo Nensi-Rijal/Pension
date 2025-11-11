@@ -1,26 +1,3 @@
-// import { Injectable } from '@angular/core';
-// import { HttpClient } from '@angular/common/http';
-// import { Observable } from 'rxjs';
-
-// @Injectable({ providedIn: 'root' })
-// export class VoucherService {
-//   constructor(private http: HttpClient) {}
-
-//   /**
-//    * Calculate voucher for a pensioner
-//    */
-//   calculateVoucher(payload: any): Observable<any> {
-//     return this.http.post('/api/voucher-calc/calculate', payload);
-//   }
-
-//   /**
-//    * Download voucher statement as PDF
-//    */
-//   getVoucherStatementPdf(voucherId: number): Observable<Blob> {
-//     return this.http.get(`/api/voucher/statement/${voucherId}`, { responseType: 'blob' });
-//   }
-// }
-
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -32,31 +9,62 @@ export class VoucherService {
 
   constructor(private http: HttpClient) {}
 
-  getTransactionsForPensioner(subPNo: string) {
-    return this.http.get<any>(this.baseUrl + `/by-pensioner?subPNo=${subPNo}`);
+  getApprovalPendingVouchers() {
+    return this.http.get<any>(this.baseUrl + `/approval-pending-vouchers`);
   }
 
-  saveTransaction(data: any) {
-    return this.http.post<any>(this.baseUrl + `/save`, data);
+  // Adjustments
+  getAdjustmentTransactionsForPensioner(subPNo: string) {
+    return this.http.get<any>(this.baseUrl + `/adjustments?subPNo=${subPNo}`);
   }
 
-  calculateVoucher(payload: any) {
-    return this.http.post<any>(`${this.baseUrl}/pension-calculation`, payload);
+  saveAdjustmentVoucherTransaction(data: any) {
+    return this.http.post<any>(this.baseUrl + `/adjustments/save`, data);
   }
 
-  getVoucherPreview(pensionId: string) {
-    return this.http.get<any>(`${this.baseUrl}/statement/main/${pensionId}`);
+  calculateAdjustment(payload: any) {
+    return this.http.post<any>(`${this.baseUrl}/adjustments/calculation`, payload);
   }
 
-  downloadVoucher(pensionId: string) {
-    return this.http.get(`${this.baseUrl}/main/${pensionId}`, {
-      responseType: 'blob',
-    });
+  // Monthly Pension
+  getMonthlyVoucherTransactions() {
+    return this.http.get<any>(this.baseUrl + `/monthly/all`);
   }
 
-  getVoucherStatementPdf(voucherId: string): Observable<Blob> {
-    return this.http.get(`/api/vouchers/${encodeURIComponent(voucherId)}/statement/pdf`, {
-      responseType: 'blob',
-    });
+  getMonthlyVoucherById(id: number) {
+    return this.http.get<any>(this.baseUrl + `/monthly/${id}`);
+  }
+
+  finalizeMonthlyVoucher(id: number) {
+    return this.http.get<any>(this.baseUrl + `/monthly/${id}/finalize`);
+  }
+
+  getMonthlyVoucherDetailsByMaster(masterId: number) {
+    return this.http.get<any>(this.baseUrl + `/monthly/${masterId}/details`);
+  }
+
+  generateMonthlyVoucher(data: any) {
+    return this.http.post<any>(this.baseUrl + `/monthly`, data);
+  }
+
+  // Payment Voucher
+  getPaymentVoucherTransactions() {
+    return this.http.get<any>(this.baseUrl + `/payments/all`);
+  }
+
+  getPaymentTransactionById(id: number) {
+    return this.http.get<any>(this.baseUrl + `/payments/${id}`);
+  }
+
+  getPaymentDetailsByMaster(id: number) {
+    return this.http.get<any>(this.baseUrl + `/payments/${id}/details`);
+  }
+
+  savePayment(data: any) {
+    return this.http.post<any>(this.baseUrl + `/payments`, data);
+  }
+
+  getPayableAmountInfo(data: any) {
+    return this.http.post<any>(this.baseUrl + `/payable-amount-info`, data);
   }
 }

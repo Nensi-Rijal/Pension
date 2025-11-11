@@ -15,10 +15,10 @@
         <label>Type</label>
         <ng-select
           appendTo="body"
-          [items]="calculationTypes"
+          [items]="voucherTypes"
           bindLabel="name"
           bindValue="id"
-          formControlName="calculationType"
+          formControlName="voucherType"
         ></ng-select>
       </div>
 
@@ -59,7 +59,7 @@
     <ng-container matColumnDef="amount">
       <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">Amount</th>
       <td mat-cell *matCellDef="let element">
-        {{ element.amount }}
+        {{ element.receivable_amount }}
       </td>
     </ng-container>
 
@@ -80,7 +80,7 @@
     <ng-container matColumnDef="total">
       <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">Total</th>
       <td mat-cell *matCellDef="let element">
-        {{ element.total }}
+        {{ element.total_amount }}
       </td>
     </ng-container>
 

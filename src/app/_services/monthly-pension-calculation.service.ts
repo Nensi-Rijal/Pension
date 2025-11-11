@@ -23,6 +23,10 @@ export class MonthlyPensionCalculationService {
     return this.http.get<any>(this.apiUrl + `/monthly-pension-calculations/${masterId}/details`);
   }
 
+  filterDetailsByYearAndMonth(year: number, month: number) {
+    return this.http.get<any>(this.apiUrl + `/monthly-pension-calculations/filter-details?year=${year}&month=${month}`);
+  }
+
   generateMonthlyPension(data: any) {
     return this.http.post<any>(this.apiUrl + `/monthly-pension-calculations`, data);
   }

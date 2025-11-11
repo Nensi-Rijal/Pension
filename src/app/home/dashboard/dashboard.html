@@ -1,114 +1,106 @@
-<main class="p-1">
-  <div class="container p-0">
+@if (roleName && forwardableRoles.includes(roleName)) {
+  <h3>Pending Tasks</h3>
 
-     <div class="row mb-2">
-      <div class="col-12">
-        <div class="card bg-success text-white">
-         
-          <div class="card-header text-light bg-secondary">
-           <h5>Quick Action</h5>
-          </div>
-          <div class="card-body">
-            <div class="row g-2"> <!-- g-2 adds gap between cols -->
-              
-              <div class="col-md-2 col-sm-12 d-flex" *ngFor="let btn of pageButtonList">
-                <button *ngIf="btn.pages_name=='dashboard' && btn.view_role==roleName" 
-                      class="btn btn-outline-light w-100" (click)="loadPage(btn.url)">
-                  <i class="bi me-1 " [ngClass]="[btn.icon, btn.color]"></i> {{ btn.name_eng }}
-                </button>
-              </div>
-            </div>
-          </div>
-        
-      </div>
-    </div>
-     </div>
-    <!-- User Profile Quick View  -->
-    <div class="row mb-2">
-      <div class="col-12">
-        <div class="card bg-info text-white">
-          <div class="card-body">
-            <div class="row g-2"> <!-- g-2 adds gap between cols -->
-              <div class="col-md-4 col-sm-12"  >
-                <h5>System Overview</h5>
-                <p *ngIf="groupName=='PMO'">
-                  Total Users: {{ systemStats.totalUsers }} | Active
-                  Sessions: {{ systemStats.activeSessions }}
-                </p>
-              </div>
-              
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+  <div class="mat-elevation-z0 mt-2 table-container">
+    <table mat-table [dataSource]="dataSource" matSort (matSortChange)="announceSortChange($event)">
+      <ng-container matColumnDef="sn">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">S.N.</th>
+        <td mat-cell *matCellDef="let element; let i = index">
+          {{ i + 1 }}
+        </td>
+      </ng-container>
 
-    <!-- Alerts & Notifications -->
-    <div class="row mb-2">
-      <div class="col-md-7 mb-1">
-        <div class="card">
-          <div class="card-header text-light bg-danger">
-            <h5>Important Alerts</h5>
-          </div>
-          <div class="card-body">
-            <div  *ngFor="let alert of importantAlertsList">
-             <div class="alert" [ngClass]="alert.type" *ngIf="alert.view_group==groupName">
-              <div class=" d-flex justify-content-between" >
-                <div>
-                  <strong>{{ alert.title_eng }}</strong>
-                  <p class="mb-0">{{ alert.message_eng }}</p>
-                </div>
-                <small class="text-muted">{{ alert.date_eng }}</small>
-              </div>
-            </div>
-            </div>
-          </div>
-        </div>
+      <ng-container matColumnDef="statement_date">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">Statement Date</th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.statement_date }}
+        </td>
+      </ng-container>
 
-        <!-- Pensioner data  -->
-        <div class="col-md-12 mt-2"  *ngIf="groupName=='PMO'">
-          <div class="card">
-            <div class="card-header">
-              <h5>Type wise pensioer Status</h5>
-            </div>
-            <div class="card-body">
-              <div class="mb-3" *ngFor="let type of pensionTypeList">
-                <div class="d-flex justify-content-between mb-1">
-                  <span>{{ type.name_nep}}</span>
-                  <span>{{ type.count }}</span>
-                </div>
-                <div class="progress" style="height: 8px">
-                  <div class="progress-bar" [style.width.%]="type.percentage" [ngClass]="type.color"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-  
-<!-- News and Updates  -->
-    <div class="col-md-5 mb-2">
-      <div class="card">
-        <div class="card-header">
-          <h5>Latest News & Updates</h5>
-        </div>
-        <div class="card-body">
-          <div class="mb-3" *ngFor="let news of latestNewsList">
-            <div class="d-flex" *ngIf="news.view_group==groupName" >
-              <div class="flex-shrink-0">
-                <span class="badge bg-primary">{{ news.category_eng }}</span>
-              </div>
-              <div class="flex-grow-1 ms-4">
-                <h6 class="mb-1">{{ news.title_eng }}</h6>
-                <p class="mb-1 text-muted small">{{ news.summary_eng }}</p>
-                <small class="text-muted"> Date : {{ news.date_eng }}</small>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+      <ng-container matColumnDef="voucher_type">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">Voucher Type</th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.voucher_type_name }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="voucher_no">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">Voucher No</th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.voucher_no }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="start_date">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">Start Date</th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.start_date }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="end_date">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">End Date</th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.end_date }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="stage">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">Stage</th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.stage_name_nep }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="note">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">Note</th>
+        <td mat-cell *matCellDef="let element">
+          {{ element.note }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="Action">
+        <th mat-header-cell *matHeaderCellDef>Action</th>
+        <td mat-cell *matCellDef="let element">
+          <button mat-stroked-button color="primary" [matMenuTriggerFor]="mainmenu">
+            <mat-icon>more_vert</mat-icon>
+            <mat-menu #mainmenu="matMenu">
+              <!-- Forward Button -->
+              <button
+                mat-menu-item
+                *ngIf="utilsService.hasForwardPermission(element.stage, element.user_ids)"
+                (click)="showForwardDialog(element.id, element.stage, element.forward_id)"
+              >
+                स्वीकृतका लागि पठाउने<mat-icon style="color: purple">F</mat-icon>
+              </button>
+
+              <!-- Backward Button -->
+              <button
+                mat-menu-item
+                *ngIf="utilsService.hasBackwardPermission(element.stage, element.user_ids)"
+                (click)="showBackwardDialog(element.forward_id, element.stage)"
+              >
+                फिर्ता गर्ने<mat-icon style="color: green">B</mat-icon>
+              </button>
+
+              <!-- Approve Button -->
+              <button
+                mat-menu-item
+                *ngIf="(roleName == 'PMO_APPROVER' && element.stage == 3) || (roleName == 'DTCO_APPROVER' && element.stage == 7)"
+                (click)="showApproveDialog(element.forward_id)"
+              >
+                स्वीकृत गर्ने<mat-icon style="color: green">A</mat-icon>
+              </button>
+            </mat-menu>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr style="font-weight: bold; height: inherit" mat-header-row *matHeaderRowDef="tableColumnNames; sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: tableColumnNames"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="9"></td>
+      </tr>
+    </table>
   </div>
-    </div>
-
-</main>
+}
