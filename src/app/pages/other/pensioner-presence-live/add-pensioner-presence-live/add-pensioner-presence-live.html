@@ -21,11 +21,6 @@
           <input class="form-control-plaintext" formControlName="pensionSubPNo" readonly />
         </div>
 
-        <!-- <div class="col-6">
-          <label>Pensioner Name</label>
-          <input class="form-control-plaintext" [value]="nameNep" />
-        </div> -->
-
         <div class="col-3">
           <!-- Auot today date aaunu parne -->
           <label>Present Date</label>
@@ -50,46 +45,92 @@
       </div>
     </form>
 
-    <div class="p-1" align="center" style="height: 280px">
-      <video #videoElement autoplay [style]="showCamera ? 'display: block' : 'display: none'"></video>
-      <canvas #canvasElement style="display: none"></canvas>
-      <img [src]="capturedFileDataUrl" *ngIf="capturedFileDataUrl && !showCamera" alt="Captured Image" />
-    </div>
+    <div class="row my-2">
+      <!-- Capure Image -->
+      <div class="col-6">
+        <h4>Face Capture</h4>
+        <div class="p-1" align="center" style="height: 350px">
+          <video
+            #videoElement
+            autoplay
+            [style]="showCamera ? 'display: block; width: 320px; height: 240px;' : 'display: none'"
+          ></video>
+          <canvas #canvasElement style="display: none"></canvas>
+          <img [src]="capturedFileDataUrl" *ngIf="capturedFileDataUrl && !showCamera" alt="Captured Image" />
+        </div>
 
-    <div align="end">
-      @if (!showCamera) {
-        <button class="btn btn-success" (click)="startCamera()">Open Camera</button>
-      } @else {
-        <button class="btn btn-success" (click)="captureImage()">Capture</button>
-      }
-    </div>
+        <div align="start">
+          @if (!showCamera) {
+            <button class="btn btn-success" (click)="startCamera()">Open Camera</button>
+          } @else {
+            <button class="btn btn-success" (click)="captureImage()">Capture</button>
+          }
+        </div>
+      </div>
 
-    <div class="fingerprint-scanner-area">
-      <h4>Fingerprint Verification</h4>
-      <p>
-        Status: <strong>{{ fingerprintStatusMessage }}</strong>
-      </p>
+      <!-- Capture Fingerprint -->
+      <div class="col-6">
+        <h4>Fingerprint Capture</h4>
+        <div class="row">
+          <div class="col-8">
+            <label for="deviceSelect">Fingerprint Reader *</label>
+            <ng-select
+              appendTo="body"
+              [items]="devices"
+              bindLabel="device"
+              bindValue="device"
+              (change)="onDeviceChange($event)"
+            ></ng-select>
+          </div>
+          <div class="col-4">
+            <label for="deviceSelect">Select Finger Position *</label>
+            <ng-select
+              appendTo="body"
+              [items]="fingerPositions"
+              bindLabel="name"
+              bindValue="value"
+              (change)="onPositionChange($event)"
+            ></ng-select>
+          </div>
+        </div>
 
-      <button (click)="onScanFingerprint()" [disabled]="isScanning">
-        {{ isScanning ? "Scanning..." : "Start Fingerprint Scan" }}
-      </button>
+        @if (selectedDevice && selectedFingerPosition && !isCapturing) {
+          <button class="btn btn-primary my-1" (click)="startScanning()">Start Scan</button>
+        } @else if (selectedDevice && selectedFingerPosition && isCapturing) {
+          <button class="btn btn-danger my-1" (click)="stopScanning()">Stop Scan</button>
+        } @else {
+          <button class="btn btn-primary my-1" disabled>Start Scan</button>
+        }
 
-      <!-- You can show the captured data for debugging if you want -->
-      <div *ngIf="capturedFingerprintData">
-        <pre>Captured Data: {{ capturedFingerprintData | json }}</pre>
+        @if (fingerprintImageUrl) {
+          <img [src]="fingerprintImageUrl" alt="Fingerprint" width="320px" height="240px" />
+          <br />
+        } @else {
+          <div style="width: 320px; height: 240px; border: solid 1px black">Fingerprint Image</div>
+        }
+        <button
+          class="mt-1 btn btn-primary"
+          mat-raised-button
+          color="primary"
+          [disabled]="!fingerprintData || isCapturing"
+          (click)="verifyFingerprintOnBackend()"
+        >
+          Send For Verification
+        </button>
       </div>
     </div>
-  </div>
-  <div class="card-footer">
-    <div mat-dialog-actions class="mt-1" align="end">
-      <button mat-raised-button color="primary" class="me-1" [disabled]="isLoading || !entryForm.valid" (click)="save()">
-        <mat-icon>save</mat-icon>
-        Save
-      </button>
 
-      <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>
-        Close <mat-icon>close</mat-icon>
-      </button>
+    <div class="card-footer">
+      <div mat-dialog-actions class="mt-1" align="end">
+        <button mat-raised-button color="primary" class="me-1" [disabled]="isLoading || !entryForm.valid" (click)="save()">
+          <mat-icon>save</mat-icon>
+          Save
+        </button>
+
+        <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>
+          Close <mat-icon>close</mat-icon>
+        </button>
+      </div>
     </div>
   </div>
 </div>

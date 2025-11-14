@@ -1,79 +1,52 @@
-import { Injectable } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
+import { Injectable, EventEmitter } from '@angular/core';
+import { from, Observable, Subject } from 'rxjs';
+import { UtilsService } from './utils.service';
 
-export interface FingerprintCommand {
-  command: 'start_scan' | 'get_device_info';
-}
+// export interface FingerprintCommand {
+//   command: 'start_scan' | 'get_device_info';
+// }
 
-export interface FingerprintResponse {
-  status: 'success' | 'error' | 'device_not_found';
-  message: string;
-  data?: any;
-}
+// export interface FingerprintResponse {
+//   status: 'success' | 'error' | 'device_not_found';
+//   message: string;
+//   data?: any;
+// }
+
+declare var Fingerprint: any;
 
 @Injectable({ providedIn: 'root' })
 export class FingerprintService {
-  private socket: WebSocket | null = null;
-  private messages$ = new Subject<FingerprintResponse>();
-  private readonly WEBSOCKET_URL = 'ws://localhost:11100';
+  private fingerprintSdk: any;
+  private samplesAcquiredSubject = new Subject<any>();
 
-  constructor() {
-    // this.socket = new WebSocket(this.WEBSOCKET_URL);
+  // Observable for components to subscribe to
+  public samplesAcquired$ = this.samplesAcquiredSubject.asObservable();
+
+  constructor(private utilsService: UtilsService) {
+    // Initialize the SDK
+    this.fingerprintSdk = new Fingerprint.WebApi();
+
+    // Add event listeners
+    this.fingerprintSdk.on('SamplesAcquired', (s: any) => {
+      this.samplesAcquiredSubject.next(s);
+    });
+    this.fingerprintSdk.on('DeviceConnected', (e: any) => this.utilsService.openSnackBar('Fingerprint Reader connected.'));
+    this.fingerprintSdk.on('DeviceDisconnected', (e: any) => this.utilsService.openSnackBar('Fingerprint Reader disconnected.'));
+    this.fingerprintSdk.on('CommunicationFailed', (e: any) => this.utilsService.openSnackBar('Fingerprint Communication Failed'));
   }
 
-  public connect(): Observable<FingerprintResponse> {
-    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
-      this.socket = new WebSocket(this.WEBSOCKET_URL);
-
-      this.socket.onopen = () => {
-        console.log('Connected to fingerprint agent.');
-        // You could request device info upon connection
-        // this.sendCommand({ command: 'get_device_info' });
-      };
-
-      this.socket.onmessage = (event) => {
-        try {
-          const response: FingerprintResponse = JSON.parse(event.data);
-          this.messages$.next(response);
-        } catch (error) {
-          console.error('Failed to parse message from agent:', event.data);
-          this.messages$.next({
-            status: 'error',
-            message: 'Invalid response from agent.',
-          });
-        }
-      };
-
-      this.socket.onerror = (error) => {
-        console.error('Fingerprint agent connection error:', error);
-        this.messages$.next({
-          status: 'error',
-          message: 'Could not connect to the fingerprint agent. Is it running?',
-        });
-      };
-
-      this.socket.onclose = () => {
-        console.log('Disconnected from fingerprint agent.');
-      };
-    }
-    return this.messages$.asObservable();
+  getDevices(): Observable<string[]> {
+    return from(this.fingerprintSdk.enumerateDevices()) as Observable<string[]>;
   }
 
-  public sendCommand(command: FingerprintCommand): void {
-    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
-      this.socket.send(JSON.stringify(command));
-    } else {
-      console.error('Cannot send command. WebSocket is not connected.');
-      this.messages$.next({
-        status: 'error',
-        message: 'Not connected to the fingerprint agent.',
-      });
-    }
+  startCapture(deviceId: string): Observable<void> {
+    // As per the documentation (page 55), you can request the format.
+    // PngImage is a good choice for sending to a web server.
+    const sampleFormat = Fingerprint.SampleFormat.PngImage;
+    return from(this.fingerprintSdk.startAcquisition(sampleFormat, deviceId)) as Observable<void>;
   }
 
-  public disconnect(): void {
-    if (this.socket) {
-      this.socket.close();
-    }
+  stopCapture(deviceId: string): Observable<void> {
+    return from(this.fingerprintSdk.stopAcquisition(deviceId)) as Observable<void>;
   }
 }

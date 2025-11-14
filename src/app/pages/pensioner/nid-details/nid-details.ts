@@ -38,7 +38,7 @@ export class NidDetails {
       next: (data) => {
         this.nidDetails = data.citizenDataForPublicServiceCommision;
         if (this.nidDetails && this.nidDetails.portraitImage) {
-          this.imageUrl = this.convertBytesForImageDisplay(this.nidDetails.portraitImage);
+          this.imageUrl = this.convertBytesForImageDisplay(this.nidDetails.portraitImageJpeg);
         }
         this.isLoading = false;
       },

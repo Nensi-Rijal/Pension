@@ -14,4 +14,8 @@ export class NidService {
   getCitizenDataByNin(nin: string) {
     return this.http.post<any>(this.apiUrl + '/nid/citizen-data', { nin });
   }
+
+  biometricAuth(data: any) {
+    return this.http.post<any>(this.apiUrl + `/nid/biometric-auth`, data);
+  }
 }

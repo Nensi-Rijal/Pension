@@ -7,7 +7,7 @@
   <div class="card-header card-bg text-white py-2">
     <div class="d-flex align-items-center">
       <div>
-        <p class="mb-0 larger fw-bold">Citizen Details</p>
+        <p class="mb-0 larger fw-bold">राष्ट्रिय परिचयपत्र अनुसारको विवरण</p>
       </div>
     </div>
   </div>
@@ -15,7 +15,7 @@
     @if (nidDetails) {
       <div class="row">
         <div class="col-8">
-          <table>
+          <table class="table table-bordered">
             <tr>
               <th>Description</th>
               <th>Value</th>
@@ -42,7 +42,7 @@
               <td>Gender</td>
               <td>{{ nidDetails.gender }}</td>
             </tr>
-            <tr>
+            <!-- <tr>
               <td>Permanent State</td>
               <td>{{ nidDetails.permState }}</td>
             </tr>
@@ -57,11 +57,11 @@
             <tr>
               <td>Permanent Ward</td>
               <td>{{ nidDetails.permWard }}</td>
-            </tr>
-            <tr>
+            </tr> -->
+            <!-- <tr>
               <td>Permanent Village/Tole</td>
               <td>{{ nidDetails.permVillageTol }}</td>
-            </tr>
+            </tr> -->
             <tr>
               <td>Citizenship No.</td>
               <td>{{ nidDetails.ccNumber }}</td>
@@ -71,7 +71,7 @@
               <td>{{ nidDetails.ccIssuingDistrict }}</td>
             </tr>
             <tr>
-              <td>CC Issuing Date</td>
+              <td>Citizenship Issuing Date</td>
               <td>{{ nidDetails.ccIssuingDate }}</td>
             </tr>
             <tr>
@@ -97,11 +97,11 @@
           </table>
         </div>
         <!-- Image -->
-        <!-- <div class="col-4">
+        <div class="col-4">
           @if (imageUrl) {
             <img [src]="imageUrl" alt="NID Image" width="200px" height="150px" />
           }
-        </div> -->
+        </div>
       </div>
     }
   </div>

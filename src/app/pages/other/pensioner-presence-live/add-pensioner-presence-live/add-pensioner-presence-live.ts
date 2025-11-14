@@ -6,7 +6,8 @@ import { forkJoin, Subscription } from 'rxjs';
 import { CommonService } from '../../../../_services/common.service';
 import { PensionerRegistrationService } from '../../../../_services/pensioner-registration.service';
 import { UtilsService } from '../../../../_services/utils.service';
-import { FingerprintService, FingerprintResponse } from '../../../../_services/fingerprint.service';
+import { FingerprintService } from '../../../../_services/fingerprint.service';
+import { NidService } from '../../../../_services/nid.service';
 
 @Component({
   selector: 'app-add-pensioner-presence-live',
@@ -24,10 +25,27 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
   subPNo: string | null = null;
   nameNep: string | null = null;
 
-  private fingerprintSubscription: Subscription | null = null;
-  public fingerprintStatusMessage: string = 'Ready to scan.';
-  public isScanning: boolean = false;
-  public capturedFingerprintData: any = null;
+  // fingerprint
+  devices: any[] = [];
+  selectedDevice: string | null = null;
+  selectedFingerPosition: string | null = null;
+  isCapturing = false;
+  private samplesSubscription: Subscription | null = null;
+  fingerprintData: any;
+  fingerprintImageUrl: any;
+
+  fingerPositions = [
+    { name: 'LEFT_THUMB', value: 'LEFT_THUMB' },
+    { name: 'LEFT_INDEX', value: 'LEFT_INDEX' },
+    { name: 'LEFT_MIDDLE', value: 'LEFT_MIDDLE' },
+    { name: 'LEFT_RING', value: 'LEFT_RING' },
+    { name: 'LEFT_LITTLE', value: 'LEFT_LITTLE' },
+    { name: 'RIGHT_THUMB', value: 'RIGHT_THUMB' },
+    { name: 'RIGHT_INDEX', value: 'RIGHT_INDEX' },
+    { name: 'RIGHT_MIDDLE', value: 'RIGHT_MIDDLE' },
+    { name: 'RIGHT_RING', value: 'RIGHT_RING' },
+    { name: 'RIGHT_LITTLE', value: 'RIGHT_LITTLE' },
+  ];
 
   @ViewChild('videoElement') videoElement!: ElementRef<HTMLVideoElement>;
   @ViewChild('canvasElement') canvasElement!: ElementRef<HTMLCanvasElement>;
@@ -43,6 +61,7 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
     @Inject(MAT_DIALOG_DATA) public dialogData: any,
     private commonService: CommonService,
     private pensionerRegistrationService: PensionerRegistrationService,
+    private nidService: NidService,
     private fingerprintService: FingerprintService,
     private utilsService: UtilsService,
   ) {
@@ -69,17 +88,78 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
       this.getById();
     }
 
-    this.fingerprintSubscription = this.fingerprintService.connect().subscribe((response: FingerprintResponse) => {
-      this.handleFingerprintResponse(response);
+    // fingerprint setup
+    this.fingerprintService.getDevices().subscribe((devices) => {
+      this.devices = [];
+      devices.forEach((x) => {
+        this.devices.push({ device: x });
+      });
+
+      if (devices.length > 0) this.selectedDevice = devices[0];
+    });
+
+    this.samplesSubscription = this.fingerprintService.samplesAcquired$.subscribe((sample) => {
+      this.handleSample(sample);
     });
   }
 
   ngOnDestroy(): void {
     this.stopStream();
-    if (this.fingerprintSubscription) {
-      this.fingerprintSubscription.unsubscribe();
+    if (this.samplesSubscription) {
+      this.samplesSubscription.unsubscribe();
     }
-    this.fingerprintService.disconnect();
+  }
+
+  onDeviceChange(event: any): void {
+    console.log('device: ', event);
+    this.selectedDevice = event.device;
+  }
+
+  onPositionChange(event: any): void {
+    this.selectedFingerPosition = event.value;
+  }
+
+  startScanning(): void {
+    if (!this.selectedDevice) {
+      this.utilsService.openSnackBar('No device selected.');
+      return;
+    }
+    this.utilsService.openSnackBar('Starting capture...');
+    this.isCapturing = true;
+    this.fingerprintService.startCapture(this.selectedDevice).subscribe({
+      next: () => this.utilsService.openSnackBar('Capture started. Please scan your finger.'),
+      error: (err) => {
+        this.utilsService.openSnackBar(`Error starting capture: ${err.message}`);
+        this.isCapturing = false;
+      },
+    });
+  }
+
+  stopScanning(): void {
+    if (!this.selectedDevice) {
+      this.utilsService.openSnackBar('No device selected.');
+      return;
+    }
+    this.utilsService.openSnackBar('Stopping capture...');
+    this.isCapturing = false;
+    this.fingerprintService.stopCapture(this.selectedDevice).subscribe({
+      next: () => this.utilsService.openSnackBar('Capture stopped.'),
+      error: (err) => this.utilsService.openSnackBar(`Error stopping capture: ${err.message}`),
+    });
+  }
+
+  private handleSample(sample: any): void {
+    this.utilsService.openSnackBar('Sample acquired!');
+    // The sample object contains the fingerprint data.
+    // The format depends on what you requested in startCapture.
+    const samplesArray = JSON.parse(sample.samples);
+    const base64UrlData = samplesArray[0]; // Base64URL encoded PNG image
+    const base64Data = base64UrlData.replace(/-/g, '+').replace(/_/g, '/');
+    const padding = '='.repeat((4 - (base64Data.length % 4)) % 4);
+    const paddedBase64Data = base64Data + padding;
+    this.fingerprintData = paddedBase64Data;
+
+    this.fingerprintImageUrl = `data:image/png;base64,${this.fingerprintData}`;
   }
 
   private stopStream() {
@@ -90,43 +170,22 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
     }
   }
 
-  // Fingerprint specifics
-  public onScanFingerprint(): void {
-    this.fingerprintStatusMessage = 'Connecting to device... Please place your finger on the scanner.';
-    this.isScanning = true;
-    this.capturedFingerprintData = null;
+  public verifyFingerprintOnBackend(): void {
+    if (!this.fingerprintData) return;
+    const data = { nin: '029-270-280-0', imageData: this.fingerprintData };
 
-    // Send the command to start the scan
-    this.fingerprintService.sendCommand({ command: 'start_scan' });
+    this.isLoading = true;
+    this.nidService.biometricAuth(data).subscribe({
+      next: (data) => {
+        this.utilsService.openSnackBar('Fingerprint Verification Result: ' + data.result);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
-
-  private handleFingerprintResponse(response: FingerprintResponse): void {
-    this.isScanning = false; // Assume scanning stops after a response
-
-    switch (response.status) {
-      case 'success':
-        this.fingerprintStatusMessage = `Scan successful! Verifying...`;
-        this.capturedFingerprintData = response.data;
-
-        // **IMPORTANT**: Now send the captured data to your backend for verification
-        this.verifyFingerprintOnBackend(this.capturedFingerprintData);
-        break;
-
-      case 'error':
-        this.fingerprintStatusMessage = `Error: ${response.message}`;
-        break;
-
-      case 'device_not_found':
-        this.fingerprintStatusMessage = 'Error: Fingerprint scanner not found. Please check the connection.';
-        break;
-
-      default:
-        this.fingerprintStatusMessage = 'An unknown response was received from the agent.';
-        break;
-    }
-  }
-
-  private verifyFingerprintOnBackend(fingerprintData: any): void {}
   // Fingerprint specifics ends
 
   private loadInitialData() {
@@ -184,8 +243,10 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
     const context = canvas.getContext('2d');
     if (!context) return;
 
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    // canvas.width = video.videoWidth;
+    // canvas.height = video.videoHeight;
+    canvas.width = 320;
+    canvas.height = 240;
 
     // Draw the current video frame to the canvas
     context.drawImage(video, 0, 0, canvas.width, canvas.height);

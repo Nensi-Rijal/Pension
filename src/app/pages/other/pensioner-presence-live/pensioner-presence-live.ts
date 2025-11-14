@@ -28,17 +28,7 @@ export class PensionerPresenceLive {
 
   dataSourceSub = new MatTableDataSource<any>();
   dataSourceMain = new MatTableDataSource<any>();
-  tableColumnNames = [
-    'sn',
-    'id',
-    'presentDate',
-    'presentMode',
-    'document',
-    'remarks',
-    'status',
-    'stage',
-    'action',
-  ];
+  tableColumnNames = ['sn', 'id', 'presentDate', 'presentMode', 'document', 'remarks', 'status', 'stage', 'action'];
   tableColumnNamesMain = [
     'sn',
     'pensionId',
@@ -62,7 +52,7 @@ export class PensionerPresenceLive {
     private liveAnnouncer: LiveAnnouncer,
     private pensionerRegistrationService: PensionerRegistrationService,
     private utilsService: UtilsService,
-    private router: Router
+    private router: Router,
   ) {
     this.searchForm = this.fb.group({ subPNo: ['', Validators.required] });
   }
@@ -98,18 +88,16 @@ export class PensionerPresenceLive {
 
   private getPensionerInfoBySubPNo(subPNo: string) {
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .getPensionerInfoBySubPNo(subPNo)
-      .subscribe({
-        next: (data) => {
-          this.dataSourceMain = new MatTableDataSource<any>(data);
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.getPensionerInfoBySubPNo(subPNo).subscribe({
+      next: (data) => {
+        this.dataSourceMain = new MatTableDataSource<any>(data);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   private getPensionerPresenceData() {
@@ -140,38 +128,20 @@ export class PensionerPresenceLive {
     this.editId = id;
     this.titleText = 'Update Pensioner Presence Live';
     this.isEdit = true;
-    this.showDialogAdd(
-      this.editId,
-      this.titleText,
-      this.isEdit,
-      subPNo,
-      nameNep
-    );
+    this.showDialogAdd(this.editId, this.titleText, this.isEdit, subPNo, nameNep);
   }
 
   openSaveDialog(subPNo: string, nameNep: string): void {
     this.editId = '';
     this.titleText = 'Add Pensioner Presence Live';
     this.isEdit = false;
-    this.showDialogAdd(
-      this.editId,
-      this.titleText,
-      this.isEdit,
-      subPNo,
-      nameNep
-    );
+    this.showDialogAdd(this.editId, this.titleText, this.isEdit, subPNo, nameNep);
   }
 
-  showDialogAdd(
-    id: string,
-    titleText: String,
-    isEdit: boolean,
-    subPNo: string,
-    nameNep: string
-  ): void {
+  showDialogAdd(id: string, titleText: String, isEdit: boolean, subPNo: string, nameNep: string): void {
     const dialogRef = this.dialog.open(AddPensionerPresenceLive, {
       ...defaultDialogConfig,
-      width: '50vw',
+      width: '70vw',
       data: {
         id: id,
         isEdit: isEdit,
