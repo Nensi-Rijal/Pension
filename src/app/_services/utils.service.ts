@@ -150,6 +150,11 @@ export class UtilsService {
     return nepDate.toString();
   }
 
+  convertNepaliToEnglishDate(nepaliDate: string) {
+    var engDate = this.dateService.ConvertNtoE(nepaliDate);
+    return engDate;
+  }
+
   hasForwardPermission(stageCode: number, userIds: number[]): boolean {
     const userRole = sessionStorage.getItem('USER_ROLE');
     const userId = sessionStorage.getItem('USER_ID');

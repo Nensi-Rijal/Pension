@@ -30,7 +30,7 @@ export class MainPensionerListComponent {
     'pSchemeCode',
     'bankCode',
     'isDocument',
-    'stage',
+    'status',
     'action',
   ];
 

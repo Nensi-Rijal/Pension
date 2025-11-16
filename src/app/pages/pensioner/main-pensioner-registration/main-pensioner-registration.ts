@@ -265,8 +265,8 @@ export class MainPensionerRegistration implements OnInit {
     this.pensionerRegistrationForm.get('pensionPostCode')?.setValue('');
     this.pensionerRegistrationForm.get('pensionSchemecode')?.setValue('');
     this.getPensionerCategoriesSchemesAndLevelsByType(type);
-    const is_online = this.pensionerTypeList.find((item) => item.code === type);
-    this.isOnline = is_online ? is_online.is_online : null;
+    const pensionerType = this.pensionerTypeList.find((item) => item.code === type);
+    this.isOnline = pensionerType ? pensionerType.is_online : null;
   }
 
   private getPensionerCategoriesSchemesAndLevelsByType(type: string) {

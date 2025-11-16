@@ -29,7 +29,7 @@
 
         <div class="col-2">
           <label>Level Code</label>
-          <input class="form-control" formControlName="pensionerLevelCode" />
+          <input class="form-control" formControlName="pensionerLevelCode" [readOnly]="isEdit" />
         </div>
 
         <div class="col-7">
@@ -44,21 +44,15 @@
 
         <div class="col-5">
           <label>Status</label>
-          <ng-select
-            [items]="statusList"
-            bindLabel="name"
-            bindValue="id"
-            formControlName="status"
-          >
-          </ng-select>
+          <ng-select [items]="statusList" bindLabel="name" bindValue="id" formControlName="status"> </ng-select>
         </div>
       </div>
     </form>
   </div>
   <div class="card-footer">
     <div mat-dialog-actions class="mt-1" align="end">
-      <button mat-raised-button color="primary" class="me-1" [disabled]="isLoading || !entryForm.valid"
-        (click)="save()"> <mat-icon>save</mat-icon>
+      <button mat-raised-button color="primary" class="me-1" [disabled]="isLoading || !entryForm.valid" (click)="save()">
+        <mat-icon>save</mat-icon>
         Save
       </button>
       <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>

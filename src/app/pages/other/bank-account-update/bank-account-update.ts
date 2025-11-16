@@ -8,7 +8,6 @@ import { Router } from '@angular/router';
 import { defaultDialogConfig } from '../../../_configs/default_dialog_config';
 import { PensionerRegistrationService } from '../../../_services/pensioner-registration.service';
 import { UtilsService } from '../../../_services/utils.service';
-import { VertualPresenceRegister } from '../../pensioner/vertual-presence-register/vertual-presence-register';
 import { SharedModule } from '../../../shared/shared-module';
 import { AddBankAccount } from './add-bank-account/add-bank-account';
 
@@ -28,15 +27,7 @@ export class BankAccountUpdate {
 
   dataSourceSub = new MatTableDataSource<any>();
   dataSourceMain = new MatTableDataSource<any>();
-  tableColumnNames = [
-    'sn',
-    'id',
-    'updateDate',
-    'accountNo',
-    'status',
-    'stage',
-    'action',
-  ];
+  tableColumnNames = ['sn', 'id', 'updateDate', 'accountNo', 'status', 'stage', 'action'];
   tableColumnNamesMain = [
     'sn',
     'pensionId',
@@ -60,7 +51,7 @@ export class BankAccountUpdate {
     private liveAnnouncer: LiveAnnouncer,
     private pensionerRegistrationService: PensionerRegistrationService,
     private utilsService: UtilsService,
-    private router: Router
+    private router: Router,
   ) {
     this.searchForm = this.fb.group({ subPNo: ['', Validators.required] });
   }
@@ -92,18 +83,16 @@ export class BankAccountUpdate {
 
   private getPensionerInfoBySubPNo(subPNo: string) {
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .getPensionerInfoBySubPNo(subPNo)
-      .subscribe({
-        next: (data) => {
-          this.dataSourceMain = new MatTableDataSource<any>(data);
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.getPensionerInfoBySubPNo(subPNo).subscribe({
+      next: (data) => {
+        this.dataSourceMain = new MatTableDataSource<any>(data);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   private getPensionerBankAccounts() {
@@ -111,18 +100,16 @@ export class BankAccountUpdate {
     if (!subPNo) return;
 
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .getPensionerBankAccounts(subPNo)
-      .subscribe({
-        next: (data) => {
-          this.dataSourceSub = new MatTableDataSource<any>(data);
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.getPensionerBankAccounts(subPNo).subscribe({
+      next: (data) => {
+        this.dataSourceSub = new MatTableDataSource<any>(data);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   loadPage() {
@@ -136,35 +123,17 @@ export class BankAccountUpdate {
     this.editId = id;
     this.titleText = 'Update Bank Account Registration';
     this.isEdit = true;
-    this.showDialogAdd(
-      this.editId,
-      this.titleText,
-      this.isEdit,
-      subPNo,
-      nameNep
-    );
+    this.showDialogAdd(this.editId, this.titleText, this.isEdit, subPNo, nameNep);
   }
 
   openSaveDialog(subPNo: string, nameNep: string): void {
     this.editId = '';
     this.titleText = 'Add Bank Account Registration';
     this.isEdit = false;
-    this.showDialogAdd(
-      this.editId,
-      this.titleText,
-      this.isEdit,
-      subPNo,
-      nameNep
-    );
+    this.showDialogAdd(this.editId, this.titleText, this.isEdit, subPNo, nameNep);
   }
 
-  showDialogAdd(
-    id: string,
-    titleText: String,
-    isEdit: boolean,
-    subPNo: string,
-    nameNep: string
-  ): void {
+  showDialogAdd(id: string, titleText: String, isEdit: boolean, subPNo: string, nameNep: string): void {
     const dialogRef = this.dialog.open(AddBankAccount, {
       ...defaultDialogConfig,
       width: '600px',

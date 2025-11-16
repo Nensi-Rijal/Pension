@@ -63,13 +63,14 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
     private pensionerRegistrationService: PensionerRegistrationService,
     private nidService: NidService,
     private fingerprintService: FingerprintService,
-    private utilsService: UtilsService,
+    public utilsService: UtilsService,
   ) {
     this.entryForm = this.fb.group({
       id: [''],
       pensionSubPNo: ['', Validators.required],
       presentDate: ['', Validators.required],
-      nid: [''],
+      presentDateEng: [''],
+      nid: ['', Validators.required],
       remarks: [''],
       status: ['', Validators.required],
     });
@@ -172,7 +173,9 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
 
   public verifyFingerprintOnBackend(): void {
     if (!this.fingerprintData) return;
-    const data = { nin: '029-270-280-0', imageData: this.fingerprintData };
+    // '029-270-280-0'
+    const nid = this.entryForm.get('nid')?.value;
+    const data = { nin: nid, fingerprintPosition: this.selectedFingerPosition, imageData: this.fingerprintData };
 
     this.isLoading = true;
     this.nidService.biometricAuth(data).subscribe({
@@ -274,6 +277,9 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
 
   save() {
     if (!this.capturedFile) return;
+    const presentDate = this.entryForm.get('presentDate')?.value;
+    const presentDateEng = this.utilsService.convertNepaliToEnglishDate(presentDate);
+    this.entryForm.get('presentDateEng')?.setValue(presentDateEng);
 
     this.isLoading = true;
     this.pensionerRegistrationService.savePensionPresence(this.capturedFile, this.entryForm.value).subscribe({

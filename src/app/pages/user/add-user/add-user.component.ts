@@ -1,10 +1,5 @@
 import { Component, Inject } from '@angular/core';
-import {
-  FormGroup,
-  FormBuilder,
-  Validators,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatSelectModule } from '@angular/material/select';
@@ -18,13 +13,7 @@ import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-add-user',
-  imports: [
-    SharedModule,
-    ReactiveFormsModule,
-    MatDividerModule,
-    MatSelectModule,
-    CommonModule,
-  ],
+  imports: [SharedModule, ReactiveFormsModule, MatDividerModule, MatSelectModule, CommonModule],
   templateUrl: './add-user.component.html',
   styleUrl: './add-user.component.css',
 })
@@ -53,18 +42,18 @@ export class AddUserComponent {
     private commonService: CommonService,
     private officeService: OfficeService,
     private userService: UserService,
-    private utilsService: UtilsService
+    private utilsService: UtilsService,
   ) {
     this.entryForm = this.fb.group({
-      userGroupId: [null, Validators.required],
-      roleId: [null, Validators.required],
+      userGroupId: [null],
+      roleId: [null],
       username: ['', Validators.required],
       fullName: ['', Validators.required],
       mobileNo: ['', Validators.required],
       email: [''],
       status: [null, Validators.required],
-      officeTypeId: [null, Validators.required],
-      officeCode: ['', Validators.required],
+      officeTypeId: [null],
+      officeCode: [''],
       messageMedium: ['', Validators.required],
     });
 

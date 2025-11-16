@@ -1,84 +1,71 @@
 <div class="container-fluid p-0">
-    <div class="card shadow-0 border-1">
-        <div class="v2-loading-shade" *ngIf="isLoading">
-            <mat-spinner *ngIf="isLoading"></mat-spinner>
-            <span class="loading-text">Loading...</span>
+  <div class="card shadow-0 border-1">
+    <div class="v2-loading-shade" *ngIf="isLoading">
+      <mat-spinner *ngIf="isLoading"></mat-spinner>
+      <span class="loading-text">Loading...</span>
+    </div>
+    <div class="card-header card-bg text-white py-2">
+      <div class="d-flex align-items-center">
+        <i class="bi bi bi-arrow-right-circle-fill me-3 icon-block"></i>
+        <div>
+          <h6 class="card-title mb-1 mt-1 fw-bold">निवृत्तभरकको प्रकार</h6>
         </div>
-        <div class="card-header card-bg text-white py-2">
-            <div class="d-flex align-items-center">
-                <i class="bi bi bi-arrow-right-circle-fill me-3 icon-block"></i>
-                <div>
-                    <h6 class="card-title mb-1 mt-1 fw-bold">निवृत्तभरकको प्रकार</h6>
-                </div>
-            </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-10 position-relative">
+          <input type="text" class="form-control ps-5" placeholder="Search..." (keyup)="applyFilter(searchInput)" #searchInput />
+          <span class="search-icon mt-1">
+            <mat-icon>search</mat-icon>
+          </span>
         </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-10 position-relative">
-                    <input type="text" class="form-control ps-5" placeholder="Search..."
-                        (keyup)="applyFilter(searchInput)" #searchInput />
-                    <span class="search-icon mt-1">
-                        <mat-icon>search</mat-icon>
-                    </span>
-                </div>
-                <div class="col-2 text-end">
+        <!-- <div class="col-2 text-end">
           <button style="width: auto" mat-raised-button color="primary" (click)="openSaveDialog()">
             <mat-icon>add</mat-icon> Add New
           </button>
-        </div>
-            </div>
-            <div class="mat-elevation-z0  mt-2 table-container">
-                <table mat-table [dataSource]="dataSource" matSort (matSortChange)="announceSortChange($event)">
-                    <ng-container matColumnDef="sn">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">
-                            S.N.
-                        </th>
-                        <td mat-cell *matCellDef="let element; let i = index">
-                            {{ i + 1 }}
-                        </td>
-                    </ng-container>
+        </div> -->
+      </div>
+      <div class="mat-elevation-z0 mt-2 table-container">
+        <table mat-table [dataSource]="dataSource" matSort (matSortChange)="announceSortChange($event)">
+          <ng-container matColumnDef="sn">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">S.N.</th>
+            <td mat-cell *matCellDef="let element; let i = index">
+              {{ i + 1 }}
+            </td>
+          </ng-container>
 
-                    <ng-container matColumnDef="name">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">
-                            Pensioner Type
-                        </th>
-                        <td mat-cell *matCellDef="let element">
-                            {{ element.name }}
-                        </td>
-                    </ng-container>
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">Pensioner Type</th>
+            <td mat-cell *matCellDef="let element">
+              {{ element.name }}
+            </td>
+          </ng-container>
 
-                   
+          <ng-container matColumnDef="code">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">Code</th>
+            <td mat-cell *matCellDef="let element">
+              {{ element.code }}
+            </td>
+          </ng-container>
 
-                    <ng-container matColumnDef="code">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">
-                            Code
-                        </th>
-                        <td mat-cell *matCellDef="let element">
-                            {{ element.code }}
-                        </td>
-                    </ng-container>
+          <ng-container matColumnDef="isOnline">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">is Integration?</th>
+            <td mat-cell *matCellDef="let element">{{ element.is_online }}</td>
+          </ng-container>
 
-                    <ng-container matColumnDef="isOnline">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">
-                            is Integration?
-                        </th>
-                        <td mat-cell *matCellDef="let element">{{ element.is_online }}</td>
-                    </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">Status</th>
+            <td mat-cell *matCellDef="let element">{{ element.status }}</td>
+          </ng-container>
 
-                    <ng-container matColumnDef="status">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">
-                            Status
-                        </th>
-                        <td mat-cell *matCellDef="let element">{{ element.status }}</td>
-                    </ng-container>
-
-                    <tr style="font-weight: bold; height: inherit" mat-header-row
-                        *matHeaderRowDef="tableColumnNames; sticky: true"></tr>
-                    <tr mat-row *matRowDef="let row; columns: tableColumnNames"></tr>
-                    <tr class="mat-row" *matNoDataRow>
-                        <td class="mat-cell" colspan="9"></td>
-                    </tr>
-                </table>
-            </div>
-        </div>
+          <tr style="font-weight: bold; height: inherit" mat-header-row *matHeaderRowDef="tableColumnNames; sticky: true"></tr>
+          <tr mat-row *matRowDef="let row; columns: tableColumnNames"></tr>
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell" colspan="9"></td>
+          </tr>
+        </table>
+      </div>
     </div>
+  </div>
+</div>

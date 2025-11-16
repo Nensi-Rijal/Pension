@@ -15,58 +15,55 @@
   </div>
   <div class="card-body">
     <form [formGroup]="entryForm">
+      @if (isEdit == false) {
+        <div class="row">
+          <div class="col-2">
+            <label>User Group*</label>
+            <ng-select
+              [items]="userGroupList"
+              bindLabel="name"
+              bindValue="id"
+              appendTo="body"
+              formControlName="userGroupId"
+              (close)="onUserGroupChange()"
+            >
+            </ng-select>
+          </div>
+
+          <div class="col-2">
+            <label>Role*</label>
+            <ng-select [items]="roleList" bindLabel="name" bindValue="id" appendTo="body" formControlName="roleId"> </ng-select>
+          </div>
+
+          <div class="col-2">
+            <label>Office Type*</label>
+            <ng-select
+              [items]="officeTypeList"
+              bindLabel="name"
+              bindValue="id"
+              appendTo="body"
+              formControlName="officeTypeId"
+              (close)="onOfficeTypeChange()"
+            >
+            </ng-select>
+          </div>
+
+          <div class="col-6">
+            <label>Office*</label>
+            <ng-select
+              [items]="officeList"
+              bindLabel="name"
+              bindValue="code"
+              appendTo="body"
+              placeholder="Select office name"
+              formControlName="officeCode"
+            >
+            </ng-select>
+          </div>
+        </div>
+      }
+
       <div class="row">
-        <div class="col-2">
-          <label>User Group*</label>
-          <ng-select
-            [items]="userGroupList"
-            bindLabel="name"
-            bindValue="id"
-            appendTo="body"
-            formControlName="userGroupId"
-            (close)="onUserGroupChange()"
-          >
-          </ng-select>
-        </div>
-
-        <div class="col-2">
-          <label>Role*</label>
-          <ng-select
-            [items]="roleList"
-            bindLabel="name"
-            bindValue="id"
-            appendTo="body"
-            formControlName="roleId"
-          >
-          </ng-select>
-        </div>
-
-        <div class="col-2">
-          <label>Office Type*</label>
-          <ng-select
-            [items]="officeTypeList"
-            bindLabel="name"
-            bindValue="id"
-            appendTo="body"
-            formControlName="officeTypeId"
-            (close)="onOfficeTypeChange()"
-          >
-          </ng-select>
-        </div>
-
-        <div class="col-6">
-          <label>Office*</label>
-          <ng-select
-            [items]="officeList"
-            bindLabel="name"
-            bindValue="code"
-            appendTo="body"
-            placeholder="Select office name"
-            formControlName="officeCode"
-          >
-          </ng-select>
-        </div>
-
         <div class="col-3">
           <label>UserName*</label>
           <input class="form-control" formControlName="username" />
@@ -79,11 +76,7 @@
 
         <div class="col-3">
           <label>Mobile*</label>
-          <input
-            class="form-control"
-            formControlName="mobileNo"
-            type="string"
-          />
+          <input class="form-control" formControlName="mobileNo" type="string" />
         </div>
 
         <div class="col-4">
@@ -104,37 +97,18 @@
 
         <div class="col-2">
           <label>अवस्था*</label>
-          <ng-select
-            [items]="statusList"
-            bindLabel="name"
-            bindValue="id"
-            appendTo="body"
-            formControlName="status"
-          >
-          </ng-select>
+          <ng-select [items]="statusList" bindLabel="name" bindValue="id" appendTo="body" formControlName="status"> </ng-select>
         </div>
       </div>
     </form>
   </div>
   <div class="card-footer">
     <div mat-dialog-actions class="mt-1" align="end">
-      <button
-        mat-raised-button
-        color="primary"
-        class="me-1"
-        [disabled]="isLoading || !entryForm.valid"
-        (click)="save()"
-      >
+      <button mat-raised-button color="primary" class="me-1" [disabled]="isLoading || !entryForm.valid" (click)="save()">
         <mat-icon> save </mat-icon>
         Save
       </button>
-      <button
-        mat-raised-button
-        color="warn"
-        [disabled]="isLoading"
-        (click)="closeDialog()"
-        cdkFocusInitial
-      >
+      <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>
         <mat-icon> close </mat-icon>
         Close
       </button>

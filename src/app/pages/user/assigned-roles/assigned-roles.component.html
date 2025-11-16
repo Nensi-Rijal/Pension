@@ -6,9 +6,7 @@
   <div class="card-header card-bg text-white py-2">
     <div class="d-flex align-items-center">
       <div>
-        <p class="mb-0 larger fw-bold">
-          {{ titleText }}: {{ userFullName }} ({{ username }})
-        </p>
+        <p class="mb-0 larger fw-bold">{{ titleText }}: {{ userFullName }} ({{ username }})</p>
       </div>
     </div>
   </div>
@@ -16,89 +14,85 @@
   <div class="card-body">
     <form [formGroup]="entryForm">
       <div class="row">
-        
         <div class="col-2">
           <label>Office Type</label>
-          <ng-select appendTo="body" [items]="officeTypeList" bindLabel="name" bindValue="id"
-            formControlName="officeTypeId" (change)="onOfficeTypeChange()">
+          <ng-select
+            appendTo="body"
+            [items]="officeTypeList"
+            bindLabel="name"
+            bindValue="id"
+            formControlName="officeTypeId"
+            (change)="onOfficeTypeChange()"
+          >
           </ng-select>
         </div>
 
         <div class="col-5">
           <label>Office</label>
-          <ng-select appendTo="body" [items]="officeList" bindLabel="name" bindValue="code"
-            formControlName="officeCode">
+          <ng-select appendTo="body" [items]="officeList" bindLabel="name" bindValue="code" formControlName="officeCode">
           </ng-select>
         </div>
 
         <div class="col-2">
           <label>User Group</label>
-          <ng-select appendTo="body" [items]="userGroupList" bindLabel="name" bindValue="id"
-            formControlName="userGroupId" (change)="onUserGroupChange()">
+          <ng-select
+            appendTo="body"
+            [items]="userGroupList"
+            bindLabel="name"
+            bindValue="id"
+            formControlName="userGroupId"
+            (change)="onUserGroupChange()"
+          >
           </ng-select>
         </div>
 
         <div class="col-2">
           <label>Role</label>
-          <ng-select appendTo="body" [items]="roleList" bindLabel="name" bindValue="id" formControlName="roleId">
-          </ng-select>
+          <ng-select appendTo="body" [items]="roleList" bindLabel="name" bindValue="id" formControlName="roleId"> </ng-select>
         </div>
 
-        <button mat-icon-button color="primary" class="mt-3" [disabled]="isLoading || !entryForm.valid"
-          (click)="addRole()">
-          <mat-icon>add</mat-icon>
+        <button mat-icon-button color="primary" class="mt-3" [disabled]="isLoading || !entryForm.valid" (click)="addRole()">
+          <mat-icon color="primary">add</mat-icon>
         </button>
       </div>
     </form>
     <div class="mat-elevation-z0 p-0 mt-2 table-container">
       <table mat-table [dataSource]="dataSource" matSort (matSortChange)="announceSortChange($event)">
         <ng-container matColumnDef="sn">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">
-            S.N.
-          </th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">S.N.</th>
           <td mat-cell *matCellDef="let element; let i = index">
             {{ i + 1 }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="group">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">
-            User Group
-          </th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">User Group</th>
           <td mat-cell *matCellDef="let element">{{ element.groupNameNep }}</td>
         </ng-container>
 
         <ng-container matColumnDef="role">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">
-            Role Name
-          </th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">Role Name</th>
           <td mat-cell *matCellDef="let element">
             {{ element.roleNameEng }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="officeCode">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">
-            Office Code
-          </th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">Office Code</th>
           <td mat-cell *matCellDef="let element">
             {{ element.officeCode }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="officeName">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">
-            Office
-          </th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">Office</th>
           <td mat-cell *matCellDef="let element">
             {{ element.officeNameNep }}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="Action">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">
-            Action
-          </th>
+          <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">Action</th>
           <td mat-cell *matCellDef="let element">
             <button mat-icon-button color="primary" class="small-icon-button" (click)="removeRole(element)">
               <mat-icon class="small-icon" color="warn">delete</mat-icon>
@@ -106,8 +100,7 @@
           </td>
         </ng-container>
 
-        <tr style="font-weight: bold; height: inherit" mat-header-row *matHeaderRowDef="tableColumnNames; sticky: true">
-        </tr>
+        <tr style="font-weight: bold; height: inherit" mat-header-row *matHeaderRowDef="tableColumnNames; sticky: true"></tr>
         <tr mat-row *matRowDef="let row; columns: tableColumnNames"></tr>
         <tr class="mat-row" *matNoDataRow>
           <td class="mat-cell" colspan="9"></td>
@@ -117,9 +110,7 @@
   </div>
   <div class="card-footer">
     <div mat-dialog-actions class="mt-1" align="end">
-      <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>
-        Close
-      </button>
+      <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>Close</button>
     </div>
   </div>
 </div>

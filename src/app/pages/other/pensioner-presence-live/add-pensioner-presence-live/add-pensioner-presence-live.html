@@ -24,7 +24,14 @@
         <div class="col-3">
           <!-- Auot today date aaunu parne -->
           <label>Present Date</label>
-          <input class="form-control" formControlName="presentDate" placeholder="YYYY-MM-DD" />
+          <input
+            class="form-control"
+            formControlName="presentDate"
+            placeholder="YYYY-MM-DD"
+            #presentDate
+            (keydown)="utilsService.dateInput(presentDate, $event)"
+            (blur)="utilsService.validateNepaliDate(presentDate)"
+          />
         </div>
 
         <div class="col-3">
@@ -112,7 +119,7 @@
           class="mt-1 btn btn-primary"
           mat-raised-button
           color="primary"
-          [disabled]="!fingerprintData || isCapturing"
+          [disabled]="!fingerprintData || isCapturing || !entryForm.valid"
           (click)="verifyFingerprintOnBackend()"
         >
           Send For Verification
