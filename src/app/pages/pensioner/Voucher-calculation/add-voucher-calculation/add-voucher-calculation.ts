@@ -169,7 +169,7 @@ export class AddVoucherCalculation {
       next: (data) => {
         this.transactionInfo = data;
         this.utilsService.patchFormValues(this.entryForm, data.master);
-        this.entryForm.get('startDate')?.setValue(data.master.endDate);
+        this.entryForm.get('startDate')?.setValue(data.master.nextStartDate);
         this.entryForm.get('endDate')?.setValue(this.lastDateOfMonth);
 
         const isContinue = this.entryForm.get('continue')?.value;
