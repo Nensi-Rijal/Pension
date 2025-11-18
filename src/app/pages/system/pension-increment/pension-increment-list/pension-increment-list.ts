@@ -6,16 +6,17 @@ import { MatTableDataSource } from '@angular/material/table';
 import { defaultDialogConfig } from '../../../../_configs/default_dialog_config';
 import { CommonService } from '../../../../_services/common.service';
 import { UtilsService } from '../../../../_services/utils.service';
-import { AddPensionerOtherType } from '../../pensioner-other-type/add-pensioner-other-type/add-pensioner-other-type';
 import { CommonModule } from '@angular/common';
 import { MatMenuModule } from '@angular/material/menu';
 import { SharedModule } from '../../../../shared/shared-module';
+import { PensionIncrementService } from '../../../../_services/pension-increment.service';
+import { AddPensionIncrement } from '../add-pension-increment/add-pension-increment';
 
 @Component({
   selector: 'app-pension-increment-list',
-imports: [SharedModule, MatMenuModule,CommonModule],
+  imports: [SharedModule, MatMenuModule, CommonModule],
   templateUrl: './pension-increment-list.html',
-  styleUrl: './pension-increment-list.css'
+  styleUrl: './pension-increment-list.css',
 })
 export class PensionIncrementList implements OnInit {
   isLoading = false;
@@ -23,17 +24,17 @@ export class PensionIncrementList implements OnInit {
   isEdit = false;
   titleText = '';
   dataSource = new MatTableDataSource<any>();
-  tableColumnNames = ['sn', 'code', 'type', 'category', 'level', 'post', 'scheme', 'date', 'amount', 'status'];
-
+  tableColumnNames = ['sn', 'code', 'type', 'category', 'level', 'post', 'scheme', 'date', 'amount', 'status', 'action'];
 
   @ViewChild(MatSort)
   sort: MatSort = new MatSort();
 
   constructor(
     private liveAnnouncer: LiveAnnouncer,
-       private dialog: MatDialog,
+    private dialog: MatDialog,
     private utilsService: UtilsService,
-    private commonSercice:CommonService
+    private pensionIncrementService: PensionIncrementService,
+    private commonSercice: CommonService,
   ) {}
 
   applyFilter(input: HTMLInputElement) {
@@ -55,9 +56,8 @@ export class PensionIncrementList implements OnInit {
 
   getAll() {
     this.isLoading = true;
-    this.commonSercice.getAllPensionIncrement().subscribe({
+    this.pensionIncrementService.getAll().subscribe({
       next: (data) => {
-        console.log(data);
         this.dataSource = new MatTableDataSource<any>(data);
         this.isLoading = false;
       },
@@ -70,33 +70,32 @@ export class PensionIncrementList implements OnInit {
 
   openSaveDialog(): void {
     this.editId = '';
-    this.titleText = 'Add pensioner other type';
+    this.titleText = 'Add Pension Increment';
     this.isEdit = false;
-    
+    this.showDialogAdd(null, this.titleText, this.isEdit);
   }
 
   openEditDialog(id: number): void {
     this.editId = id;
-    this.titleText = 'Update pensioner other type';
+    this.titleText = 'Update Pension Increment';
     this.isEdit = true;
     this.showDialogAdd(this.editId, this.titleText, this.isEdit);
-      }
-    
-      showDialogAdd(id: string, titleText: String, isEdit: boolean): void {
-        const dialogRef = this.dialog.open(AddPensionerOtherType, {
-          ...defaultDialogConfig,
-          width: '65vw',
-          data: {
-            id: id,
-            isEdit: isEdit,
-            titleText: titleText,
-          },
-        });
-        dialogRef.afterClosed().subscribe((result) => {
-          if (result == 'Save') {
-            this.getAll();
-          }
-        });
-      }
-    }
+  }
 
+  showDialogAdd(id: number | null, titleText: String, isEdit: boolean): void {
+    const dialogRef = this.dialog.open(AddPensionIncrement, {
+      ...defaultDialogConfig,
+      width: '65vw',
+      data: {
+        id: id,
+        isEdit: isEdit,
+        titleText: titleText,
+      },
+    });
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result == 'Save') {
+        this.getAll();
+      }
+    });
+  }
+}

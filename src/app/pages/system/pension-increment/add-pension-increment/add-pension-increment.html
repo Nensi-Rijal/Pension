@@ -1,0 +1,111 @@
+<div class="v2-loading-shade" *ngIf="isLoading">
+  <mat-spinner *ngIf="isLoading"></mat-spinner>
+  <span class="loading-text">Loading...</span>
+</div>
+
+<div class="card shadow-lg border-0">
+  <div class="card-header card-bg text-white py-2">
+    <div class="d-flex align-items-center">
+      <div>
+        <p class="mb-0 larger fw-bold">
+          {{ titleText }}
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <form [formGroup]="entryForm">
+      <div class="row">
+        <div class="col-2">
+          <label>* Old Id</label>
+          <input class="form-control" formControlName="oldId" />
+        </div>
+
+        <div class="col-2">
+          <label>* Increment Code</label>
+          <input class="form-control" formControlName="incrementCode" />
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">* Type</label>
+          <ng-select
+            appendTo="body"
+            [items]="typesList"
+            bindLabel="name"
+            bindValue="code"
+            formControlName="typeCode"
+            (change)="onTypeChange()"
+          ></ng-select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">* Category</label>
+          <ng-select
+            appendTo="body"
+            [items]="categoryList"
+            bindLabel="name"
+            bindValue="code"
+            formControlName="categoryCode"
+            (change)="loadPensionerPost()"
+          ></ng-select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">* Level</label>
+          <ng-select
+            appendTo="body"
+            [items]="levelList"
+            bindLabel="name"
+            bindValue="code"
+            formControlName="levelCode"
+            (change)="loadPensionerPost()"
+          ></ng-select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">* Post</label>
+          <ng-select appendTo="body" [items]="postList" bindLabel="name" bindValue="code" formControlName="postCode"></ng-select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">* Pension Scheme</label>
+          <ng-select
+            appendTo="body"
+            [items]="schemeList"
+            bindLabel="name"
+            bindValue="code"
+            formControlName="schemeCode"
+          ></ng-select>
+        </div>
+
+        <div class="col-3">
+          <label>* Increment Date</label>
+          <input
+            class="form-control"
+            formControlName="incrementDate"
+            placeholder="yyyy-mm-dd"
+            #incrementDate
+            (keydown)="utilsService.dateInput(incrementDate, $event)"
+            (blur)="utilsService.validateNepaliDate(incrementDate)"
+          />
+        </div>
+
+        <div class="col-3">
+          <label>* Increment Amount</label>
+          <input class="form-control" type="number" formControlName="incrementAmount" />
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="card-footer">
+    <div mat-dialog-actions class="mt-1" align="end">
+      <button mat-raised-button color="primary" class="me-1" [disabled]="isLoading || !entryForm.valid" (click)="save()">
+        <mat-icon>save</mat-icon>
+        Save
+      </button>
+      <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>
+        Close <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+</div>

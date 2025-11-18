@@ -17,9 +17,7 @@ export class CommonService {
   }
 
   getActiveRolesByUserGroup(userGroupId: number) {
-    return this.http.get<any>(
-      this.apiUrl + `/common/roles/active?groupId=${userGroupId}`
-    );
+    return this.http.get<any>(this.apiUrl + `/common/roles/active?groupId=${userGroupId}`);
   }
 
   getAllProvince() {
@@ -31,15 +29,11 @@ export class CommonService {
   }
 
   getDistrictsByProvince(provinceCode: string) {
-    return this.http.get<any>(
-      this.apiUrl + `/common/district/filter?provinceCode=${provinceCode}`
-    );
+    return this.http.get<any>(this.apiUrl + `/common/district/filter?provinceCode=${provinceCode}`);
   }
 
   getPalikaByDistrict(districtCode: string) {
-    return this.http.get<any>(
-      this.apiUrl + `/common/palika/filter?districtCode=${districtCode}`
-    );
+    return this.http.get<any>(this.apiUrl + `/common/palika/filter?districtCode=${districtCode}`);
   }
 
   getStatusList() {
@@ -59,9 +53,7 @@ export class CommonService {
   }
 
   getActivePensionerOtherTypes() {
-    return this.http.get<any>(
-      this.apiUrl + `/common/pensioner-other-type/active`
-    );
+    return this.http.get<any>(this.apiUrl + `/common/pensioner-other-type/active`);
   }
 
   getAllPensionerOtherTypes() {
@@ -69,9 +61,7 @@ export class CommonService {
   }
 
   getActivePensionerRelation() {
-    return this.http.get<any>(
-      this.apiUrl + `/common/pensioner-relation/active`
-    );
+    return this.http.get<any>(this.apiUrl + `/common/pensioner-relation/active`);
   }
 
   getAllPensionerRelation() {
@@ -87,30 +77,19 @@ export class CommonService {
   }
 
   getActivePensionCalculationType() {
-    return this.http.get<any>(
-      this.apiUrl + `/common/pension-calculation-type/active`
-    );
+    return this.http.get<any>(this.apiUrl + `/common/pension-calculation-type/active`);
   }
 
   getAllPensionCalculationType() {
-    return this.http.get<any>(
-      this.apiUrl + `/common/pension-calculation-type/all`
-    );
+    return this.http.get<any>(this.apiUrl + `/common/pension-calculation-type/all`);
   }
 
   getActivePensionerCategoriesByType(ptCode: string) {
-    return this.http.get<any>(
-      this.apiUrl +
-        `/common/pensioner-categories/active-by-type?ptCode=${ptCode}`
-    );
+    return this.http.get<any>(this.apiUrl + `/common/pensioner-categories/active-by-type?ptCode=${ptCode}`);
   }
 
   getAllPensionerCategories() {
     return this.http.get<any>(this.apiUrl + `/common/pensioner-categories/all`);
-  }
-
-  getAllPensionIncrement() {
-    return this.http.get<any>(this.apiUrl + `/common/pension-increment/all`);
   }
 
   getAllGenders() {
@@ -122,8 +101,6 @@ export class CommonService {
   }
 
   getMonthlyLastDate(date: string) {
-    return this.http.get<any>(
-      this.apiUrl + `/common/monthly-last-date?date=${date}`
-    );
+    return this.http.get<any>(this.apiUrl + `/common/monthly-last-date?date=${date}`);
   }
 }

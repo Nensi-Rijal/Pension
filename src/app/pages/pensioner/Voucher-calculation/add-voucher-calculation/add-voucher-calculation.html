@@ -67,12 +67,26 @@
 
         <div class="col-md-2">
           <label class="form-label fw-semibold">Start Date</label>
-          <input class="form-control" formControlName="startDate" />
+          <input
+            class="form-control"
+            formControlName="startDate"
+            placeholder="yyyy-MM-dd"
+            #startDate
+            (keydown)="utilsService.dateInput(startDate, $event)"
+            (blur)="utilsService.validateNepaliDate(startDate)"
+          />
         </div>
 
         <div class="col-md-2">
           <label class="form-label fw-semibold">End Date</label>
-          <input class="form-control" formControlName="endDate" />
+          <input
+            class="form-control"
+            formControlName="endDate"
+            placeholder="yyyy-MM-dd"
+            #endDate
+            (keydown)="utilsService.dateInput(endDate, $event)"
+            (blur)="utilsService.validateNepaliDate(endDate)"
+          />
         </div>
 
         <div class="col-md-1">
@@ -137,19 +151,19 @@
             <td>{{ transaction.endDate }}</td>
 
             <td>
-              {{ transaction.receivableAmount | currency: "NPR " : "symbol" : "1.0-0" }}
+              {{ transaction.receivableAmount | currency: "NPR " : "symbol" : "1.0-2" }}
             </td>
 
             <td>
-              {{ transaction.receiveAmount | currency: "NPR " : "symbol" : "1.0-0" }}
+              {{ transaction.receiveAmount | currency: "NPR " : "symbol" : "1.0-2" }}
             </td>
 
             <td [class.text-danger]="transaction.difference < 0" [class.text-success]="transaction.difference > 0">
-              {{ transaction.difference | currency: "NPR " : "symbol" : "1.0-0" }}
+              {{ transaction.difference | currency: "NPR " : "symbol" : "1.0-2" }}
             </td>
 
             <td>
-              {{ transaction.totalAmount | currency: "NPR " : "symbol" : "1.0-0" }}
+              {{ transaction.totalAmount | currency: "NPR " : "symbol" : "1.0-2" }}
             </td>
 
             <td>{{ transaction.increment }}</td>
