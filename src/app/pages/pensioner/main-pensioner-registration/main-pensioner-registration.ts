@@ -10,7 +10,6 @@ import { PensionerPostService } from '../../../_services/pensioner-post.service'
 import { forkJoin } from 'rxjs';
 import { OfficeService } from '../../../_services/offices.service';
 import { PensionerSchemeService } from '../../../_services/pensioner-scheme.service';
-import { NidService } from '../../../_services/nid.service';
 import { MatDialog } from '@angular/material/dialog';
 import { NidDetails } from '../nid-details/nid-details';
 import { defaultDialogConfig } from '../../../_configs/default_dialog_config';
@@ -43,6 +42,7 @@ export class MainPensionerRegistration implements OnInit {
   isOnline = false;
   isEdit = false;
   editId: any;
+  isNidVerified = false;
 
   pensionerTypeList: any[] = [];
   pensionerCategoryList: any[] = [];
@@ -107,7 +107,6 @@ export class MainPensionerRegistration implements OnInit {
     private pensionerPostService: PensionerPostService,
     private pensionerSchemeService: PensionerSchemeService,
     private officeService: OfficeService,
-    private nidService: NidService,
     public utilsService: UtilsService,
   ) {
     this.initializeForm();
@@ -117,6 +116,10 @@ export class MainPensionerRegistration implements OnInit {
     this.pensionerRegistrationForm.reset;
     this.loadInitialData();
     this.processRouteParameters();
+
+    this.pensionerRegistrationForm.get('nationalId')?.valueChanges.subscribe((value) => {
+      this.isNidVerified = false;
+    });
   }
 
   private processRouteParameters() {
@@ -124,6 +127,7 @@ export class MainPensionerRegistration implements OnInit {
       const idParam = params.get('id');
       if (idParam) {
         this.isEdit = true;
+        this.isNidVerified = true;
         this.editId = idParam;
         this.getById();
       }
@@ -441,12 +445,16 @@ export class MainPensionerRegistration implements OnInit {
     //   },
     // });
 
-    this.dialog.open(NidDetails, {
+    const dialogRef = this.dialog.open(NidDetails, {
       ...defaultDialogConfig,
       width: '60vw',
       data: {
         nid,
       },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      this.isNidVerified = result;
     });
   }
 

@@ -82,9 +82,7 @@
           </ul>
         </div>
 
-        <button class="btn btn-success" (click)="createLivenessSession()">
-          Start
-        </button>
+        <button class="btn btn-success" (click)="createLivenessSession()">Start</button>
       </div>
 
       <!-- React Face Liveness Detector -->
@@ -98,30 +96,16 @@
 
       <div *ngIf="showCamera && !showLivenessDetector">
         <div class="video-container mb-3 text-center">
-          <video
-            #videoElement
-            autoplay
-            playsinline
-            style="max-width: 100%; border: 2px solid #ddd; border-radius: 8px"
-          ></video>
+          <video #videoElement autoplay playsinline style="max-width: 100%; border: 2px solid #ddd; border-radius: 8px"></video>
         </div>
 
         <div class="d-flex gap-2">
-          <button
-            class="btn btn-primary"
-            (click)="captureAndVerify()"
-            [disabled]="isVerifying"
-          >
-            <span
-              *ngIf="isVerifying"
-              class="spinner-border spinner-border-sm me-2"
-            ></span>
+          <button class="btn btn-primary" (click)="captureAndVerify()" [disabled]="isVerifying">
+            <span *ngIf="isVerifying" class="spinner-border spinner-border-sm me-2"></span>
             {{ isVerifying ? "Verifying..." : "Capture and Verify" }}
           </button>
 
-          <button class="btn btn-secondary" (click)="stopCamera()">
-            Cancel
-          </button>
+          <button class="btn btn-secondary" (click)="stopCamera()">Cancel</button>
         </div>
       </div>
 
@@ -145,10 +129,7 @@
               <div class="col-md-6">
                 <p>
                   <strong>Live Person:</strong>
-                  <span
-                    [class.text-success]="verificationResult.isLive"
-                    [class.text-danger]="!verificationResult.isLive"
-                  >
+                  <span [class.text-success]="verificationResult.isLive" [class.text-danger]="!verificationResult.isLive">
                     {{ verificationResult.isLive ? "Yes ✓" : "No ✗" }}
                   </span>
                 </p>
@@ -156,20 +137,17 @@
               <div class="col-md-6">
                 <p>
                   <strong>Face Match:</strong>
-                  <span
-                    [class.text-success]="verificationResult.facesMatch"
-                    [class.text-danger]="!verificationResult.facesMatch"
-                  >
+                  <span [class.text-success]="verificationResult.facesMatch" [class.text-danger]="!verificationResult.facesMatch">
                     {{ verificationResult.facesMatch ? "Yes ✓" : "No ✗" }}
                   </span>
                 </p>
               </div>
-              <div class="col-md-12">
+              <!-- <div class="col-md-12">
                 <p>
                   <strong>Confidence:</strong>
                   {{ verificationResult.confidence.toFixed(2) }}%
                 </p>
-              </div>
+              </div> -->
               <div class="col-md-12">
                 <p>
                   <strong>Status:</strong>

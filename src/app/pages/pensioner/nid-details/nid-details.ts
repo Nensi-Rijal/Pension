@@ -25,6 +25,7 @@ export class NidDetails {
     private utilsService: UtilsService,
   ) {
     this.nid = dialogData.nid;
+    // '029-270-280-0'
   }
 
   ngOnInit(): void {
@@ -49,17 +50,12 @@ export class NidDetails {
     });
   }
 
-  // convertBytesForImageDisplay(bytes: any) {
-  //   return 'data:image/jpeg;base64,' + bytes;
-  // }
-
   convertBytesForImageDisplay(bytes: any): SafeUrl {
-    // console.log(bytes);
     const imageUrl = 'data:image/jpeg;base64,' + bytes;
     return this.sanitizer.bypassSecurityTrustUrl(imageUrl);
   }
 
-  closeDialog() {
-    this.dialogRef.close('Close');
+  closeDialog(isVerified: boolean) {
+    this.dialogRef.close(isVerified);
   }
 }

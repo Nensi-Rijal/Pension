@@ -292,19 +292,23 @@
 
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* National ID</label>
-                <input type="text" class="form-control" formControlName="nationalId" />
+                <input class="form-control" formControlName="nationalId" />
               </div>
 
               <div class="col-md-2 d-flex align-items-end">
-                <button
-                  class="mt-4"
-                  mat-raised-button
-                  color="primary"
-                  [disabled]="isLoading || !pensionerRegistrationForm.get('nationalId')?.value"
-                  (click)="verifyNid()"
-                >
-                  Verify NID
-                </button>
+                @if (!isNidVerified) {
+                  <button
+                    class="mt-4"
+                    mat-raised-button
+                    color="primary"
+                    [disabled]="isLoading || !pensionerRegistrationForm.get('nationalId')?.value"
+                    (click)="verifyNid()"
+                  >
+                    Verify NID
+                  </button>
+                } @else {
+                  <span style="color: green">NID Verified</span>
+                }
               </div>
             </div>
           </div>
@@ -451,7 +455,7 @@
 
           <button
             class="btn btn-primary px-4 position-relative"
-            [disabled]="pensionerRegistrationForm.invalid"
+            [disabled]="!pensionerRegistrationForm.valid || isLoading || !isNidVerified"
             (click)="saveMainPensioner()"
           >
             <i class="bi bi-check-circle me-2"></i>

@@ -11,6 +11,9 @@ import { PensionerSchemeService } from '../../../_services/pensioner-scheme.serv
 import { UtilsService } from '../../../_services/utils.service';
 import { PensionerRegistrationService } from '../../../_services/pensioner-registration.service';
 import { NidService } from '../../../_services/nid.service';
+import { MatDialog } from '@angular/material/dialog';
+import { NidDetails } from '../nid-details/nid-details';
+import { defaultDialogConfig } from '../../../_configs/default_dialog_config';
 
 @Component({
   selector: 'app-sub-pensioner-registration',
@@ -24,6 +27,7 @@ export class SubPensionerRegistration implements OnInit {
   pensionerInfo: any;
   isEdit = false;
   editId: any;
+  isNidVerified = false;
 
   pensionerTypeList: any[] = [];
   pensionerCategoryList: any[] = [];
@@ -80,6 +84,7 @@ export class SubPensionerRegistration implements OnInit {
   ];
 
   constructor(
+    private dialog: MatDialog,
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
@@ -96,6 +101,10 @@ export class SubPensionerRegistration implements OnInit {
   ngOnInit(): void {
     this.loadInitialData();
     this.processRouteParameters();
+
+    this.subPensionForm.get('nationalId')?.valueChanges.subscribe((value) => {
+      this.isNidVerified = false;
+    });
   }
 
   private initializeForm(): void {
@@ -151,6 +160,7 @@ export class SubPensionerRegistration implements OnInit {
         this.getMainPensionerInfo(pensionIdParam);
       } else if (idParam) {
         this.isEdit = true;
+        this.isNidVerified = true;
         this.editId = idParam;
         this.getById();
       } else {
@@ -188,6 +198,7 @@ export class SubPensionerRegistration implements OnInit {
         this.utilsService.patchFormValues(this.subPensionForm, data);
         this.getMainPensionerInfo(data.pensionNo);
         this.getBankBranchesByMainBank(data.mainBankCode);
+        this.isNidVerified = true;
         this.isLoading = false;
       },
       error: (err) => {
@@ -242,17 +253,16 @@ export class SubPensionerRegistration implements OnInit {
     const nid = this.subPensionForm.get('nationalId')?.value;
     if (!nid) return;
 
-    this.isLoading = true;
-    this.nidService.verifyNin(nid).subscribe({
-      next: (data) => {
-        if (data.valid) this.utilsService.openSnackBar('Valid NIN');
-        else this.utilsService.openSnackBar('Invalid NIN');
-        this.isLoading = false;
+    const dialogRef = this.dialog.open(NidDetails, {
+      ...defaultDialogConfig,
+      width: '60vw',
+      data: {
+        nid,
       },
-      error: (err) => {
-        this.utilsService.handleError(err);
-        this.isLoading = false;
-      },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      this.isNidVerified = result;
     });
   }
 

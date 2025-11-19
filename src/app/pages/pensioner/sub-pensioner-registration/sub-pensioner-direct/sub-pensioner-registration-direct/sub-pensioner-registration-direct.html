@@ -317,14 +317,19 @@
                       </div>
 
                       <div class="col-md-2 d-flex align-items-end">
-                        <button
-                          mat-raised-button
-                          color="primary"
-                          [disabled]="isLoading || !subPensionFormDirect.get('nationalId')?.value"
-                          (click)="verifyNid()"
-                        >
-                          Verify NID
-                        </button>
+                        @if (!isNidVerified) {
+                          <button
+                            class="mt-4"
+                            mat-raised-button
+                            color="primary"
+                            [disabled]="isLoading || !subPensionFormDirect.get('nationalId')?.value"
+                            (click)="verifyNid()"
+                          >
+                            Verify NID
+                          </button>
+                        } @else {
+                          <span style="color: green">NID Verified</span>
+                        }
                       </div>
                     </div>
                   </div>
@@ -472,87 +477,6 @@
                   </div>
                 </div>
 
-                <!-- FILE UPLOAD information starts  -->
-                <!-- <div class="card shadow border-0 mb-4">
-                  <div class="card-header bg-light text-dark">
-                    <i class="bi bi-cloud-upload me-2"></i> Document Upload
-                  </div>
-                  <div class="card-body">
-                    <div class="file-upload-area mb-4">
-                      <div
-                        class="upload-zone"
-                        (dragover)="onDragOver($event)"
-                        (dragleave)="onDragLeave($event)"
-                        (drop)="onDrop($event)"
-                        [class.drag-over]="isDragOver"
-                      >
-                        <div class="text-center py-4">
-                          <i
-                            class="bi bi-cloud-upload display-4 text-muted mb-3"
-                          ></i>
-                          <h6 class="fw-bold">Upload Documents</h6>
-
-                          <input
-                            type="file"
-                            id="fileInput"
-                            multiple
-                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                            (change)="onFileSelect($event)"
-                            style="display: none"
-                          />
-                          <button
-                            type="button"
-                            class="btn btn-outline-primary"
-                            (click)="triggerFileInput()"
-                          >
-                            <i class="bi bi-folder2-open me-2"></i>
-                            Choose Files
-                          </button>
-                        </div>
-                      </div>
-
-                      <div
-                        *ngIf="uploadedFiles.length > 0"
-                        class="uploaded-files mt-3"
-                      >
-                        <h6 class="fw-bold mb-3">
-                          Uploaded Files ({{ uploadedFiles.length }})
-                        </h6>
-                        <div class="row g-2">
-                          <div
-                            *ngFor="let file of uploadedFiles; let i = index"
-                            class="col-md-6"
-                          >
-                            <div
-                              class="file-item d-flex align-items-center p-2 border rounded"
-                            >
-                              <i
-                                class="bi bi-file-earmark text-primary me-2"
-                              ></i>
-                              <div class="flex-grow-1">
-                                <div class="fw-semibold small">
-                                  {{ file.name }}
-                                </div>
-                                <div class="text-muted small">
-                                  {{ formatFileSize(file.size) }}
-                                </div>
-                              </div>
-                              <button
-                                type="button"
-                                class="btn btn-outline-danger btn-sm"
-                                (click)="removeFile(i)"
-                                title="Remove file"
-                              >
-                                <i class="bi bi-x"></i>
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div> -->
-
                 <div class="d-grid gap-3 d-md-flex justify-content-md-end">
                   <button
                     type="submit"
@@ -567,7 +491,7 @@
                   <button
                     type="submit"
                     class="btn btn-primary px-4 position-relative"
-                    [disabled]="subPensionFormDirect.invalid || isLoading"
+                    [disabled]="!subPensionFormDirect.valid || isLoading || !isNidVerified"
                     (click)="saveSubPensioner()"
                   >
                     <i class="bi bi-save me-2"></i>

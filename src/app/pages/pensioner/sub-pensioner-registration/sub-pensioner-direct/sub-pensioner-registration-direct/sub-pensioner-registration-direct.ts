@@ -11,6 +11,9 @@ import { UtilsService } from '../../../../../_services/utils.service';
 import { SharedModule } from '../../../../../shared/shared-module';
 import { PensionerRegistrationService } from '../../../../../_services/pensioner-registration.service';
 import { NidService } from '../../../../../_services/nid.service';
+import { NidDetails } from '../../../nid-details/nid-details';
+import { defaultDialogConfig } from '../../../../../_configs/default_dialog_config';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-sub-pensioner-registration-direct',
@@ -23,6 +26,7 @@ export class SubPensionerRegistrationDirect implements OnInit {
   isLoading = false;
   isEdit = false;
   editId: any;
+  isNidVerified = false;
 
   pensionerTypeList: any[] = [];
   pensionerCategoryList: any[] = [];
@@ -80,6 +84,7 @@ export class SubPensionerRegistrationDirect implements OnInit {
   ];
 
   constructor(
+    private dialog: MatDialog,
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
@@ -98,6 +103,10 @@ export class SubPensionerRegistrationDirect implements OnInit {
   ngOnInit(): void {
     this.loadInitialData();
     this.processRouteParameters();
+
+    this.subPensionFormDirect.get('nationalId')?.valueChanges.subscribe((value) => {
+      this.isNidVerified = false;
+    });
   }
 
   private processRouteParameters() {
@@ -105,6 +114,7 @@ export class SubPensionerRegistrationDirect implements OnInit {
       const idParam = params.get('id');
       if (idParam) {
         this.isEdit = true;
+        this.isNidVerified = true;
         this.editId = idParam;
         this.getById();
       }
@@ -339,17 +349,16 @@ export class SubPensionerRegistrationDirect implements OnInit {
     const nid = this.subPensionFormDirect.get('nationalId')?.value;
     if (!nid) return;
 
-    this.isLoading = true;
-    this.nidService.verifyNin(nid).subscribe({
-      next: (data) => {
-        if (data.valid) this.utilsService.openSnackBar('Valid NIN');
-        else this.utilsService.openSnackBar('Invalid NIN');
-        this.isLoading = false;
+    const dialogRef = this.dialog.open(NidDetails, {
+      ...defaultDialogConfig,
+      width: '60vw',
+      data: {
+        nid,
       },
-      error: (err) => {
-        this.utilsService.handleError(err);
-        this.isLoading = false;
-      },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      this.isNidVerified = result;
     });
   }
 
