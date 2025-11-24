@@ -10,6 +10,7 @@ import { PensionerRegistrationService } from '../../../_services/pensioner-regis
 import { UtilsService } from '../../../_services/utils.service';
 import { SharedModule } from '../../../shared/shared-module';
 import { AddBankAccount } from './add-bank-account/add-bank-account';
+import { ReportService } from '../../../_services/report.service';
 
 @Component({
   selector: 'app-bank-account-update',
@@ -51,6 +52,7 @@ export class BankAccountUpdate {
     private liveAnnouncer: LiveAnnouncer,
     private pensionerRegistrationService: PensionerRegistrationService,
     private utilsService: UtilsService,
+    private reportService: ReportService,
     private router: Router,
   ) {
     this.searchForm = this.fb.group({ subPNo: ['', Validators.required] });
@@ -150,6 +152,36 @@ export class BankAccountUpdate {
       if (result == 'Save') {
         this.getPensionerBankAccounts();
       }
+    });
+  }
+
+  loadAnusuchi1(id: number) {
+    var reportData = { recordId: 1, reportName: 'anusuchi-1', reportFormat: 'pdf' };
+    this.isLoading = true;
+    this.reportService.getReport(reportData).subscribe({
+      next: (data) => {
+        this.utilsService.processReportContent(data, 'pdf');
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
+  }
+
+  loadAnusuchi4(id: number) {
+    var reportData = { recordId: id, reportName: 'anusuchi-4', reportFormat: 'pdf' };
+    this.isLoading = true;
+    this.reportService.getReport(reportData).subscribe({
+      next: (data) => {
+        this.utilsService.processReportContent(data, 'pdf');
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
     });
   }
 }

@@ -17,64 +17,43 @@
     <div class="row g-1">
       <div class="col-3">
         <label>Pension ID *</label>
-        <input
-          class="form-control-plaintext"
-          [value]="pensionSubPNo"
-          readonly
-        />
+        <input class="form-control-plaintext" [value]="pensionSubPNo" readonly />
       </div>
       <div class="col-9">
         <label>Pensioner Name *</label>
-        <input
-          class="form-control-plaintext"
-          [value]="pensionerName"
-          readonly
-        />
+        <input class="form-control-plaintext" [value]="pensionerName" readonly />
       </div>
     </div>
   </div>
 
-  <div class="p-2" align="center" style="height: 500px;">
-    <video
-      #videoElement
-      autoplay
-      [style]="showCamera ? 'display: block' : 'display: none'"
-    ></video>
+  <div class="p-2" align="center" style="height: 350px">
+    <video #videoElement autoplay [style]="showCamera ? 'display: block; width: 320px; height: 240px;' : 'display: none'"></video>
     <canvas #canvasElement style="display: none"></canvas>
-    <img
-      [src]="capturedFileDataUrl"
-      *ngIf="capturedFileDataUrl && !showCamera"
-      alt="Captured Image"
-    />
+    <img [src]="capturedFileDataUrl" *ngIf="capturedFileDataUrl && !showCamera" alt="Captured Image" />
   </div>
 
-  <div class="p-3" align="center">
+  <div class="p-3" align="end">
     @if (!showCamera) {
-    <button class="btn btn-success" (click)="startCamera()">Open Camera</button>
-    }@else {
-    <button class="btn btn-success" (click)="captureImage()">Capture Image</button>
+      <button class="btn btn-success" (click)="startCamera()">Open Camera</button>
+    } @else {
+      <button class="btn btn-success" (click)="captureImage()">Capture Image</button>
     }
   </div>
 </div>
 
 <div class="card-footer">
   <div mat-dialog-actions class="mt-1" align="end">
-    <button mat-raised-button
-    color="primary"
+    <button
+      mat-raised-button
+      color="primary"
       class="me-2"
       (click)="saveVirtualPresence()"
       [disabled]="!capturedFile || isUploading || uploadSuccess"
     >
-      <mat-icon>save</mat-icon> Save 
+      <mat-icon>save</mat-icon> Save
     </button>
 
-    <button
-      mat-raised-button
-      color="warn"
-      [disabled]="isLoading"
-      (click)="closeDialog()"
-      cdkFocusInitial
-    >
+    <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>
       Close <mat-icon>close</mat-icon>
     </button>
   </div>

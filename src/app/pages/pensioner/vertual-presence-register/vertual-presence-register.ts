@@ -1,10 +1,4 @@
-import {
-  Component,
-  ElementRef,
-  Inject,
-  OnDestroy,
-  ViewChild,
-} from '@angular/core';
+import { Component, ElementRef, Inject, OnDestroy, ViewChild } from '@angular/core';
 import { PensionerRegistrationService } from '../../../_services/pensioner-registration.service';
 import { UtilsService } from '../../../_services/utils.service';
 import { SharedModule } from '../../../shared/shared-module';
@@ -58,7 +52,7 @@ export class VertualPresenceRegister implements OnDestroy {
     private dialogRef: MatDialogRef<VertualPresenceRegister>,
     @Inject(MAT_DIALOG_DATA) public dialogData: any,
     private pensionerRegistrationService: PensionerRegistrationService,
-    private utilsService: UtilsService
+    private utilsService: UtilsService,
   ) {
     this.editId = dialogData.id;
     this.isEdit = dialogData.isEdit;
@@ -88,19 +82,17 @@ export class VertualPresenceRegister implements OnDestroy {
     };
 
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .addVirtualPresence(this.capturedFile, formData)
-      .subscribe({
-        next: (data) => {
-          this.utilsService.openSnackBar(data.message);
-          this.isLoading = false;
-          this.dialogRef.close('Save');
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.addVirtualPresence(this.capturedFile, formData).subscribe({
+      next: (data) => {
+        this.utilsService.openSnackBar(data.message);
+        this.isLoading = false;
+        this.dialogRef.close('Save');
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   // onFileSelected(event: any): void {
@@ -204,8 +196,10 @@ export class VertualPresenceRegister implements OnDestroy {
     const context = canvas.getContext('2d');
     if (!context) return;
 
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    // canvas.width = video.videoWidth;
+    // canvas.height = video.videoHeight;
+    canvas.width = 320;
+    canvas.height = 240;
 
     // Draw the current video frame to the canvas
     context.drawImage(video, 0, 0, canvas.width, canvas.height);
