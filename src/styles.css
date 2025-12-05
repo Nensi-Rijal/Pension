@@ -67,6 +67,26 @@ body {
   z-index: 2000;
 }
 
+.dialog-title {
+  background-color: purple;
+  display: flex;
+  flex-direction: row; /* <-- horizontal layout */
+  align-items: center;
+  justify-content: space-between; /* <-- title left, icon right */
+  color: white;
+  font-weight: bold;
+  font-size: medium;
+  height: 3em;
+  /* margin: -15px; */
+  padding: 0 25px;
+}
+
+.dialog-content {
+  padding: 15px 15px;
+  overflow-x: auto;
+  overflow-y: auto;
+}
+
 .search-icon {
   position: absolute;
   left: 20px; /* distance from left edge */

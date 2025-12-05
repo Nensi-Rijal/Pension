@@ -125,4 +125,8 @@ export class PensionerRegistrationService {
   savePensionerBlockRelease(data: any) {
     return this.http.post<any>(this.apiUrl + `/pensioner-registration/block-release/save`, data);
   }
+
+  getEditHistory(id: number) {
+    return this.http.get<any>(this.apiUrl + `/pensioner-registration/${id}/history`);
+  }
 }

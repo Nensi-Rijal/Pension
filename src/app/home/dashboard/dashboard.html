@@ -1,3 +1,8 @@
+<div class="v2-loading-shade" *ngIf="isLoading">
+  <mat-spinner *ngIf="isLoading"></mat-spinner>
+  <span class="loading-text">Loading...</span>
+</div>
+
 @if (roleName && forwardableRoles.includes(roleName)) {
   <h3>Pending Tasks</h3>
 
@@ -65,6 +70,12 @@
           <button mat-stroked-button color="primary" [matMenuTriggerFor]="mainmenu">
             <mat-icon>more_vert</mat-icon>
             <mat-menu #mainmenu="matMenu">
+              @if (element.voucher_type == 1) {
+                <button mat-menu-item (click)="loadPreviewReport(element.id, element.voucher_type)">
+                  Preview<mat-icon style="color: purple">preview</mat-icon>
+                </button>
+              }
+
               <!-- Forward Button -->
               <button
                 mat-menu-item
@@ -87,7 +98,7 @@
               <button
                 mat-menu-item
                 *ngIf="(roleName == 'PMO_APPROVER' && element.stage == 3) || (roleName == 'DTCO_APPROVER' && element.stage == 7)"
-                (click)="showApproveDialog(element.forward_id)"
+                (click)="showApproveDialog(element.forward_id, element.id, element.voucher_type)"
               >
                 स्वीकृत गर्ने<mat-icon style="color: green">A</mat-icon>
               </button>

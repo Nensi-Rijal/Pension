@@ -223,7 +223,9 @@ export class MainPensionerRegistration implements OnInit {
   }
 
   cleanDateOnly(value: string): string {
-    return value?.match(/^\d{4}\/\d{2}\/\d{2}/)?.[0] || '';
+    const cleanedDate = value?.match(/^\d{4}\/\d{2}\/\d{2}/)?.[0] || '';
+    const parts = cleanedDate.split('/');
+    return `${parts[0]}-${parts[1]}-${parts[2]}`;
   }
 
   private loadInitialData() {
@@ -397,11 +399,14 @@ export class MainPensionerRegistration implements OnInit {
       next: (data) => {
         const patchedData = { ...data };
 
-        if (data.pensionRetireNep) {
-          patchedData.pensionRetireNep = this.cleanDateOnly(data.pensionRetireNep);
-        }
+        if (data.pensionRetireNep) patchedData.pensionRetireNep = this.cleanDateOnly(data.pensionRetireNep);
+        if (data.pensionDobNep) patchedData.pensionDobNep = this.cleanDateOnly(data.pensionDobNep);
 
         this.utilsService.patchFormValues(this.pensionerRegistrationForm, patchedData);
+        const retireDate = this.pensionerRegistrationForm.get('pensionRetireNep')?.value;
+        if (retireDate) {
+          this.pensionerRegistrationForm.get('pensionDateNep')?.setValue(retireDate);
+        }
         this.isLoading = false;
       },
       error: (err) => {
@@ -469,7 +474,12 @@ export class MainPensionerRegistration implements OnInit {
       next: (data) => {
         this.utilsService.openSnackBar(data.message);
         this.isLoading = false;
-        this.router.navigate(['main-pensioners-registration']);
+        if (this.isEdit) {
+          this.router.navigate(['main-pensioners-registration']);
+        } else {
+          const pensionNo = this.pensionerRegistrationForm.get('pensionNo')?.value;
+          this.router.navigate([`/add-voucher-calculation/${pensionNo}`]);
+        }
       },
       error: (err) => {
         this.utilsService.handleError(err);

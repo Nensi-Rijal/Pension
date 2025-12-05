@@ -277,7 +277,12 @@ export class SubPensionerRegistration implements OnInit {
       next: (data) => {
         this.utilsService.openSnackBar(data.message);
         this.isLoading = false;
-        this.router.navigate(['/sub-pensioners-registration']);
+        if (this.isEdit) {
+          this.router.navigate(['/sub-pensioners-registration']);
+        } else {
+          const subPNo = this.subPensionForm.get('pensionSubPNo')?.value;
+          this.router.navigate([`/add-voucher-calculation/${subPNo}`]);
+        }
       },
       error: (err) => {
         this.utilsService.handleError(err);

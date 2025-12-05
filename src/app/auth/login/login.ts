@@ -1,10 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -24,7 +19,7 @@ export class LoginComponent implements OnInit {
   loginForm!: FormGroup;
   otpForm!: FormGroup;
 
-  roles: Role[] = [];
+  roles: any[] = [];
   error: string | null = null;
 
   isLoading = false;
@@ -42,29 +37,21 @@ export class LoginComponent implements OnInit {
     private fb: FormBuilder,
     private authService: AuthService,
     private utilsService: UtilsService,
-    private router: Router
+    private router: Router,
   ) {}
 
   ngOnInit(): void {
     this.initializeForms();
     this.loginForm.get('roleId')?.disable();
-    // this.loginForm.valueChanges
-    //   .pipe(debounceTime(600), distinctUntilChanged())
-    //   .subscribe((values) => {
-    //     if (values.username && values.password) {
-    //       this.getRoles({
-    //         username: values.username,
-    //         password: values.password,
-    //       });
-    //     }
-    //   });
   }
 
   private initializeForms(): void {
     this.loginForm = this.fb.group({
+      mapId: [null, Validators.required],
       username: ['', Validators.required],
       password: ['', [Validators.required, Validators.minLength(1)]],
       roleId: [null, Validators.required],
+      officeCode: [null, Validators.required],
     });
 
     this.otpForm = this.fb.group({
@@ -72,6 +59,15 @@ export class LoginComponent implements OnInit {
       username: [''],
       roleId: [null],
     });
+  }
+
+  onRoleChange() {
+    const mapId = this.loginForm.get('mapId')?.value;
+    if (!mapId) return;
+
+    var mapData = this.roles.filter((x) => x.id == mapId)[0];
+    this.loginForm.get('roleId')?.setValue(mapData.roleId);
+    this.loginForm.get('officeCode')?.setValue(mapData.officeCode);
   }
 
   onLogin(): void {
@@ -114,6 +110,7 @@ export class LoginComponent implements OnInit {
       otpCode: this.otpForm.value.otpCode,
       username: this.loginForm.value.username,
       roleId: this.loginForm.value.roleId,
+      officeCode: this.loginForm.value.officeCode,
     };
 
     this.authService.verifyOtp(otpData).subscribe({

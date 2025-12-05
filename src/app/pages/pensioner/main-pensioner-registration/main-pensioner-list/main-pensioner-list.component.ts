@@ -86,4 +86,18 @@ export class MainPensionerListComponent {
   openEdit(id: number) {
     this.router.navigate([`/update-main-pensioners/${id}`]);
   }
+
+  getEditHistory(id: number) {
+    this.isLoading = true;
+    this.mainPensionerService.getEditHistory(id).subscribe({
+      next: (data) => {
+        console.log(data);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
+  }
 }

@@ -13,21 +13,17 @@
         <div class="card border-0 shadow-lg login-card">
           <div class="card-body p-4 p-md-5">
             @if (loginError) {
-            <div class="alert alert-danger d-flex align-items-center mb-4">
-              <i class="fas fa-exclamation-triangle me-2"></i>
-              <span>{{ loginError }}</span>
-            </div>
+              <div class="alert alert-danger d-flex align-items-center mb-4">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <span>{{ loginError }}</span>
+              </div>
             }
 
             <form [formGroup]="loginForm" (ngSubmit)="onLogin()" novalidate>
               <div class="mb-3">
-                <label for="username" class="form-label fw-semibold"
-                  >Username</label
-                >
+                <label for="username" class="form-label fw-semibold">Username</label>
                 <div class="input-group">
-                  <span class="input-group-text"
-                    ><i class="fas fa-user text-muted"></i
-                  ></span>
+                  <span class="input-group-text"><i class="fas fa-user text-muted"></i></span>
                   <input
                     type="text"
                     id="username"
@@ -39,22 +35,18 @@
                   />
                 </div>
                 @if (username?.invalid && username?.touched) {
-                <div class="invalid-feedback d-block mt-1">
-                  @if (username?.errors?.['required']) {
-                  <span>Username is required.</span>
-                  }
-                </div>
+                  <div class="invalid-feedback d-block mt-1">
+                    @if (username?.errors?.["required"]) {
+                      <span>Username is required.</span>
+                    }
+                  </div>
                 }
               </div>
 
               <div class="mb-3">
-                <label for="password" class="form-label fw-semibold"
-                  >Password</label
-                >
+                <label for="password" class="form-label fw-semibold">Password</label>
                 <div class="input-group">
-                  <span class="input-group-text"
-                    ><i class="fas fa-lock text-muted"></i
-                  ></span>
+                  <span class="input-group-text"><i class="fas fa-lock text-muted"></i></span>
                   <input
                     [type]="showPassword ? 'text' : 'password'"
                     class="form-control border-end-0"
@@ -64,25 +56,19 @@
                     [class.is-invalid]="password?.invalid && password?.touched"
                     (blur)="findUserRoles()"
                   />
-                  <button
-                    class="btn btn-outline-secondary border-start-0"
-                    type="button"
-                    (click)="togglePasswordVisibility()"
-                  >
-                    <i
-                      class="fas"
-                      [class]="showPassword ? 'fa-eye-slash' : 'fa-eye'"
-                    ></i>
+                  <button class="btn btn-outline-secondary border-start-0" type="button" (click)="togglePasswordVisibility()">
+                    <i class="fas" [class]="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
                   </button>
                 </div>
                 @if (password?.invalid && password?.touched) {
-                <div class="invalid-feedback d-block mt-1">
-                  @if (password?.errors?.['required']) {
-                  <span>Password is required.</span>
-                  } @if (password?.errors?.['minlength']) {
-                  <span>Password must be at least 6 characters.</span>
-                  }
-                </div>
+                  <div class="invalid-feedback d-block mt-1">
+                    @if (password?.errors?.["required"]) {
+                      <span>Password is required.</span>
+                    }
+                    @if (password?.errors?.["minlength"]) {
+                      <span>Password must be at least 6 characters.</span>
+                    }
+                  </div>
                 }
               </div>
               <div class="mb-3">
@@ -91,51 +77,32 @@
                   [items]="roles"
                   bindLabel="roleNameEng"
                   bindValue="id"
-                  formControlName="roleId"
+                  formControlName="mapId"
+                  (change)="onRoleChange()"
                 >
                 </ng-select>
               </div>
 
-              <div
-                class="d-flex justify-content-between align-items-center mb-4"
-              >
+              <div class="d-flex justify-content-between align-items-center mb-4">
                 <div class="form-check">
-                  <input
-                    class="form-check-input"
-                    type="checkbox"
-                    id="rememberMe"
-                  />
-                  <label class="form-check-label text-muted" for="rememberMe">
-                    Remember me
-                  </label>
+                  <input class="form-check-input" type="checkbox" id="rememberMe" />
+                  <label class="form-check-label text-muted" for="rememberMe"> Remember me </label>
                 </div>
-                <a
-                  href="#"
-                  class="text-primary text-decoration-none fw-semibold"
-                  >Forgot Password?</a
-                >
+                <a href="#" class="text-primary text-decoration-none fw-semibold">Forgot Password?</a>
               </div>
 
               <div class="d-grid">
                 <button
                   type="submit"
                   class="btn btn-primary btn-lg"
-                  [disabled]="
-                    isLoading ||
-                    loginForm.invalid ||
-                    !this.loginForm.get('roleId')?.value
-                  "
+                  [disabled]="isLoading || loginForm.invalid || !this.loginForm.get('roleId')?.value"
                 >
                   @if (isLoading) {
-                  <span
-                    class="spinner-border spinner-border-sm me-2"
-                    role="status"
-                    aria-hidden="true"
-                  ></span>
-                  <span>Signing In...</span>
+                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    <span>Signing In...</span>
                   } @else {
-                  <i class="fas fa-sign-in-alt me-2"></i>
-                  <span>Sign In</span>
+                    <i class="fas fa-sign-in-alt me-2"></i>
+                    <span>Sign In</span>
                   }
                 </button>
               </div>
@@ -144,103 +111,80 @@
         </div>
 
         <div class="text-center mt-4">
-          <small class="text-muted">
-            © {{ currentYear }} Pension Management System. All rights reserved.
-          </small>
+          <small class="text-muted"> © {{ currentYear }} Pension Management System. All rights reserved. </small>
         </div>
       </div>
     </div>
   </div>
 
   @if (showOtpModal) {
-  <div class="modal-overlay">
-    <div class="modal-content-custom" (click)="$event.stopPropagation()">
-      <div class="modal-header-custom">
-        <h5 class="modal-title fw-bold">
-          {{
-            isNewDevice ? "Device Verification" : "Two-Factor Authentication"
-          }}
-        </h5>
-        <button
-          type="button"
-          class="btn-close"
-          (click)="closeOtpModal()"
-          aria-label="Close"
-        ></button>
-      </div>
-      <div class="modal-body p-4 p-md-5 text-center">
-        <div class="otp-icon-wrapper mb-3">
-          <i class="fas fa-keyboard"></i>
+    <div class="modal-overlay">
+      <div class="modal-content-custom" (click)="$event.stopPropagation()">
+        <div class="modal-header-custom">
+          <h5 class="modal-title fw-bold">
+            {{ isNewDevice ? "Device Verification" : "Two-Factor Authentication" }}
+          </h5>
+          <button type="button" class="btn-close" (click)="closeOtpModal()" aria-label="Close"></button>
         </div>
-
-        <p class="text-muted mb-4">{{ otpMessage }}</p>
-        @if (isNewDevice) {
-        <p class="new-device-warning text-muted small mb-4">
-          For your security, please verify your identity on this new device.
-        </p>
-        }
-
-        <form [formGroup]="otpForm" (ngSubmit)="onVerifyOtp()">
-          @if (otpError) {
-          <div class="alert alert-danger d-flex align-items-center mb-3">
-            <i class="fas fa-exclamation-triangle me-2"></i>
-            <span>{{ otpError }}</span>
+        <div class="modal-body p-4 p-md-5 text-center">
+          <div class="otp-icon-wrapper mb-3">
+            <i class="fas fa-keyboard"></i>
           </div>
+
+          <p class="text-muted mb-4">{{ otpMessage }}</p>
+          @if (isNewDevice) {
+            <p class="new-device-warning text-muted small mb-4">
+              For your security, please verify your identity on this new device.
+            </p>
           }
-          <div class="mb-3">
-            <label for="otpCode" class="form-label fw-semibold"
-              >Enter 6-Digit Code</label
-            >
-            <input
-              type="text"
-              id="otpCode"
-              formControlName="otpCode"
-              class="form-control form-control-lg text-center otp-input"
-              [class.is-invalid]="otpCode?.invalid && otpCode?.touched"
-              placeholder="000000"
-              maxlength="6"
-              autocomplete="one-time-code"
-            />
-            @if (otpCode?.invalid && otpCode?.touched) {
-            <div class="invalid-feedback d-block mt-1">
-              @if (otpCode?.errors?.['required']) {
-              <span>An OTP code is required.</span>
-              } @if (otpCode?.errors?.['pattern']) {
-              <span>Please enter a valid 6-digit code.</span>
+
+          <form [formGroup]="otpForm" (ngSubmit)="onVerifyOtp()">
+            @if (otpError) {
+              <div class="alert alert-danger d-flex align-items-center mb-3">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <span>{{ otpError }}</span>
+              </div>
+            }
+            <div class="mb-3">
+              <label for="otpCode" class="form-label fw-semibold">Enter 6-Digit Code</label>
+              <input
+                type="text"
+                id="otpCode"
+                formControlName="otpCode"
+                class="form-control form-control-lg text-center otp-input"
+                [class.is-invalid]="otpCode?.invalid && otpCode?.touched"
+                placeholder="000000"
+                maxlength="6"
+                autocomplete="one-time-code"
+              />
+              @if (otpCode?.invalid && otpCode?.touched) {
+                <div class="invalid-feedback d-block mt-1">
+                  @if (otpCode?.errors?.["required"]) {
+                    <span>An OTP code is required.</span>
+                  }
+                  @if (otpCode?.errors?.["pattern"]) {
+                    <span>Please enter a valid 6-digit code.</span>
+                  }
+                </div>
               }
             </div>
-            }
-          </div>
-          <div class="d-grid gap-2 mt-4">
-            <button
-              type="submit"
-              class="btn btn-primary btn-lg"
-              [disabled]="isLoading || otpForm.invalid"
-            >
-              @if (isLoading) {
-              <span
-                class="spinner-border spinner-border-sm me-2"
-                role="status"
-                aria-hidden="true"
-              ></span>
-              <span>Verifying...</span>
-              } @else {
-              <span>Verify & Sign In</span>
-              }
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              (click)="resendOtp()"
-              [disabled]="isLoading"
-            >
-              Resend Code
-            </button>
-          </div>
-        </form>
+            <div class="d-grid gap-2 mt-4">
+              <button type="submit" class="btn btn-primary btn-lg" [disabled]="isLoading || otpForm.invalid">
+                @if (isLoading) {
+                  <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                  <span>Verifying...</span>
+                } @else {
+                  <span>Verify & Sign In</span>
+                }
+              </button>
+              <button type="button" class="btn btn-outline-secondary" (click)="resendOtp()" [disabled]="isLoading">
+                Resend Code
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
-  </div>
   }
 </div>
 

@@ -145,6 +145,42 @@ export class UtilsService {
     }
   }
 
+  ninInput(input: HTMLInputElement, event: KeyboardEvent) {
+    const allowedKeys = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'Backspace', 'Tab', 'ArrowLeft', 'ArrowRight'];
+    const ninValue = input.value;
+    if (allowedKeys.includes(event.key)) {
+      // auto fill - (hyphen)
+      if (
+        (ninValue.match(/^\d{3}$/) || ninValue.match(/^\d{3}-\d{3}$/) || ninValue.match(/^\d{3}-\d{3}-\d{3}$/)) &&
+        event.key !== 'Backspace'
+      ) {
+        input.value = `${ninValue}-`;
+        return;
+      }
+
+      // remove hyphen when necessary
+      if (
+        (ninValue.match(/^\d{3}-\d{3}-\d{3}-$/) || ninValue.match(/^\d{3}-\d{3}-$/) || ninValue.match(/^\d{3}-$/)) &&
+        event.key === 'Backspace'
+      ) {
+        input.value = ninValue.substring(0, ninValue.length - 1);
+        return;
+      }
+
+      if (!ninValue.match(/^\d{3}-\d{3}-\d{3}-\d{1}$/)) {
+        if (event.key === 'Tab' || event.key === 'Enter') {
+          event.preventDefault();
+          input.focus();
+          this.openSnackBar('Invalid NIN Format. Please use: NNN-NNN-NNN-N');
+          return;
+        }
+      }
+    } else {
+      event.preventDefault();
+      return;
+    }
+  }
+
   convertEnglishToNepaliDate(englishDate: string) {
     var nepDate = this.dateService.ConvertEngToNepDate(englishDate);
     return nepDate.toString();

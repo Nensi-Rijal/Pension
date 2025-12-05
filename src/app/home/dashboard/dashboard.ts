@@ -12,6 +12,8 @@ import { ApproveDialog } from '../../shared/approve-dialog/approve-dialog';
 import { MatTableDataSource } from '@angular/material/table';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Sort } from '@angular/material/sort';
+import { ReportService } from '../../_services/report.service';
+import { LetterPrintDialog } from '../../pages/pensioner/Voucher-calculation/letter-print-dialog/letter-print-dialog';
 
 @Component({
   selector: 'app-dashboard',
@@ -36,6 +38,7 @@ export class Dashboard implements OnInit {
     private route: ActivatedRoute,
     private voucherService: VoucherService,
     public utilsService: UtilsService,
+    private reportService: ReportService,
   ) {
     // this.roleName = sessionStorage.getItem('USER_ROLE');
     this.groupName = 'PMO';
@@ -99,7 +102,7 @@ export class Dashboard implements OnInit {
     });
   }
 
-  showApproveDialog(forwardId: any) {
+  showApproveDialog(forwardId: any, id: number, voucherType: number) {
     const dialogRef = this.dialog.open(ApproveDialog, {
       ...defaultDialogConfig,
       width: '400px',
@@ -109,7 +112,37 @@ export class Dashboard implements OnInit {
     });
 
     dialogRef.afterClosed().subscribe((result) => {
-      if (result == 'Save') this.getApprovalPendingVouchers();
+      if (result == 'Save') {
+        this.getApprovalPendingVouchers();
+        if (voucherType == 1) this.openLetterPrintDialog(id);
+      }
+    });
+  }
+
+  loadPreviewReport(id: number, voucherType: number) {
+    let reportName = '';
+    if (voucherType == 1) reportName = 'adjustment-voucher-preview';
+    const data = { recordId: id, reportName: reportName, reportFormat: 'pdf' };
+    this.isLoading = true;
+    this.reportService.getReport(data).subscribe({
+      next: (data) => {
+        this.utilsService.processReportContent(data, 'pdf');
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
+  }
+
+  private openLetterPrintDialog(id: number) {
+    this.dialog.open(LetterPrintDialog, {
+      ...defaultDialogConfig,
+      width: '500px',
+      data: {
+        id: id,
+      },
     });
   }
 

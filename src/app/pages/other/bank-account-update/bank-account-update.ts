@@ -154,34 +154,4 @@ export class BankAccountUpdate {
       }
     });
   }
-
-  loadAnusuchi1(id: number) {
-    var reportData = { recordId: 1, reportName: 'anusuchi-1', reportFormat: 'pdf' };
-    this.isLoading = true;
-    this.reportService.getReport(reportData).subscribe({
-      next: (data) => {
-        this.utilsService.processReportContent(data, 'pdf');
-        this.isLoading = false;
-      },
-      error: (err) => {
-        this.utilsService.handleError(err);
-        this.isLoading = false;
-      },
-    });
-  }
-
-  loadAnusuchi4(id: number) {
-    var reportData = { recordId: id, reportName: 'anusuchi-4', reportFormat: 'pdf' };
-    this.isLoading = true;
-    this.reportService.getReport(reportData).subscribe({
-      next: (data) => {
-        this.utilsService.processReportContent(data, 'pdf');
-        this.isLoading = false;
-      },
-      error: (err) => {
-        this.utilsService.handleError(err);
-        this.isLoading = false;
-      },
-    });
-  }
 }

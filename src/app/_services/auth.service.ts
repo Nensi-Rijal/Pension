@@ -4,13 +4,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { environment } from '../../environments/environment';
-import {
-  LoginRequest,
-  LoginResponseData,
-  LoginUserRoleRequest,
-  OtpVerificationRequest,
-  Role,
-} from './interfaces';
+import { LoginRequest, LoginResponseData, LoginUserRoleRequest, OtpVerificationRequest, Role } from './interfaces';
 import { jwtDecode } from 'jwt-decode';
 
 @Injectable({
@@ -25,7 +19,10 @@ export class AuthService {
   private isLoggedInSubject = new BehaviorSubject<boolean>(false);
   public isLoggedIn$ = this.isLoggedInSubject.asObservable();
 
-  constructor(private http: HttpClient, private router: Router) {
+  constructor(
+    private http: HttpClient,
+    private router: Router,
+  ) {
     this.restoreSession();
   }
 
@@ -34,29 +31,25 @@ export class AuthService {
     credentials.deviceName = this.getDeviceName();
     credentials.browserInfo = this.getBrowserInfo();
 
-    return this.http
-      .post<LoginResponseData>(`${this.apiUrl}/login`, credentials)
-      .pipe(
-        tap((response) => {
-          if (response.accessToken) {
-            this.storeSession(response);
-          }
-        })
-      );
+    return this.http.post<LoginResponseData>(`${this.apiUrl}/login`, credentials).pipe(
+      tap((response) => {
+        if (response.accessToken) {
+          this.storeSession(response);
+        }
+      }),
+    );
   }
 
   verifyOtp(otpData: OtpVerificationRequest): Observable<LoginResponseData> {
     otpData.deviceFingerprint = this.generateDeviceFingerprint();
 
-    return this.http
-      .post<LoginResponseData>(`${this.apiUrl}/otp-verification`, otpData)
-      .pipe(
-        tap((response) => {
-          if (response.accessToken) {
-            this.storeSession(response);
-          }
-        })
-      );
+    return this.http.post<LoginResponseData>(`${this.apiUrl}/otp-verification`, otpData).pipe(
+      tap((response) => {
+        if (response.accessToken) {
+          this.storeSession(response);
+        }
+      }),
+    );
   }
 
   register(registrationData: any): Observable<any> {
@@ -72,8 +65,8 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
-  getLoggedUserRoles(roleData: LoginUserRoleRequest): Observable<Role[]> {
-    return this.http.post<Role[]>(`${this.apiUrl}/my-roles`, roleData);
+  getLoggedUserRoles(roleData: LoginUserRoleRequest) {
+    return this.http.post<any>(`${this.apiUrl}/my-roles`, roleData);
   }
 
   private storeSession(data: LoginResponseData): void {
@@ -207,7 +200,7 @@ export class AuthService {
           sessionStorage.setItem('currentUser', JSON.stringify(response.data));
           this.currentUserSubject.next(response.data);
         }
-      })
+      }),
     );
   }
 }

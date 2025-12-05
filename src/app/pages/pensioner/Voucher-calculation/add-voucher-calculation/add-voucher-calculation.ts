@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, FormArray, FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { VoucherService } from '../../../../_services/voucher.service';
 import { forkJoin } from 'rxjs';
@@ -8,6 +8,8 @@ import { PensionerRegistrationService } from '../../../../_services/pensioner-re
 import { UtilsService } from '../../../../_services/utils.service';
 import { SharedModule } from '../../../../shared/shared-module';
 import { PensionerSchemeService } from '../../../../_services/pensioner-scheme.service';
+import { ReportService } from '../../../../_services/report.service';
+import { MatTableDataSource } from '@angular/material/table';
 
 @Component({
   selector: 'app-add-voucher-calculation',
@@ -43,6 +45,19 @@ export class AddVoucherCalculation {
   lastDateOfMonth: any;
   transactionInfo: any;
 
+  dataSource = new MatTableDataSource<any>();
+  transactionDetailColumns: string[] = [
+    'startDate',
+    'endDate',
+    'receivableAmt',
+    'receiveAmt',
+    'difference',
+    'totalDifference',
+    'increment',
+    'period',
+    'periodType',
+  ];
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -52,48 +67,61 @@ export class AddVoucherCalculation {
     private schemeService: PensionerSchemeService,
     private pensionerRegistrationService: PensionerRegistrationService,
     public utilsService: UtilsService,
+    private reportService: ReportService,
   ) {
     this.entryForm = this.fb.group({
-      id: [''],
-      pensionSubPNo: ['', Validators.required],
-      voucherNo: [''],
-      voucherType: [1, Validators.required], // 1 = Adjustment
-      calculationTypeCode: ['', Validators.required],
-      pensionAmount: ['', Validators.required],
-      statementDate: ['', Validators.required],
-      startDate: ['', Validators.required],
-      endDate: ['', Validators.required],
-      continue: [false, Validators.required],
-      // extra fields
-      calculationFromDate: [''],
-      calculationToDate: [''],
-      newPensionStartDate: [''],
-      newPensionEndDate: [''],
-      newPensionAmount: [''],
-      age60Amount: [''],
-      age75Amount: [''],
-      age85Amount: [''],
-      calculationAmount: [''],
-      totalAdjustmentAmt: [''],
-      totalPaymentAmt: [''],
-      tax: [''],
-      statementAmount: [''],
-      transferToGovtAdj: [''],
-      paymentFromBankAc: [''],
-      additionalPayAmount: [''],
-      nominee: [''],
-      newSchemeCode: [''],
-      remarks: [''],
+      master: this.fb.group({
+        id: [''],
+        pensionSubPNo: ['', Validators.required],
+        voucherNo: [''],
+        voucherType: [1, Validators.required], // 1 = Adjustment
+        calculationTypeCode: ['', Validators.required],
+        pensionAmount: ['', Validators.required],
+        statementDate: ['', Validators.required],
+        startDate: ['', Validators.required],
+        endDate: ['', Validators.required],
+        continue: [false, Validators.required],
+        // extra fields
+        calculationFromDate: [''],
+        calculationToDate: [''],
+        newPensionStartDate: [''],
+        newPensionEndDate: [''],
+        newPensionAmount: [''],
+        age60Amount: [''],
+        age75Amount: [''],
+        age85Amount: [''],
+        calculationAmount: [''],
+        totalAdjustmentAmt: [''],
+        totalPaymentAmt: [''],
+        tax: [''],
+        statementAmount: [''],
+        transferToGovtAdj: [''],
+        paymentFromBankAc: [''],
+        additionalPayAmount: [''],
+        nominee: [''],
+        newSchemeCode: [''],
+        remarks: [''],
+      }),
+      details: this.fb.array([]),
     });
+  }
 
-    this.entryForm.get('statementDate')?.setValue(sessionStorage.getItem('CURRENT_DATE_NEP'));
+  get master() {
+    return this.entryForm.get('master') as FormGroup;
+  }
+
+  get details() {
+    return this.entryForm.get('details') as FormArray;
   }
 
   ngOnInit(): void {
     this.processRouteParameters();
     this.loadInitialData();
+
     if (this.isEdit) {
       // this.getById();
+    } else {
+      this.master.get('statementDate')?.setValue(sessionStorage.getItem('CURRENT_DATE_NEP'));
     }
   }
 
@@ -102,7 +130,7 @@ export class AddVoucherCalculation {
       const idParam = params.get('pensionId');
       if (idParam) {
         this.subPNo = idParam;
-        this.entryForm.get('pensionSubPNo')?.setValue(idParam);
+        this.master.get('pensionSubPNo')?.setValue(idParam);
         this.getPensionerInfoBySubPNo(idParam);
       } else {
         this.utilsService.openSnackBar('PensionNo is missing');
@@ -120,7 +148,7 @@ export class AddVoucherCalculation {
       next: ([calculationTypeData, schemeData, dateData]) => {
         this.calculationTypes = calculationTypeData;
         this.schemeTypes = schemeData;
-        this.entryForm.get('endDate')?.setValue(dateData.lastDate);
+        this.master.get('endDate')?.setValue(dateData.lastDate);
         this.lastDateOfMonth = dateData.lastDate;
         this.isLoading = false;
       },
@@ -136,8 +164,8 @@ export class AddVoucherCalculation {
     this.pensionerRegistrationService.getPensionerInfoBySubPNo(subPNo).subscribe({
       next: (data) => {
         this.pensionerInfo = data[0];
-        this.entryForm.get('pensionAmount')?.setValue(this.pensionerInfo.pension_amount_per_month);
-        this.entryForm.get('startDate')?.setValue(this.pensionerInfo.pension_date_nep);
+        this.master.get('pensionAmount')?.setValue(this.pensionerInfo.pension_amount_per_month);
+        this.master.get('startDate')?.setValue(this.pensionerInfo.pension_date_nep);
         this.isLoading = false;
       },
       error: (err) => {
@@ -153,7 +181,7 @@ export class AddVoucherCalculation {
   //     .getPensionerBankById(this.editId)
   //     .subscribe({
   //       next: (data) => {
-  //         this.utilsService.patchFormValues(this.entryForm, data);
+  //         this.utilsService.patchFormValues(this.master, data);
   //         this.isLoading = false;
   //       },
   //       error: (err) => {
@@ -165,19 +193,21 @@ export class AddVoucherCalculation {
 
   calculate() {
     this.isLoading = true;
-    this.voucherService.calculateAdjustment(this.entryForm.value).subscribe({
+    this.voucherService.calculateAdjustment(this.master.value).subscribe({
       next: (data) => {
         this.transactionInfo = data;
-        this.utilsService.patchFormValues(this.entryForm, data.master);
-        this.entryForm.get('startDate')?.setValue(data.master.nextStartDate);
-        this.entryForm.get('endDate')?.setValue(this.lastDateOfMonth);
+        this.utilsService.patchFormValues(this.master, data.master);
+        this.master.get('startDate')?.setValue(data.master.nextStartDate);
+        this.master.get('endDate')?.setValue(this.lastDateOfMonth);
 
-        const isContinue = this.entryForm.get('continue')?.value;
+        const isContinue = this.master.get('continue')?.value;
         if (isContinue) {
           this.transactionData = [...this.transactionData, ...data.details];
         } else {
           this.transactionData = data.details;
         }
+        this.dataSource = new MatTableDataSource<any>(this.transactionData);
+        this.fillTransactionDetailsTable(this.transactionData);
         this.isLoading = false;
       },
       error: (err) => {
@@ -187,15 +217,92 @@ export class AddVoucherCalculation {
     });
   }
 
+  private fillTransactionDetailsTable(data: any) {
+    this.details.clear();
+    data.map((item: any) => {
+      this.details.push(this.createTransactionDetailRow(item));
+    });
+  }
+
+  private createTransactionDetailRow(item: any = {}): FormGroup {
+    return this.fb.group({
+      id: new FormControl(item.id),
+      pensionSubPNo: new FormControl(item.pensionSubPNo),
+      masterId: new FormControl(item.masterId),
+      startDate: new FormControl(item.startDate),
+      endDate: new FormControl(item.endDate),
+      period: new FormControl(item.period),
+      periodType: new FormControl(item.periodType),
+      receivableAmount: new FormControl(item.receivableAmount),
+      receiveAmount: new FormControl(item.receiveAmount),
+      difference: new FormControl(item.difference),
+      increment: new FormControl(item.increment),
+      tax: new FormControl(item.tax),
+      totalAmount: new FormControl(item.totalAmount),
+    });
+  }
+
+  applyReceiveAmount(index: number) {
+    const detailRow = this.details.at(index);
+    const receivableAmount = Number(detailRow.get('receivableAmount')?.value);
+    const receiveAmount = Number(detailRow.get('receiveAmount')?.value ?? '0');
+    const periodType = detailRow.get('periodType')?.value;
+    const period = detailRow.get('period')?.value;
+
+    const multiplier = periodType == 1 ? 1 : period;
+    const difference = receivableAmount - receiveAmount;
+    const totalAmount = difference * multiplier;
+
+    detailRow.get('difference')?.setValue(Number(difference.toFixed(2)));
+    detailRow.get('totalAmount')?.setValue(Number(totalAmount.toFixed(2)));
+
+    this.calculateAmounts();
+  }
+
+  calculateAmounts() {
+    let calculationAmount = 0;
+    this.details.controls.forEach((x) => {
+      calculationAmount += Number(x.get('totalAmount')?.value ?? '0');
+    });
+    this.master.get('calculationAmount')?.setValue(calculationAmount);
+
+    const adjustmentAmt = Number(this.master.get('totalAdjustmentAmt')?.value ?? '0');
+    const paymentAmt = calculationAmount + adjustmentAmt;
+    this.master.get('totalPaymentAmt')?.setValue(paymentAmt);
+
+    const tax = Number(this.master.get('tax')?.value ?? '0');
+    this.master.get('tax')?.setValue(tax);
+
+    const additionalPayAmount = paymentAmt - tax;
+    this.master.get('additionalPayAmount')?.setValue(additionalPayAmount);
+  }
+
   saveTransaction() {
     if (!this.transactionInfo) return;
-    const data = { master: this.entryForm.value, details: this.transactionInfo.details };
+    // const data = { master: this.master.value, details: this.transactionInfo.details };
+    const data = this.entryForm.value;
     this.isLoading = true;
     this.voucherService.saveAdjustmentVoucherTransaction(data).subscribe({
       next: (data) => {
         this.utilsService.openSnackBar(data.message);
-        this.isLoading = false;
+        // this.isLoading = false;
+        this.loadPreviewReport(data.id);
         this.router.navigate([`voucher-calculation/${this.subPNo}`]);
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
+  }
+
+  private loadPreviewReport(id: number) {
+    const data = { recordId: id, reportName: 'adjustment-voucher-preview', reportFormat: 'pdf' };
+    this.isLoading = true;
+    this.reportService.getReport(data).subscribe({
+      next: (data) => {
+        this.utilsService.processReportContent(data, 'pdf');
+        this.isLoading = false;
       },
       error: (err) => {
         this.utilsService.handleError(err);

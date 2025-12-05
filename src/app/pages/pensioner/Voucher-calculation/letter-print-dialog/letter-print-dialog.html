@@ -1,0 +1,31 @@
+<div class="v2-loading-shade" *ngIf="isLoading">
+  <mat-spinner *ngIf="isLoading"></mat-spinner>
+  <span class="loading-text">Loading...</span>
+</div>
+
+<div class="dialog-title card-header">
+  <span>Letter Print Details</span>
+  <button mat-icon-button (click)="closeDialog()" aria-label="Close dialog">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+<div class="container-fluid dialog-content">
+  <form [formGroup]="reportForm">
+    <div class="row">
+      <div class="col-9">
+        <label>Letter Print Type</label>
+        <ng-select
+          appendTo="body"
+          placeholder="Letter Type"
+          [items]="letterTypes"
+          bindLabel="name"
+          bindValue="id"
+          formControlName="reportName"
+        ></ng-select>
+      </div>
+      <div class="col-3 mt-4">
+        <button mat-raised-button btn-lg color="primary" [disabled]="!reportForm.valid" (click)="loadReport()">Ok</button>
+      </div>
+    </div>
+  </form>
+</div>

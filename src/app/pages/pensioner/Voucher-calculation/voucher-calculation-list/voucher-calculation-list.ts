@@ -14,6 +14,8 @@ import { VoucherService } from '../../../../_services/voucher.service';
 import { ForwardDialog } from '../../../../shared/forward-dialog/forward-dialog';
 import { BackwardDialog } from '../../../../shared/backward-dialog/backward-dialog';
 import { ApproveDialog } from '../../../../shared/approve-dialog/approve-dialog';
+import { LetterPrintDialog } from '../letter-print-dialog/letter-print-dialog';
+import { ReportService } from '../../../../_services/report.service';
 
 @Component({
   selector: 'app-voucher-calculation-list',
@@ -58,6 +60,7 @@ export class VoucherCalculationList {
     private pensionerRegistrationService: PensionerRegistrationService,
     private voucherService: VoucherService,
     public utilsService: UtilsService,
+    private reportService: ReportService,
     private router: Router,
   ) {
     this.searchForm = this.fb.group({ subPNo: ['', Validators.required] });
@@ -204,7 +207,7 @@ export class VoucherCalculationList {
     });
   }
 
-  showApproveDialog(forwardId: any) {
+  showApproveDialog(forwardId: any, id: number) {
     const dialogRef = this.dialog.open(ApproveDialog, {
       ...defaultDialogConfig,
       width: '400px',
@@ -214,7 +217,35 @@ export class VoucherCalculationList {
     });
 
     dialogRef.afterClosed().subscribe((result) => {
-      if (result == 'Save') this.getAdjustmentVoucherTransactionsForPensioner();
+      if (result == 'Save') {
+        this.getAdjustmentVoucherTransactionsForPensioner();
+        this.openLetterPrintDialog(id);
+      }
+    });
+  }
+
+  loadPreviewReport(id: number) {
+    const data = { recordId: id, reportName: 'adjustment-voucher-preview', reportFormat: 'pdf' };
+    this.isLoading = true;
+    this.reportService.getReport(data).subscribe({
+      next: (data) => {
+        this.utilsService.processReportContent(data, 'pdf');
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
+  }
+
+  openLetterPrintDialog(id: number) {
+    this.dialog.open(LetterPrintDialog, {
+      ...defaultDialogConfig,
+      width: '500px',
+      data: {
+        id: id,
+      },
     });
   }
 }

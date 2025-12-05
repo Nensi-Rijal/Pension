@@ -373,7 +373,12 @@ export class SubPensionerRegistrationDirect implements OnInit {
       next: (data) => {
         this.utilsService.openSnackBar(data.message);
         this.isLoading = false;
-        this.router.navigate(['/sub-pensioner-list-direct']);
+        if (this.isEdit) {
+          this.router.navigate(['/sub-pensioner-list-direct']);
+        } else {
+          const subPNo = this.subPensionFormDirect.get('pensionSubPNo')?.value;
+          this.router.navigate([`/add-voucher-calculation/${subPNo}`]);
+        }
       },
       error: (err) => {
         this.utilsService.handleError(err);

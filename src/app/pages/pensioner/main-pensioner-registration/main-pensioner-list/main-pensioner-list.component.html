@@ -117,6 +117,10 @@
                     Details View<mat-icon style="color: violet">remove_red_eye</mat-icon>
                   </button> -->
 
+                  <button mat-menu-item (click)="getEditHistory(element.id)">
+                    Edit History<mat-icon style="color: green">grading</mat-icon>
+                  </button>
+
                   <button mat-menu-item (click)="openEdit(element.id)">Edit<mat-icon style="color: green">edit</mat-icon></button>
 
                   <!-- <button mat-menu-item>Void<mat-icon style="color: red">delete</mat-icon></button> -->
