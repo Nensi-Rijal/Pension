@@ -109,18 +109,38 @@ export class SubPensionerListComponent {
     });
   }
 
-  addNewPension() {
-    const pensionId = this.searchForm.get('pensionId')?.value;
-    if (!pensionId || !this.dataSourceMain) return;
+  addNewSubPension(pensionNo: string) {
+    // const pensionId = this.searchForm.get('pensionId')?.value;
+    // if (!pensionId || !this.dataSourceMain) return;
 
-    this.router.navigate([`/add-sub-pensioners/${pensionId}`]);
+    this.isLoading = true;
+    this.pensionerRegistrationService.hasPermissionOverPensioner(pensionNo).subscribe({
+      next: (data) => {
+        this.isLoading = false;
+        this.router.navigate([`/add-sub-pensioners/${pensionNo}`]);
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   openVoucherCalculationPage(subPno: string) {
     this.router.navigate([`/voucher-calculation/${subPno}`]);
   }
 
-  openEdit(id: number) {
-    this.router.navigate([`/update-sub-pensioners/${id}`]);
+  openEdit(id: number, subPNo: string) {
+    this.isLoading = true;
+    this.pensionerRegistrationService.hasPermissionOverPensioner(subPNo).subscribe({
+      next: (data) => {
+        this.isLoading = false;
+        this.router.navigate([`/update-sub-pensioners/${id}`]);
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.utilsService.handleError(err);
+      },
+    });
   }
 }

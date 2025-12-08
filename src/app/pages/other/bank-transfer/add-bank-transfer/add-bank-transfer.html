@@ -1,0 +1,79 @@
+<div class="v2-loading-shade" *ngIf="isLoading">
+  <mat-spinner *ngIf="isLoading"></mat-spinner>
+  <span class="loading-text">Loading...</span>
+</div>
+
+<div class="card shadow-lg border-0">
+  <div class="card-header card-bg text-white py-2">
+    <div class="d-flex align-items-center">
+      <div>
+        <p class="mb-0 larger fw-bold">Add Bank Transfer Log</p>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <form [formGroup]="entryForm">
+      <div class="row">
+        <div class="col-4">
+          <label>Pension Id</label>
+          <input class="form-control-plaintext" formControlName="pensionSubPNo" readonly />
+        </div>
+
+        <div class="col-8">
+          <label>Pensioner Name</label>
+          <input class="form-control-plaintext" [value]="nameNep" readonly />
+        </div>
+
+        <div class="col-6">
+          <label>Current Bank</label>
+          <input class="form-control-plaintext" [value]="oldMainBankName" readonly />
+        </div>
+
+        <div class="col-6">
+          <label>Current Bank Branch</label>
+          <input class="form-control-plaintext" [value]="oldBankBranchName" readonly />
+        </div>
+
+        <div class="col-12">
+          <label>Transfer Date</label>
+          <input class="form-control" formControlName="transferDate" placeholder="YYYY-MM-DD" />
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">* Main Bank Name</label>
+          <ng-select
+            appendTo="body"
+            [items]="mainBankList"
+            bindLabel="name"
+            bindValue="id"
+            formControlName="newMainBankCode"
+            (change)="onMainBankChange()"
+          ></ng-select>
+        </div>
+
+        <div class="col-md-8">
+          <label class="form-label fw-semibold">* Bank Branch</label>
+          <ng-select
+            appendTo="body"
+            [items]="bankBranchList"
+            bindLabel="name"
+            bindValue="code"
+            formControlName="newPensionBankCode"
+          ></ng-select>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="card-footer">
+    <div mat-dialog-actions class="mt-1" align="end">
+      <button mat-raised-button color="primary" class="me-1" [disabled]="isLoading || !entryForm.valid" (click)="save()">
+        <mat-icon>save</mat-icon>
+        Save
+      </button>
+
+      <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>
+        Close <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+</div>

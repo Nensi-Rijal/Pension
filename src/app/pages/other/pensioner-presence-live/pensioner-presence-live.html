@@ -118,7 +118,10 @@
                     <button mat-stroked-button color="primary" [matMenuTriggerFor]="mainmenu">
                       <mat-icon>more_vert</mat-icon>
                       <mat-menu #mainmenu="matMenu">
-                        <button mat-menu-item (click)="openSaveDialog(element.pension_subpno, element.name_nep)">
+                        <button
+                          mat-menu-item
+                          (click)="openSaveDialog(element.pension_subpno, element.name_nep, element.national_id)"
+                        >
                           Pensioner Presence Update<mat-icon style="color: yellow">Add</mat-icon>
                         </button>
                       </mat-menu>
@@ -234,7 +237,7 @@
                         <button
                           *ngIf="element.stage <= 1"
                           mat-menu-item
-                          (click)="openEdit(element.id, element.pension_subpno, element.name_nep)"
+                          (click)="openEdit(element.id, element.pension_subpno, element.name_nep, element.nid)"
                         >
                           Edit<mat-icon style="color: green">edit</mat-icon>
                         </button>

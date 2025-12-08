@@ -124,21 +124,21 @@ export class PensionerPresenceLive {
     this.router.navigate([`/`]);
   }
 
-  openEdit(id: number, subPNo: string, nameNep: string) {
+  openEdit(id: number, subPNo: string, nameNep: string, nationalId: string) {
     this.editId = id;
     this.titleText = 'Update Pensioner Presence Live';
     this.isEdit = true;
-    this.showDialogAdd(this.editId, this.titleText, this.isEdit, subPNo, nameNep);
+    this.showDialogAdd(this.editId, this.titleText, this.isEdit, subPNo, nameNep, nationalId);
   }
 
-  openSaveDialog(subPNo: string, nameNep: string): void {
+  openSaveDialog(subPNo: string, nameNep: string, nationalId: string): void {
     this.editId = '';
     this.titleText = 'Add Pensioner Presence Live';
     this.isEdit = false;
-    this.showDialogAdd(this.editId, this.titleText, this.isEdit, subPNo, nameNep);
+    this.showDialogAdd(this.editId, this.titleText, this.isEdit, subPNo, nameNep, nationalId);
   }
 
-  showDialogAdd(id: string, titleText: String, isEdit: boolean, subPNo: string, nameNep: string): void {
+  showDialogAdd(id: string, titleText: String, isEdit: boolean, subPNo: string, nameNep: string, nationalId: string): void {
     const dialogRef = this.dialog.open(AddPensionerPresenceLive, {
       ...defaultDialogConfig,
       width: '70vw',
@@ -148,6 +148,7 @@ export class PensionerPresenceLive {
         titleText: titleText,
         subPNo,
         nameNep,
+        nationalId,
       },
     });
 

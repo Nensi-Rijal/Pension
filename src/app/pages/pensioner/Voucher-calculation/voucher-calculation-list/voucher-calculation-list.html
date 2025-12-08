@@ -19,20 +19,25 @@
         <div class="card-header bg-info text-light"><i class="bi bi-card-text me-2"></i> Pensioner Information</div>
         <div class="card-body">
           <div class="row g-2">
-            <div class="row">
-              <div class="col-3">
-                <form [formGroup]="searchForm">
+            <form [formGroup]="searchForm">
+              <div class="row">
+                <div class="col-3">
                   <label class="form-label fw-semibold">* Pensioner ID</label>
                   <input class="form-control fw-bold text-danger" formControlName="subPNo" />
-                </form>
-              </div>
+                </div>
 
-              <div class="col-2 d-flex align-items-end">
-                <button mat-raised-button color="primary" [disabled]="searchForm.invalid" (click)="getDataForPensionId()">
-                  <mat-icon>search</mat-icon> View
-                </button>
+                <div class="col-2 d-flex align-items-end">
+                  <button
+                    mat-raised-button
+                    color="primary"
+                    [disabled]="isLoading || searchForm.invalid"
+                    (click)="getDataForPensionId()"
+                  >
+                    <mat-icon>search</mat-icon> View
+                  </button>
+                </div>
               </div>
-            </div>
+            </form>
             <div class="mat-elevation-z0 mt-2 table-container">
               <table mat-table [dataSource]="dataSourceMain" matSort (matSortChange)="announceSortChange($event)">
                 <ng-container matColumnDef="sn">
@@ -118,7 +123,7 @@
                     <button mat-stroked-button color="primary" [matMenuTriggerFor]="mainmenu">
                       <mat-icon>more_vert</mat-icon>
                       <mat-menu #mainmenu="matMenu">
-                        <button mat-menu-item (click)="loadPage(element.pension_subpno)">
+                        <button mat-menu-item (click)="openAddVoucherCalculationPage(element.pension_subpno)">
                           New Voucher Calculations<mat-icon style="color: yellow">Add</mat-icon>
                         </button>
                       </mat-menu>
@@ -179,28 +184,21 @@
                 <ng-container matColumnDef="startDate">
                   <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">Start Date</th>
                   <td mat-cell *matCellDef="let element">
-                    {{ element.start_date }}
+                    {{ element.calculation_from_date }}
                   </td>
                 </ng-container>
 
                 <ng-container matColumnDef="endDate">
                   <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">End Date</th>
                   <td mat-cell *matCellDef="let element">
-                    {{ element.end_date }}
-                  </td>
-                </ng-container>
-
-                <ng-container matColumnDef="status">
-                  <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">status</th>
-                  <td mat-cell *matCellDef="let element">
-                    {{ element.status }}
+                    {{ element.calculation_to_date }}
                   </td>
                 </ng-container>
 
                 <ng-container matColumnDef="stage">
                   <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by id">stage</th>
                   <td mat-cell *matCellDef="let element">
-                    {{ element.stage }}
+                    {{ element.stage_name_eng }}
                   </td>
                 </ng-container>
 
@@ -217,20 +215,20 @@
                     <button mat-stroked-button color="primary" [matMenuTriggerFor]="mainmenu">
                       <mat-icon>more_vert</mat-icon>
                       <mat-menu #mainmenu="matMenu">
-                        <!-- <button
-                          *ngIf="element.stage <= 1"
+                        <button
+                          *ngIf="element.stage < 4"
                           mat-menu-item
-                          (click)="openEdit(element.id, element.pension_subpno, element.name_nep)"
+                          (click)="openUpdateVoucherCalculationPage(element.id, element.pension_subpno)"
                         >
                           Edit<mat-icon style="color: green">edit</mat-icon>
-                        </button> -->
+                        </button>
 
                         <button mat-menu-item (click)="loadPreviewReport(element.id)">
                           Preview<mat-icon style="color: purple">preview</mat-icon>
                         </button>
 
                         @if (element.stage == 4) {
-                          <button mat-menu-item (click)="openLetterPrintDialog(element.id)">
+                          <button mat-menu-item (click)="openLetterPrintDialog(element.id, element.pension_subpno)">
                             Letter Print<mat-icon style="color: purple">preview</mat-icon>
                           </button>
                         }
@@ -260,7 +258,7 @@
                             (userRole == 'PMO_APPROVER' && element.stage == 3) ||
                             (userRole == 'DTCO_APPROVER' && element.stage == 11)
                           "
-                          (click)="showApproveDialog(element.forward_id, element.id)"
+                          (click)="showApproveDialog(element.forward_id, element.id, element.pension_subpno)"
                         >
                           स्वीकृत गर्ने<mat-icon style="color: green">A</mat-icon>
                         </button>

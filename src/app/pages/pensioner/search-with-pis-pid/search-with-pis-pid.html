@@ -1,0 +1,30 @@
+<div class="v2-loading-shade" *ngIf="isLoading">
+  <mat-spinner *ngIf="isLoading"></mat-spinner>
+  <span class="loading-text">Loading...</span>
+</div>
+
+<div class="container">
+  <form [formGroup]="searchForm">
+    <div class="row">
+      <div class="col-2">
+        <label>Search Type</label>
+        <ng-select [items]="searchTypes" bindLabel="name" bindValue="id" formControlName="searchTypeId"></ng-select>
+      </div>
+
+      <div class="col-4">
+        <label>Number</label>
+        <input class="form-control" type="number" formControlName="id" />
+      </div>
+
+      <div class="col-2 mt-4">
+        <button mat-raised-button color="primary" (click)="getData()">Search</button>
+      </div>
+    </div>
+  </form>
+
+  <mat-divider class="my-2"></mat-divider>
+
+  @if (searchInfo) {
+    <ngx-json-viewer [json]="searchInfo" [expanded]="true"> </ngx-json-viewer>
+  }
+</div>

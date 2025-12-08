@@ -19,20 +19,20 @@
         <div class="card-header bg-primary text-light"><i class="bi bi-card-text me-2"></i> Main Pensioner Information</div>
         <div class="card-body">
           <div class="row g-2">
-            <div class="row">
-              <div class="col-3">
-                <form [formGroup]="searchForm">
+            <form [formGroup]="searchForm">
+              <div class="row">
+                <div class="col-3">
                   <label class="form-label fw-semibold">* Main Pensioner ID</label>
                   <input class="form-control fw-bold text-danger" formControlName="pensionId" />
-                </form>
-              </div>
+                </div>
 
-              <div class="col-2 d-flex align-items-end">
-                <button mat-raised-button color="primary" [disabled]="searchForm.invalid" (click)="getDataForPensionId()">
-                  <mat-icon>search</mat-icon> View
-                </button>
+                <div class="col-2 d-flex align-items-end">
+                  <button mat-raised-button color="primary" [disabled]="searchForm.invalid" (click)="getDataForPensionId()">
+                    <mat-icon>search</mat-icon> View
+                  </button>
+                </div>
               </div>
-            </div>
+            </form>
             <div class="mat-elevation-z0 mt-2 table-container">
               <table mat-table [dataSource]="dataSourceMain" matSort (matSortChange)="announceSortChange($event)">
                 <ng-container matColumnDef="sn">
@@ -118,7 +118,7 @@
                     <button mat-stroked-button color="primary" [matMenuTriggerFor]="mainmenu">
                       <mat-icon>more_vert</mat-icon>
                       <mat-menu #mainmenu="matMenu">
-                        <button mat-menu-item (click)="addNewPension()">
+                        <button mat-menu-item (click)="addNewSubPension(element.pension_no)">
                           Add Sub Pensioner<mat-icon style="color: blue">add</mat-icon>
                         </button>
 
@@ -226,13 +226,9 @@
                           Details View<mat-icon style="color: violet">remove_red_eye</mat-icon>
                         </button> -->
 
-                        <button *ngIf="element.stage == 0" mat-menu-item (click)="openEdit(element.id)">
+                        <button *ngIf="element.stage == 0" mat-menu-item (click)="openEdit(element.id, element.pension_subpno)">
                           Edit<mat-icon style="color: green">edit</mat-icon>
                         </button>
-
-                        <!-- <button *ngIf="element.stage == 0" mat-menu-item>
-                          Void<mat-icon style="color: red">delete</mat-icon>
-                        </button> -->
                       </mat-menu>
                     </button>
                   </td>

@@ -7,6 +7,9 @@ import { AuthService } from '../../_services/auth.service';
 import { Role } from '../../_services/interfaces';
 import { debounce, debounceTime, distinctUntilChanged } from 'rxjs';
 import { UtilsService } from '../../_services/utils.service';
+import { MatDialog } from '@angular/material/dialog';
+import { ResetPassword } from '../reset-password/reset-password';
+import { defaultDialogConfig } from '../../_configs/default_dialog_config';
 
 @Component({
   selector: 'app-login',
@@ -35,6 +38,7 @@ export class LoginComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
+    private dialog: MatDialog,
     private authService: AuthService,
     private utilsService: UtilsService,
     private router: Router,
@@ -146,6 +150,13 @@ export class LoginComponent implements OnInit {
   //     this.getRoles({ username, password });
   //   }
   // }
+
+  openResetPasswordDialog() {
+    this.dialog.open(ResetPassword, {
+      ...defaultDialogConfig,
+      width: '500px',
+    });
+  }
 
   findUserRoles(): void {
     const { username, password } = this.loginForm.value;

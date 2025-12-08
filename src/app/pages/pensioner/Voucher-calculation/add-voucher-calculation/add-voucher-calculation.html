@@ -21,102 +21,145 @@
           <input class="form-control-plaintext" formControlName="pensionSubPNo" readonly />
         </div>
 
-        <div class="col-4">
-          <label>Pensioner Name</label>
-          <input class="form-control-plaintext" [value]="pensionerInfo.name_nep" />
-        </div>
+        @if (pensionerInfo) {
+          <div class="col-4">
+            <label>Pensioner Name</label>
+            <input class="form-control-plaintext" [value]="pensionerInfo.name_nep" />
+          </div>
 
-        <div class="col-4">
-          <label>Post</label>
-          <input class="form-control-plaintext" [value]="pensionerInfo.post_name_nep" />
-        </div>
+          <div class="col-4">
+            <label>Post</label>
+            <input class="form-control-plaintext" [value]="pensionerInfo.post_name_nep" />
+          </div>
+        }
       </div>
 
       <!-- ============== CALCULATION PARAMETERS ================== -->
-      <div *ngIf="pensionerInfo" class="section-header mb-3">
-        <h5 class="text-info fw-bold">
-          <i class="bi bi-gear-fill me-2"></i>
-          Calculation Parameters
-        </h5>
-        <hr class="text-info" />
-      </div>
-
-      <div *ngIf="pensionerInfo" class="row g-3 mb-3">
-        <div class="col-md-3">
-          <label class="form-label fw-semibold">Scheme</label>
-          <!-- <ng-select
-            appendTo="body"
-            [items]="schemeTypes"
-            bindLabel="name"
-            bindValue="code"
-            formControlName="schemeCode"
-          ></ng-select> -->
-          <input class="form-control" [value]="pensionerInfo.scheme_name_nep" />
+      @if (isEdit == false) {
+        <div class="section-header mb-3">
+          <h5 class="text-info fw-bold">
+            <i class="bi bi-gear-fill me-2"></i>
+            Calculation Parameters
+          </h5>
+          <hr class="text-info" />
         </div>
 
-        <div class="col-md-2">
-          <label class="form-label fw-semibold">हिसाबको प्रकार</label>
-          <ng-select
-            appendTo="body"
-            [items]="calculationTypes"
-            bindLabel="name"
-            bindValue="code"
-            formControlName="calculationTypeCode"
-          ></ng-select>
+        <div class="row g-3 mb-3">
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">Scheme</label>
+            <ng-select
+              appendTo="body"
+              [items]="schemeTypes"
+              bindLabel="name"
+              bindValue="code"
+              formControlName="schemeCode"
+            ></ng-select>
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label fw-semibold">हिसाबको प्रकार</label>
+            <ng-select
+              appendTo="body"
+              [items]="calculationTypes"
+              bindLabel="name"
+              bindValue="code"
+              formControlName="calculationTypeCode"
+            ></ng-select>
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label fw-semibold">Start Date</label>
+            <input
+              class="form-control"
+              formControlName="startDate"
+              placeholder="yyyy-MM-dd"
+              #startDate
+              (keydown)="utilsService.dateInput(startDate, $event)"
+              (blur)="utilsService.validateNepaliDate(startDate)"
+            />
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label fw-semibold">End Date</label>
+            <input
+              class="form-control"
+              formControlName="endDate"
+              placeholder="yyyy-MM-dd"
+              #endDate
+              (keydown)="utilsService.dateInput(endDate, $event)"
+              (blur)="utilsService.validateNepaliDate(endDate)"
+            />
+          </div>
+
+          <div class="col-md-1">
+            <label class="form-label fw-semibold">Amount</label>
+            <input type="number" class="form-control" formControlName="pensionAmount" />
+          </div>
+
+          <div class="col-md-1">
+            <mat-checkbox class="mt-4" formControlName="continue">Continue</mat-checkbox>
+          </div>
         </div>
 
-        <div class="col-md-2">
-          <label class="form-label fw-semibold">Start Date</label>
-          <input
-            class="form-control"
-            formControlName="startDate"
-            placeholder="yyyy-MM-dd"
-            #startDate
-            (keydown)="utilsService.dateInput(startDate, $event)"
-            (blur)="utilsService.validateNepaliDate(startDate)"
-          />
+        <!-- =================== Action Buttons ==================== -->
+        <div class="d-grid gap-3 d-md-flex justify-content-md-end">
+          <button type="button" class="btn btn-outline-secondary px-4 me-md-2" (click)="onReset()">
+            <i class="bi bi-arrow-clockwise me-2"></i>
+            Reset
+          </button>
+
+          <button
+            type="submit"
+            class="btn btn-primary px-4 position-relative"
+            [disabled]="!entryForm.valid || isProcessing"
+            (click)="calculate()"
+          >
+            <i class="bi bi-calculator me-2"></i>
+            Calculate
+            <span *ngIf="isCalculating" class="spinner-border spinner-border-sm ms-2"></span>
+          </button>
         </div>
+      }
 
-        <div class="col-md-2">
-          <label class="form-label fw-semibold">End Date</label>
-          <input
-            class="form-control"
-            formControlName="endDate"
-            placeholder="yyyy-MM-dd"
-            #endDate
-            (keydown)="utilsService.dateInput(endDate, $event)"
-            (blur)="utilsService.validateNepaliDate(endDate)"
-          />
+      @if (calculationTypeCode == "6") {
+        <div class="row mb-2">
+          <div class="col-4">
+            <mat-checkbox>60</mat-checkbox>
+            <input
+              class="form-control"
+              formControlName="year60Date"
+              placeholder="yyyy-mm-dd"
+              #year60Date
+              (keydown)="utilsService.dateInput(year60Date, $event)"
+              (blur)="utilsService.validateNepaliDate(year60Date)"
+            />
+          </div>
+
+          <div class="col-4">
+            <mat-checkbox>75</mat-checkbox>
+            <input
+              class="form-control"
+              formControlName="year75Date"
+              placeholder="yyyy-mm-dd"
+              #year75Date
+              (keydown)="utilsService.dateInput(year75Date, $event)"
+              (blur)="utilsService.validateNepaliDate(year75Date)"
+            />
+          </div>
+
+          <div class="col-4">
+            <mat-checkbox>85</mat-checkbox>
+            <input
+              class="form-control"
+              formControlName="year85Date"
+              placeholder="yyyy-mm-dd"
+              #year85Date
+              (keydown)="utilsService.dateInput(year85Date, $event)"
+              (blur)="utilsService.validateNepaliDate(year85Date)"
+            />
+          </div>
         </div>
-
-        <div class="col-md-1">
-          <label class="form-label fw-semibold">Amount</label>
-          <input type="number" class="form-control" formControlName="pensionAmount" />
-        </div>
-
-        <div class="col-md-1">
-          <mat-checkbox class="mt-4" formControlName="continue">Continue</mat-checkbox>
-        </div>
-      </div>
-
-      <!-- =================== Action Buttons ==================== -->
-      <div class="d-grid gap-3 d-md-flex justify-content-md-end">
-        <button type="button" class="btn btn-outline-secondary px-4 me-md-2" (click)="onReset()">
-          <i class="bi bi-arrow-clockwise me-2"></i>
-          Reset
-        </button>
-
-        <button
-          type="submit"
-          class="btn btn-primary px-4 position-relative"
-          [disabled]="!entryForm.valid || isProcessing"
-          (click)="calculate()"
-        >
-          <i class="bi bi-calculator me-2"></i>
-          Calculate
-          <span *ngIf="isCalculating" class="spinner-border spinner-border-sm ms-2"></span>
-        </button>
-      </div>
+      }
     </form>
 
     <!-- ============== TRANSACTION TABLE ======================= -->
@@ -274,12 +317,12 @@
           <div class="row">
             <div class="col-md-12">
               <label class="form-label fw-semibold">मिति देखि :</label>
-              <input class="form-control" formControlName="calculationFromDate" readonly />
+              <input class="form-control" formControlName="calculationFromDate" />
             </div>
 
             <div class="col-md-12">
               <label class="form-label fw-semibold">मिति सम्म :</label>
-              <input class="form-control" formControlName="calculationToDate" readonly />
+              <input class="form-control" formControlName="calculationToDate" />
             </div>
 
             <div class="col-md-12">
@@ -327,21 +370,6 @@
               <textarea class="form-control" formControlName="remarks" rows="2" placeholder="Enter remarks"></textarea>
             </div>
 
-            <div class="col-12">
-              <label class="form-label fw-semibold">60</label>
-              <input type="number" class="form-control" formControlName="age60Amount" />
-            </div>
-
-            <div class="col-12">
-              <label class="form-label fw-semibold">75</label>
-              <input type="number" class="form-control" formControlName="age75Amount" />
-            </div>
-
-            <div class="col-12">
-              <label class="form-label fw-semibold">85</label>
-              <input type="number" class="form-control" formControlName="age85Amount" />
-            </div>
-
             <div class="col-md-12">
               <label class="form-label fw-semibold">Nominee</label>
               <input class="form-control" formControlName="nominee" />
@@ -386,17 +414,32 @@
 
             <div class="col-md-12">
               <label class="form-label fw-semibold">स्टेटमेन्ट रकम</label>
-              <input type="number" class="form-control bg-light" formControlName="statementAmount" />
+              <input
+                type="number"
+                class="form-control bg-light"
+                formControlName="statementAmount"
+                (input)="onStatementAmtChange()"
+              />
             </div>
 
             <div class="col-md-12">
               <label class="form-label fw-semibold">पेन्सन समायोजनमा ट्रान्सफर रकम रू</label>
-              <input type="number" class="form-control" formControlName="transferToGovtAdj" />
+              <input
+                type="number"
+                class="form-control"
+                formControlName="transferToGovtAdj"
+                (input)="applyTransferToGovtAmtChange()"
+              />
             </div>
 
             <div class="col-md-12">
               <label class="form-label fw-semibold">अर्को खाताबाट हुने भुक्तानी रकम रू.</label>
-              <input type="number" class="form-control" formControlName="paymentFromBankAc" />
+              <input
+                type="number"
+                class="form-control"
+                formControlName="paymentFromBankAc"
+                (input)="applyPaymentFromBankAmtChange()"
+              />
             </div>
 
             <div class="col-md-12">

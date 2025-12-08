@@ -13,17 +13,29 @@
       </div>
     </div>
     <div class="card-body">
-      <div class="row">
-        <div class="col-10 position-relative">
-          <input type="text" class="form-control ps-5" placeholder="Search..." (keyup)="applyFilter(searchInput)" #searchInput />
-          <span class="search-icon mt-1">
-            <mat-icon>search</mat-icon>
-          </span>
+      <form [formGroup]="searchForm">
+        <div class="row">
+          <div class="col-3">
+            <label>Pension Number</label>
+            <input class="form-control" formControlName="subPNo" />
+          </div>
+          <div class="col-2 mt-4">
+            <button
+              mat-raised-button
+              color="primary"
+              [disabled]="isLoading || !searchForm.valid"
+              (click)="getMainPensionersByPensionNumber()"
+            >
+              View
+            </button>
+          </div>
+          <div class="col-2 text-end mt-4">
+            @if (userRole == "PMO_CREATOR") {
+              <button mat-raised-button color="primary" (click)="addNewPension()"><mat-icon>add</mat-icon> Add New</button>
+            }
+          </div>
         </div>
-        <div class="col-2 text-end">
-          <button mat-raised-button color="primary" (click)="addNewPension()"><mat-icon>add</mat-icon> Add New</button>
-        </div>
-      </div>
+      </form>
       <div class="mat-elevation-z0 mt-2 table-container">
         <table mat-table [dataSource]="dataSource" matSort (matSortChange)="announceSortChange($event)">
           <ng-container matColumnDef="sn">
@@ -117,13 +129,11 @@
                     Details View<mat-icon style="color: violet">remove_red_eye</mat-icon>
                   </button> -->
 
-                  <button mat-menu-item (click)="getEditHistory(element.id)">
-                    Edit History<mat-icon style="color: green">grading</mat-icon>
-                  </button>
-
-                  <button mat-menu-item (click)="openEdit(element.id)">Edit<mat-icon style="color: green">edit</mat-icon></button>
-
-                  <!-- <button mat-menu-item>Void<mat-icon style="color: red">delete</mat-icon></button> -->
+                  @if (userRole == "PMO_CREATOR") {
+                    <button mat-menu-item (click)="openEdit(element.id)">
+                      Edit<mat-icon style="color: green">edit</mat-icon>
+                    </button>
+                  }
                 </mat-menu>
               </button>
             </td>

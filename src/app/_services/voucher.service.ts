@@ -13,6 +13,14 @@ export class VoucherService {
     return this.http.get<any>(this.baseUrl + `/approval-pending-vouchers`);
   }
 
+  backwardToDtco(id: number) {
+    return this.http.get<any>(this.baseUrl + `/${id}/backward-to-dtco`);
+  }
+
+  getVoucherInfoById(id: number) {
+    return this.http.get<any>(this.baseUrl + `/${id}`);
+  }
+
   // Adjustments
   getAdjustmentTransactionsForPensioner(subPNo: string) {
     return this.http.get<any>(this.baseUrl + `/adjustments?subPNo=${subPNo}`);

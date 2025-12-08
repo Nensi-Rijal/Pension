@@ -307,7 +307,10 @@ export class SubPensionerRegistrationDirect implements OnInit {
       next: (data) => {
         this.utilsService.patchFormValues(this.subPensionFormDirect, {
           ...data,
-          retireDateNep: this.cleanDateOnly(data.retireDateNep),
+          pensionRetireNep: this.cleanDateOnly(data.pensionRetireNep),
+          pensionDeathDateNep: this.cleanDateOnly(data.pensionRetireNep),
+          pensionDobNep: this.cleanDateOnly(data.pensionDobNep),
+          pensionDateNep: this.cleanDateOnly(data.pensionRetireNep),
         });
         this.isLoading = false;
       },
@@ -318,8 +321,14 @@ export class SubPensionerRegistrationDirect implements OnInit {
     });
   }
 
+  // cleanDateOnly(value: string): string {
+  //   return value?.match(/^\d{4}\/\d{2}\/\d{2}/)?.[0] || '';
+  // }
+
   cleanDateOnly(value: string): string {
-    return value?.match(/^\d{4}\/\d{2}\/\d{2}/)?.[0] || '';
+    const cleanedDate = value?.match(/^\d{4}\/\d{2}\/\d{2}/)?.[0] || '';
+    const parts = cleanedDate.split('/');
+    return `${parts[0]}-${parts[1]}-${parts[2]}`;
   }
 
   onMainBankChange() {
@@ -369,7 +378,7 @@ export class SubPensionerRegistrationDirect implements OnInit {
 
   saveSubPensioner() {
     this.isLoading = true;
-    this.pensionerRegistrationService.saveSubPensioner(this.subPensionFormDirect.value).subscribe({
+    this.pensionerRegistrationService.saveDirectSubPensioner(this.subPensionFormDirect.value).subscribe({
       next: (data) => {
         this.utilsService.openSnackBar(data.message);
         this.isLoading = false;

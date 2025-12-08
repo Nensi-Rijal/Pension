@@ -73,6 +73,7 @@ export class AddVoucherCalculation {
       master: this.fb.group({
         id: [''],
         pensionSubPNo: ['', Validators.required],
+        schemeCode: ['', Validators.required],
         voucherNo: [''],
         voucherType: [1, Validators.required], // 1 = Adjustment
         calculationTypeCode: ['', Validators.required],
@@ -80,6 +81,11 @@ export class AddVoucherCalculation {
         statementDate: ['', Validators.required],
         startDate: ['', Validators.required],
         endDate: ['', Validators.required],
+        status: [1, Validators.required],
+        stage: [1, Validators.required],
+        note: [null],
+        forwardId: [null],
+        userIds: [''],
         continue: [false, Validators.required],
         // extra fields
         calculationFromDate: [''],
@@ -87,16 +93,16 @@ export class AddVoucherCalculation {
         newPensionStartDate: [''],
         newPensionEndDate: [''],
         newPensionAmount: [''],
-        age60Amount: [''],
-        age75Amount: [''],
-        age85Amount: [''],
+        year60Date: [''],
+        year75Date: [''],
+        year85Date: [''],
         calculationAmount: [''],
         totalAdjustmentAmt: [''],
         totalPaymentAmt: [''],
         tax: [''],
         statementAmount: [''],
-        transferToGovtAdj: [''],
-        paymentFromBankAc: [''],
+        transferToGovtAdj: [0],
+        paymentFromBankAc: [0],
         additionalPayAmount: [''],
         nominee: [''],
         newSchemeCode: [''],
@@ -114,24 +120,29 @@ export class AddVoucherCalculation {
     return this.entryForm.get('details') as FormArray;
   }
 
+  get calculationTypeCode() {
+    return this.master.get('calculationTypeCode')?.value;
+  }
+
   ngOnInit(): void {
     this.processRouteParameters();
     this.loadInitialData();
 
-    if (this.isEdit) {
-      // this.getById();
-    } else {
-      this.master.get('statementDate')?.setValue(sessionStorage.getItem('CURRENT_DATE_NEP'));
-    }
+    if (!this.isEdit) this.master.get('statementDate')?.setValue(sessionStorage.getItem('CURRENT_DATE_NEP'));
   }
 
   private processRouteParameters() {
     this.route.paramMap.subscribe((params) => {
-      const idParam = params.get('pensionId');
-      if (idParam) {
-        this.subPNo = idParam;
-        this.master.get('pensionSubPNo')?.setValue(idParam);
-        this.getPensionerInfoBySubPNo(idParam);
+      const pensionerIdParam = params.get('pensionId');
+      const idParam = params.get('id');
+      if (pensionerIdParam) {
+        this.subPNo = pensionerIdParam;
+        this.master.get('pensionSubPNo')?.setValue(pensionerIdParam);
+        this.getPensionerInfoBySubPNo(pensionerIdParam);
+      } else if (idParam) {
+        this.isEdit = true;
+        this.editId = idParam;
+        this.getById();
       } else {
         this.utilsService.openSnackBar('PensionNo is missing');
       }
@@ -175,21 +186,25 @@ export class AddVoucherCalculation {
     });
   }
 
-  // private getById() {
-  //   this.isLoading = true;
-  //   this.pensionerRegistrationService
-  //     .getPensionerBankById(this.editId)
-  //     .subscribe({
-  //       next: (data) => {
-  //         this.utilsService.patchFormValues(this.master, data);
-  //         this.isLoading = false;
-  //       },
-  //       error: (err) => {
-  //         this.utilsService.handleError(err);
-  //         this.isLoading = false;
-  //       },
-  //     });
-  // }
+  private getById() {
+    this.isLoading = true;
+    this.voucherService.getVoucherInfoById(this.editId).subscribe({
+      next: (data) => {
+        this.transactionInfo = data;
+        this.subPNo = data.master.pensionSubPNo;
+        this.utilsService.patchFormValues(this.master, data.master);
+        this.transactionData = data.details;
+        this.dataSource = new MatTableDataSource<any>(this.transactionData);
+        this.getPensionerInfoBySubPNo(data.master.pensionSubPNo);
+        this.fillTransactionDetailsTable(this.transactionData);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
+  }
 
   calculate() {
     this.isLoading = true;
@@ -222,6 +237,7 @@ export class AddVoucherCalculation {
     data.map((item: any) => {
       this.details.push(this.createTransactionDetailRow(item));
     });
+    this.entryForm.setControl('details', this.details);
   }
 
   private createTransactionDetailRow(item: any = {}): FormGroup {
@@ -244,6 +260,7 @@ export class AddVoucherCalculation {
 
   applyReceiveAmount(index: number) {
     const detailRow = this.details.at(index);
+    console.log('detailRow', detailRow.value);
     const receivableAmount = Number(detailRow.get('receivableAmount')?.value);
     const receiveAmount = Number(detailRow.get('receiveAmount')?.value ?? '0');
     const periodType = detailRow.get('periodType')?.value;
@@ -277,9 +294,55 @@ export class AddVoucherCalculation {
     this.master.get('additionalPayAmount')?.setValue(additionalPayAmount);
   }
 
+  onStatementAmtChange() {
+    this.master.get('paymentFromBankAc')?.setValue(0);
+    this.master.get('transferToGovtAdj')?.setValue(0);
+  }
+
+  applyTransferToGovtAmtChange() {
+    const statementAmt = Number(this.master.get('statementAmount')?.value ?? '0');
+    const transferToGovtAmt = Number(this.master.get('transferToGovtAdj')?.value ?? '0');
+    // const paymentFromBankAmt = Number(this.master.get('paymentFromBankAc')?.value?? '0');
+
+    if (transferToGovtAmt > statementAmt) {
+      this.utilsService.openSnackBar('This Amount Cannot Be Greater than Statement Amount');
+      return;
+    }
+
+    const paymentFromBankAmt = statementAmt - transferToGovtAmt;
+    this.master.get('paymentFromBankAc')?.setValue(paymentFromBankAmt);
+  }
+
+  applyPaymentFromBankAmtChange() {
+    const statementAmt = Number(this.master.get('statementAmount')?.value ?? '0');
+    const paymentFromBankAmt = Number(this.master.get('paymentFromBankAc')?.value ?? '0');
+
+    if (paymentFromBankAmt > statementAmt) {
+      this.utilsService.openSnackBar('This Amount Cannot Be Greater than Statement Amount');
+      return;
+    }
+
+    const transferToGovtAdj = statementAmt - paymentFromBankAmt;
+    this.master.get('transferToGovtAdj')?.setValue(transferToGovtAdj);
+  }
+
+  private isStatementAmountValid() {
+    const statementAmt = Number(this.master.get('statementAmount')?.value ?? '0');
+    const paymentFromBankAmt = Number(this.master.get('paymentFromBankAc')?.value ?? '0');
+    const transferToGovtAmt = Number(this.master.get('transferToGovtAdj')?.value ?? '0');
+
+    if (statementAmt == paymentFromBankAmt + transferToGovtAmt) return true;
+
+    return false;
+  }
+
   saveTransaction() {
+    if (!this.isStatementAmountValid()) {
+      this.utilsService.openSnackBar('स्टेटमेन्ट रकमसँग पेन्सन समायोजनमा ट्रान्सफर रकम र अर्को खाताबाट हुने भुक्तानी रकम मिलेन');
+      return;
+    }
+
     if (!this.transactionInfo) return;
-    // const data = { master: this.master.value, details: this.transactionInfo.details };
     const data = this.entryForm.value;
     this.isLoading = true;
     this.voucherService.saveAdjustmentVoucherTransaction(data).subscribe({

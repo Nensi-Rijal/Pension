@@ -9,7 +9,6 @@ import { defaultDialogConfig } from '../../../../_configs/default_dialog_config'
 import { PensionerRegistrationService } from '../../../../_services/pensioner-registration.service';
 import { UtilsService } from '../../../../_services/utils.service';
 import { SharedModule } from '../../../../shared/shared-module';
-import { AddVoucherCalculation } from '../add-voucher-calculation/add-voucher-calculation';
 import { VoucherService } from '../../../../_services/voucher.service';
 import { ForwardDialog } from '../../../../shared/forward-dialog/forward-dialog';
 import { BackwardDialog } from '../../../../shared/backward-dialog/backward-dialog';
@@ -34,7 +33,7 @@ export class VoucherCalculationList {
 
   dataSourceSub = new MatTableDataSource<any>();
   dataSourceMain = new MatTableDataSource<any>();
-  tableColumnNames = ['sn', 'pensionId', 'calculationType', 'startDate', 'endDate', 'status', 'stage', 'note', 'action'];
+  tableColumnNames = ['sn', 'pensionId', 'calculationType', 'startDate', 'endDate', 'stage', 'note', 'action'];
   tableColumnNamesMain = [
     'sn',
     'pensionId',
@@ -135,43 +134,33 @@ export class VoucherCalculationList {
     });
   }
 
-  loadPage(subPNo: string) {
+  openAddVoucherCalculationPage(subPNo: string) {
     if (!this.dataSourceMain) return;
 
-    this.router.navigate([`/add-voucher-calculation/${subPNo}`]);
-  }
-
-  openEdit(id: number, subPNo: string, nameNep: string) {
-    this.editId = id;
-    this.titleText = 'Update Voucher Calculation';
-    this.isEdit = true;
-    this.showDialogAdd(this.editId, this.titleText, this.isEdit, subPNo, nameNep);
-  }
-
-  openSaveDialog(subPNo: string, nameNep: string): void {
-    this.editId = '';
-    this.titleText = 'New Voucher Calculations';
-    this.isEdit = false;
-    this.showDialogAdd(this.editId, this.titleText, this.isEdit, subPNo, nameNep);
-  }
-
-  showDialogAdd(id: string, titleText: String, isEdit: boolean, subPNo: string, nameNep: string): void {
-    const dialogRef = this.dialog.open(AddVoucherCalculation, {
-      ...defaultDialogConfig,
-      width: '60vw',
-      data: {
-        id: id,
-        isEdit: isEdit,
-        titleText: titleText,
-        subPNo,
-        nameNep,
+    this.isLoading = true;
+    this.pensionerRegistrationService.hasPermissionOverPensioner(subPNo).subscribe({
+      next: (data) => {
+        this.isLoading = false;
+        this.router.navigate([`/add-voucher-calculation/${subPNo}`]);
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
       },
     });
+  }
 
-    dialogRef.afterClosed().subscribe((result) => {
-      if (result == 'Save') {
-        this.getAdjustmentVoucherTransactionsForPensioner();
-      }
+  openUpdateVoucherCalculationPage(id: number, subPNo: string) {
+    this.isLoading = true;
+    this.pensionerRegistrationService.hasPermissionOverPensioner(subPNo).subscribe({
+      next: (data) => {
+        this.isLoading = false;
+        this.router.navigate([`/update-voucher-calculation/${id}`]);
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
     });
   }
 
@@ -207,7 +196,7 @@ export class VoucherCalculationList {
     });
   }
 
-  showApproveDialog(forwardId: any, id: number) {
+  showApproveDialog(forwardId: any, id: number, subPNo: string) {
     const dialogRef = this.dialog.open(ApproveDialog, {
       ...defaultDialogConfig,
       width: '400px',
@@ -219,7 +208,7 @@ export class VoucherCalculationList {
     dialogRef.afterClosed().subscribe((result) => {
       if (result == 'Save') {
         this.getAdjustmentVoucherTransactionsForPensioner();
-        this.openLetterPrintDialog(id);
+        this.openLetterPrintDialog(id, subPNo);
       }
     });
   }
@@ -239,12 +228,22 @@ export class VoucherCalculationList {
     });
   }
 
-  openLetterPrintDialog(id: number) {
-    this.dialog.open(LetterPrintDialog, {
-      ...defaultDialogConfig,
-      width: '500px',
-      data: {
-        id: id,
+  openLetterPrintDialog(id: number, subPNo: string) {
+    this.isLoading = true;
+    this.pensionerRegistrationService.hasPermissionOverPensioner(subPNo).subscribe({
+      next: (data) => {
+        this.isLoading = false;
+        this.dialog.open(LetterPrintDialog, {
+          ...defaultDialogConfig,
+          width: '500px',
+          data: {
+            id: id,
+          },
+        });
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
       },
     });
   }

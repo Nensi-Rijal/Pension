@@ -1,0 +1,46 @@
+<div class="v2-loading-shade" *ngIf="isLoading">
+  <mat-spinner *ngIf="isLoading"></mat-spinner>
+  <span class="loading-text">Loading...</span>
+</div>
+
+<div class="card shadow-lg border-0">
+  <div class="card-header card-bg text-white py-2">
+    <div class="d-flex align-items-center">
+      <div>
+        <p class="mb-0 larger fw-bold">Send Notice To Pension Management Office</p>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <form [formGroup]="entryForm">
+      <div class="row">
+        <div class="col-12">
+          <label>Pension Id</label>
+          <input class="form-control" formControlName="pensionSubPNo" />
+        </div>
+
+        <div class="col-12">
+          <label>Notice Date</label>
+          <input class="form-control" formControlName="noticeDate" placeholder="YYYY-MM-DD" readonly />
+        </div>
+
+        <div class="col-12">
+          <label>Description</label>
+          <textarea class="form-control" formControlName="description" rows="3"></textarea>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="card-footer">
+    <div mat-dialog-actions class="mt-1" align="end">
+      <button mat-raised-button color="primary" class="me-1" [disabled]="isLoading || !entryForm.valid" (click)="save()">
+        <mat-icon>save</mat-icon>
+        Save
+      </button>
+
+      <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>
+        Close <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+</div>

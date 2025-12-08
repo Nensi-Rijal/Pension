@@ -1,7 +1,16 @@
-<div class="v2-loading-shade" *ngIf="isLoading">
-  <mat-spinner *ngIf="isLoading"></mat-spinner>
-  <span class="loading-text">Loading...</span>
-</div>
+@if (isLoading) {
+  <div class="v2-loading-shade">
+    <mat-spinner></mat-spinner>
+    <span class="loading-text">Loading...</span>
+  </div>
+}
+
+@if (roleName == "PMO_CREATOR") {
+  <button mat-raised-button color="primary" class="mx-2" (click)="openSearchWithPisPidPage()">Search With PID PIS</button>
+  <button mat-raised-button color="primary" class="mx-2" (click)="openNoticeFromBanksPage()">Notice From Banks</button>
+} @else if (roleName == "BANK_CREATOR") {
+  <button mat-raised-button color="primary" (click)="showAddNoticeToBankDialog()">Send Notice To PMO</button>
+}
 
 @if (roleName && forwardableRoles.includes(roleName)) {
   <h3>Pending Tasks</h3>
@@ -94,10 +103,20 @@
                 फिर्ता गर्ने<mat-icon style="color: green">B</mat-icon>
               </button>
 
+              <!-- Backward to DTCO -->
+              @if (roleName == "PMO_APPROVER" && element.stage == 12) {
+                <button mat-menu-item (click)="backwardToDtco(element.id)">
+                  को.ले.नि.का लाई फिर्ता गर्ने<mat-icon style="color: green">B</mat-icon>
+                </button>
+              }
+
               <!-- Approve Button -->
               <button
                 mat-menu-item
-                *ngIf="(roleName == 'PMO_APPROVER' && element.stage == 3) || (roleName == 'DTCO_APPROVER' && element.stage == 7)"
+                *ngIf="
+                  (roleName == 'PMO_APPROVER' && [3, 12].includes(element.stage)) ||
+                  (roleName == 'DTCO_APPROVER' && element.stage == 11)
+                "
                 (click)="showApproveDialog(element.forward_id, element.id, element.voucher_type)"
               >
                 स्वीकृत गर्ने<mat-icon style="color: green">A</mat-icon>

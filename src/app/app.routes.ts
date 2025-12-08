@@ -38,6 +38,9 @@ import { MonthlyPensionGeneration } from './pages/system/monthly-pension-generat
 import { LiabilityStatementReport } from './pages/reports/liability-statement-report/liability-statement-report';
 import { PensionerBlockReleaseList } from './pages/pensioner/block-release/pensioner-block-release-list/pensioner-block-release-list';
 import { AddDuesPayment } from './pages/system/dues-payment/add-dues-payment/add-dues-payment';
+import { SearchWithPisPid } from './pages/pensioner/search-with-pis-pid/search-with-pis-pid';
+import { BankTransferList } from './pages/other/bank-transfer/bank-transfer-list/bank-transfer-list';
+import { BankToPmoNoticeList } from './pages/system/bank-to-pmo-notice/bank-to-pmo-notice-list/bank-to-pmo-notice-list';
 
 export const routes: Routes = [
   {
@@ -121,12 +124,20 @@ export const routes: Routes = [
           ),
       },
 
+      { path: 'search-with-pid-pis', component: SearchWithPisPid },
+      { path: 'notice-from-banks', component: BankToPmoNoticeList },
+
       { path: 'role-menu-mapping', component: RoleMenuMapping },
       { path: 'offices', component: OfficeListComponent },
       { path: 'pensioner-levels', component: PensionerLevelList },
       { path: 'pensioner-posts', component: PensionerPostList },
       { path: 'pensioner-schemes', component: PensionerSchemeList },
       { path: 'tax-calculation', component: TaxCalculation },
+
+      { path: 'voucher-calculation', component: VoucherCalculationList },
+      { path: 'voucher-calculation/:pensionId', component: VoucherCalculationList },
+      { path: 'add-voucher-calculation/:pensionId', component: AddVoucherCalculation },
+      { path: 'update-voucher-calculation/:id', component: AddVoucherCalculation },
 
       { path: 'pension-payment', component: DuesPayment },
       { path: 'add-pension-payment', component: AddDuesPayment },
@@ -149,24 +160,18 @@ export const routes: Routes = [
       { path: 'sub-pensioner-registration-direct', component: SubPensionerRegistrationDirect },
       { path: 'update-sub-pensioner-direct/:id', component: SubPensionerRegistrationDirect },
 
-      {
-        path: 'document-upload',
-        component: PensionerDocumentList,
-      },
+      { path: 'document-upload', component: PensionerDocumentList },
 
       { path: 'virtual-presence-registration-list', component: VertualPresenceRegisterList },
       { path: 'virtual-presence', component: LivenessVerification },
       { path: 'virtual-presence-registration', component: VertualPresenceRegister },
-
-      { path: 'voucher-calculation', component: VoucherCalculationList },
-      { path: 'voucher-calculation/:pensionId', component: VoucherCalculationList },
-      { path: 'add-voucher-calculation/:pensionId', component: AddVoucherCalculation },
 
       { path: 'pensioner-block-release', component: PensionerBlockReleaseList },
 
       { path: 'pensioner-presence-update', component: PensionerPresenceLive },
       { path: 'nid-update', component: NidAndOtherUpdate },
       { path: 'bank-account-update', component: BankAccountUpdate },
+      { path: 'bank-transfer', component: BankTransferList },
       // --------------------------------------------------------------------------
       // Reports
       { path: 'pensioner-statement', component: PensionerStatementReport },

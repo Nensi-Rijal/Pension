@@ -6,6 +6,7 @@ import { SharedModule } from '../../../../shared/shared-module';
 import { UtilsService } from '../../../../_services/utils.service';
 import { Router } from '@angular/router';
 import { PensionerRegistrationService } from '../../../../_services/pensioner-registration.service';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-main-pensioner-list',
@@ -18,6 +19,8 @@ export class MainPensionerListComponent {
   editId: any;
   isEdit = false;
   titleText = '';
+  userRole: any;
+  searchForm: FormGroup;
   dataSource = new MatTableDataSource<any>();
   tableColumnNames = [
     'sn',
@@ -38,11 +41,18 @@ export class MainPensionerListComponent {
   sort: MatSort = new MatSort();
 
   constructor(
+    private fb: FormBuilder,
     private liveAnnouncer: LiveAnnouncer,
     private mainPensionerService: PensionerRegistrationService,
     private utilsService: UtilsService,
     private router: Router,
-  ) {}
+  ) {
+    this.searchForm = this.fb.group({
+      subPNo: ['', Validators.required],
+    });
+
+    this.userRole = sessionStorage.getItem('USER_ROLE');
+  }
 
   applyFilter(input: HTMLInputElement) {
     const filterValue = input.value;
@@ -57,13 +67,14 @@ export class MainPensionerListComponent {
     }
   }
 
-  ngOnInit(): void {
-    this.getAll();
-  }
+  ngOnInit(): void {}
 
-  getAll() {
+  getMainPensionersByPensionNumber() {
+    const subPNo = this.searchForm.get('subPNo')?.value;
+    if (!subPNo) return;
+
     this.isLoading = true;
-    this.mainPensionerService.getAllMainPensioners().subscribe({
+    this.mainPensionerService.getMainPensionerByPensionId(subPNo).subscribe({
       next: (data) => {
         this.dataSource = new MatTableDataSource<any>(data);
         this.isLoading = false;

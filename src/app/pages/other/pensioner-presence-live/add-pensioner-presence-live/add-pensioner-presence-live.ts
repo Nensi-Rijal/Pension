@@ -72,7 +72,7 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
       presentDateEng: [''],
       nid: ['', Validators.required],
       remarks: [''],
-      status: ['', Validators.required],
+      status: [1, Validators.required],
     });
 
     this.editId = dialogData.id;
@@ -80,6 +80,7 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
     this.titleText = dialogData.titleText;
     this.subPNo = dialogData.subPNo;
     this.nameNep = dialogData.nameNep;
+    this.entryForm.get('nid')?.setValue(dialogData.nationalId);
     this.entryForm.get('pensionSubPNo')?.setValue(dialogData.subPNo);
   }
 
@@ -87,6 +88,8 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
     this.loadInitialData();
     if (this.isEdit) {
       this.getById();
+    } else {
+      this.entryForm.get('presentDate')?.setValue(sessionStorage.getItem('CURRENT_DATE_NEP'));
     }
 
     // fingerprint setup

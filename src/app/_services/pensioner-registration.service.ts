@@ -8,6 +8,10 @@ export class PensionerRegistrationService {
   private apiUrl = environment.apiUrl;
   constructor(private http: HttpClient) {}
 
+  hasPermissionOverPensioner(subPNo: string) {
+    return this.http.get<any>(this.apiUrl + `/pensioner-registration/has-permission-over-pensioner?subPNo=${subPNo}`);
+  }
+
   getActivePensioners() {
     return this.http.get<any>(this.apiUrl + `/pensioner-registration/active`);
   }
@@ -16,9 +20,9 @@ export class PensionerRegistrationService {
     return this.http.get<any>(this.apiUrl + `/pensioner-registration/${id}`);
   }
 
-  getAllMainPensioners() {
-    return this.http.get<any>(this.apiUrl + `/pensioner-registration/main/all`);
-  }
+  // getAllMainPensioners() {
+  //   return this.http.get<any>(this.apiUrl + `/pensioner-registration/main/all`);
+  // }
 
   searchWithPisNumber(pisNo: string) {
     var data = { pisNo: pisNo };
@@ -28,6 +32,16 @@ export class PensionerRegistrationService {
   searchWithPIDNumber(pidNo: string) {
     var data = { pidNo: pidNo };
     return this.http.post<any>(this.apiUrl + `/pensioner-registration/search-with-pid-number`, data);
+  }
+
+  searchWithPisNumberRaw(pisNo: string) {
+    var data = { pisNo: pisNo };
+    return this.http.post<any>(this.apiUrl + `/pensioner-registration/search-with-pis-number-raw`, data);
+  }
+
+  searchWithPIDNumberRaw(pidNo: string) {
+    var data = { pidNo: pidNo };
+    return this.http.post<any>(this.apiUrl + `/pensioner-registration/search-with-pid-number-raw`, data);
   }
 
   saveMainPensioner(data: any): Observable<any> {
@@ -82,6 +96,14 @@ export class PensionerRegistrationService {
 
   savePensionerBankAccount(data: any) {
     return this.http.post<any>(this.apiUrl + `/pensioner-registration/bank-accounts/save`, data);
+  }
+
+  getPensionerBankTransferLogs(subPNo: string) {
+    return this.http.get<any>(this.apiUrl + `/pensioner-registration/bank-transfer-logs?subPNo=${subPNo}`);
+  }
+
+  saveBankTransferLog(data: any) {
+    return this.http.post<any>(this.apiUrl + `/pensioner-registration/bank-transfer-logs/save`, data);
   }
 
   getPensionerNidAndOtherDetails(subPNo: string) {

@@ -13,6 +13,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { CommonModule } from '@angular/common';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ChangePasswordComponent } from '../auth/change-password/change-password.component';
+import { UserService } from '../_services/user.service';
 
 @Component({
   selector: 'app-home',
@@ -37,44 +38,58 @@ export class Home {
   isLoading = false;
   roleName: string | null = null;
   userName: string | null = null;
-  officeName: string | null = null;
+  officeName: string = '';
   isSidebarCollapsed = false;
-  officeDetail: any;
+  myDetails: any;
 
   constructor(
     private dialog: MatDialog,
     private router: Router,
     private route: ActivatedRoute,
     private commonService: CommonService,
-    private utilsService: UtilsService
+    private utilsService: UtilsService,
+    private userService: UserService,
   ) {
     this.roleName = sessionStorage.getItem('USER_ROLE');
     this.userName = sessionStorage.getItem('USERNAME');
-    this.officeName = 'Pension Management Office';
   }
 
   ngOnInit(): void {
     this.getCurrentDate();
+    this.getMyDetails();
   }
 
   onSidebarToggle(collapsed: boolean) {
     this.isSidebarCollapsed = collapsed;
   }
 
-  getCurrentDate() {
+  private getCurrentDate() {
     this.isLoading = true;
     this.commonService.getCurrentDate().subscribe({
       next: (data) => {
         sessionStorage.setItem('CURRENT_DATE_ENG', data.currentDate);
-        var nepDate = this.utilsService.convertEnglishToNepaliDate(
-          data.currentDate
-        );
+        var nepDate = this.utilsService.convertEnglishToNepaliDate(data.currentDate);
         sessionStorage.setItem('CURRENT_DATE_NEP', nepDate);
         this.isLoading = false;
       },
       error: (err) => {
         this.utilsService.handleError(err);
         this.isLoading = false;
+      },
+    });
+  }
+
+  private getMyDetails() {
+    this.isLoading = true;
+    this.userService.getMyDetails().subscribe({
+      next: (data) => {
+        this.isLoading = false;
+        this.myDetails = data;
+        this.officeName = data.office_name_nep;
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.utilsService.handleError(err);
       },
     });
   }
