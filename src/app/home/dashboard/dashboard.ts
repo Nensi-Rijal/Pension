@@ -31,7 +31,16 @@ export class Dashboard implements OnInit {
   dataSource = new MatTableDataSource<any>();
   tableColumnNames = ['sn', 'voucher_type', 'voucher_no', 'statement_date', 'start_date', 'end_date', 'stage', 'note', 'Action'];
 
-  forwardableRoles = ['PMO_REVIEWER', 'PMO_APPROVER', 'BANK_REVIEWER', 'BANK_APPROVER', 'DTCO_REVIEWER', 'DTCO_APPROVER'];
+  forwardableRoles = [
+    'PMO_CREATOR',
+    'PMO_REVIEWER',
+    'PMO_APPROVER',
+    'BANK_REVIEWER',
+    'BANK_APPROVER',
+    'DTCO_CREATOR',
+    'DTCO_REVIEWER',
+    'DTCO_APPROVER',
+  ];
 
   constructor(
     private dialog: MatDialog,
@@ -48,6 +57,14 @@ export class Dashboard implements OnInit {
 
   ngOnInit(): void {
     if (this.roleName && this.forwardableRoles.includes(this.roleName)) this.getApprovalPendingVouchers();
+  }
+
+  backwardDataStyle(forwardId: number | null) {
+    if (['PMO_CREATOR', 'DTCO_CREATOR'].includes(this.roleName!) && forwardId) {
+      return 'bg-danger text-dark';
+    } else {
+      return '';
+    }
   }
 
   announceSortChange(sortState: Sort) {

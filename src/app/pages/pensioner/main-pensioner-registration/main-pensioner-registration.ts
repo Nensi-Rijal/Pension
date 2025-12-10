@@ -185,7 +185,7 @@ export class MainPensionerRegistration implements OnInit {
       pensionEmail: ['', [Validators.required, Validators.email]],
       panNumber: [''],
       citizenshipNo: [''],
-      nationalId: ['', Validators.required],
+      nationalId: [''],
 
       mainBankCode: ['', Validators.required],
       pensionBankCode: ['', Validators.required],
@@ -220,6 +220,10 @@ export class MainPensionerRegistration implements OnInit {
       messageMedium: [null, Validators.required],
       stage: [0],
     });
+  }
+
+  get otherTypeCode() {
+    return this.pensionerRegistrationForm.get('otherTypeCode')?.value;
   }
 
   cleanDateOnly(value: string): string {

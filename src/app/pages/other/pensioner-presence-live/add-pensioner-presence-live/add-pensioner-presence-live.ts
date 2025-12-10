@@ -24,6 +24,7 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
   statusList: any;
   subPNo: string | null = null;
   nameNep: string | null = null;
+  pensionerInfo: any;
 
   // fingerprint
   devices: any[] = [];
@@ -33,6 +34,7 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
   private samplesSubscription: Subscription | null = null;
   fingerprintData: any;
   fingerprintImageUrl: any;
+  isFinngerprintVarified = false;
 
   fingerPositions = [
     { name: 'LEFT_THUMB', value: 'LEFT_THUMB' },
@@ -70,7 +72,7 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
       pensionSubPNo: ['', Validators.required],
       presentDate: ['', Validators.required],
       presentDateEng: [''],
-      nid: ['', Validators.required],
+      nid: [''],
       remarks: [''],
       status: [1, Validators.required],
     });
@@ -121,6 +123,7 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
 
   onPositionChange(event: any): void {
     this.selectedFingerPosition = event.value;
+    this.isFinngerprintVarified = false;
   }
 
   startScanning(): void {
@@ -183,7 +186,13 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
     this.isLoading = true;
     this.nidService.biometricAuth(data).subscribe({
       next: (data) => {
-        this.utilsService.openSnackBar('Fingerprint Verification Result: ' + data.result);
+        if (data.result == 'HIT') {
+          this.isFinngerprintVarified = true;
+          this.utilsService.openSnackBar('Fingerprint Verified');
+        } else {
+          this.utilsService.openSnackBar('Fingerprint Not Verified');
+        }
+        // this.utilsService.openSnackBar('Fingerprint Verification Result: ' + data.result);
         this.isLoading = false;
       },
       error: (err) => {
@@ -196,9 +205,13 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
 
   private loadInitialData() {
     this.isLoading = true;
-    forkJoin([this.commonService.getStatusList()]).subscribe({
-      next: ([statusData]) => {
+    forkJoin([
+      this.commonService.getStatusList(),
+      this.pensionerRegistrationService.getPensionerInfoBySubPNo(this.subPNo!),
+    ]).subscribe({
+      next: ([statusData, pensionerData]) => {
         this.statusList = statusData;
+        this.pensionerInfo = pensionerData[0];
         this.isLoading = false;
       },
       error: (err) => {
@@ -279,13 +292,13 @@ export class AddPensionerPresenceLive implements OnInit, OnDestroy {
   }
 
   save() {
-    if (!this.capturedFile) return;
+    // if (!this.capturedFile) return;
     const presentDate = this.entryForm.get('presentDate')?.value;
     const presentDateEng = this.utilsService.convertNepaliToEnglishDate(presentDate);
     this.entryForm.get('presentDateEng')?.setValue(presentDateEng);
 
     this.isLoading = true;
-    this.pensionerRegistrationService.savePensionPresence(this.capturedFile, this.entryForm.value).subscribe({
+    this.pensionerRegistrationService.savePensionPresence(null, this.entryForm.value).subscribe({
       next: (data) => {
         this.utilsService.openSnackBar(data.message);
         this.isLoading = false;

@@ -95,69 +95,6 @@ export class VertualPresenceRegister implements OnDestroy {
     });
   }
 
-  // onFileSelected(event: any): void {
-  //   const file = event.target.files[0];
-  //   if (file) {
-  //     this.selectedFile = file;
-
-  //     // Create preview
-  //     const reader = new FileReader();
-  //     reader.onload = (e: any) => {
-  //       this.previewUrl = e.target.result;
-  //     };
-  //     reader.readAsDataURL(file);
-  //   }
-  // }
-
-  // uploadImage(): void {
-  //   if (!this.capturedFile) {
-  //     this.uploadMessage = 'Please capture your image first';
-  //     return;
-  //   }
-
-  //   this.isUploading = true;
-  //   this.uploadMessage = '';
-
-  //   this.livenessService.uploadReferenceImage(this.capturedFile).subscribe({
-  //     next: (response) => {
-  //       this.referenceSessionId = response.sessionId;
-  //       this.uploadMessage = response.message;
-  //       this.uploadSuccess = response.success;
-  //       this.isUploading = false;
-
-  //       // Create liveness session after upload
-  //       if (this.useFaceLiveness && response.success) {
-  //         this.createLivenessSession();
-  //       }
-  //     },
-  //     error: (error) => {
-  //       this.uploadMessage = 'Error uploading image: ' + error.message;
-  //       this.uploadSuccess = false;
-  //       this.isUploading = false;
-  //     },
-  //   });
-  // }
-
-  // createLivenessSession(): void {
-  //   this.isCreatingSession = true;
-  //   this.uploadMessage += ' Creating liveness session...';
-
-  //   this.livenessService.createLivenessSession().subscribe({
-  //     next: (response) => {
-  //       this.livenessSessionId = response.sessionId;
-  //       this.uploadMessage =
-  //         'Ready for verification! Click "Start Camera" to begin.';
-  //       this.isCreatingSession = false;
-  //       console.log('Liveness session created:', this.livenessSessionId);
-  //     },
-  //     error: (error) => {
-  //       this.uploadMessage =
-  //         'Error creating liveness session: ' + error.message;
-  //       this.isCreatingSession = false;
-  //     },
-  //   });
-  // }
-
   async startCamera(): Promise<void> {
     // if (!this.referenceSessionId || !this.livenessSessionId) {
     //   this.verificationMessage = 'Please upload a reference image first';

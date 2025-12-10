@@ -10,11 +10,14 @@ import { UtilsService } from '../../_services/utils.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ResetPassword } from '../reset-password/reset-password';
 import { defaultDialogConfig } from '../../_configs/default_dialog_config';
+import { CommonService } from '../../_services/common.service';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, NgSelectModule],
+  imports: [CommonModule, ReactiveFormsModule, NgSelectModule, MatProgressSpinnerModule, MatIconModule],
   templateUrl: './login.html',
   styleUrls: ['./login.css'],
 })
@@ -23,6 +26,7 @@ export class LoginComponent implements OnInit {
   otpForm!: FormGroup;
 
   roles: any[] = [];
+  fiscalYears: any[] = [];
   error: string | null = null;
 
   isLoading = false;
@@ -40,6 +44,7 @@ export class LoginComponent implements OnInit {
     private fb: FormBuilder,
     private dialog: MatDialog,
     private authService: AuthService,
+    private commonService: CommonService,
     private utilsService: UtilsService,
     private router: Router,
   ) {}
@@ -47,6 +52,7 @@ export class LoginComponent implements OnInit {
   ngOnInit(): void {
     this.initializeForms();
     this.loginForm.get('roleId')?.disable();
+    this.getFiscalYears();
   }
 
   private initializeForms(): void {
@@ -56,12 +62,28 @@ export class LoginComponent implements OnInit {
       password: ['', [Validators.required, Validators.minLength(1)]],
       roleId: [null, Validators.required],
       officeCode: [null, Validators.required],
+      fiscalYear: [null, Validators.required],
     });
 
     this.otpForm = this.fb.group({
       otpCode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
       username: [''],
       roleId: [null],
+    });
+  }
+
+  private getFiscalYears() {
+    this.isLoading = true;
+    this.commonService.getFiscalYears().subscribe({
+      next: (data) => {
+        this.fiscalYears = data;
+        this.loginForm.get('fiscalYear')?.setValue(data[0].fiscal_year);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
     });
   }
 
@@ -115,6 +137,7 @@ export class LoginComponent implements OnInit {
       username: this.loginForm.value.username,
       roleId: this.loginForm.value.roleId,
       officeCode: this.loginForm.value.officeCode,
+      fiscalYear: this.loginForm.value.fiscalYear,
     };
 
     this.authService.verifyOtp(otpData).subscribe({

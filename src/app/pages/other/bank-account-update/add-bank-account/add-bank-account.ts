@@ -29,7 +29,7 @@ export class AddBankAccount {
     @Inject(MAT_DIALOG_DATA) public dialogData: any,
     private commonService: CommonService,
     private pensionerRegistrationService: PensionerRegistrationService,
-    private utilsService: UtilsService
+    public utilsService: UtilsService,
   ) {
     this.entryForm = this.fb.group({
       id: [''],
@@ -45,6 +45,7 @@ export class AddBankAccount {
     this.subPNo = dialogData.subPNo;
     this.nameNep = dialogData.nameNep;
     this.entryForm.get('pensionSubPNo')?.setValue(dialogData.subPNo);
+    this.entryForm.get('registrationDate')?.setValue(sessionStorage.getItem('CURRENT_DATE_NEP'));
   }
 
   ngOnInit(): void {
@@ -70,35 +71,31 @@ export class AddBankAccount {
 
   private getById() {
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .getPensionerBankById(this.editId)
-      .subscribe({
-        next: (data) => {
-          this.utilsService.patchFormValues(this.entryForm, data);
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.getPensionerBankById(this.editId).subscribe({
+      next: (data) => {
+        this.utilsService.patchFormValues(this.entryForm, data);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   save() {
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .savePensionerBankAccount(this.entryForm.value)
-      .subscribe({
-        next: (data) => {
-          this.utilsService.openSnackBar(data.message);
-          this.isLoading = false;
-          this.dialogRef.close('Save');
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.savePensionerBankAccount(this.entryForm.value).subscribe({
+      next: (data) => {
+        this.utilsService.openSnackBar(data.message);
+        this.isLoading = false;
+        this.dialogRef.close('Save');
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   closeDialog() {

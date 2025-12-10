@@ -12,6 +12,10 @@ export class CommonService {
     return this.http.get<any>(this.apiUrl + `/common/current-date`);
   }
 
+  getFiscalYears() {
+    return this.http.get<any>(this.apiUrl + `/common/fiscal-years`);
+  }
+
   getActiveRoles() {
     return this.http.get<any>(this.apiUrl + `/common/roles/active`);
   }

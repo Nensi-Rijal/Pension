@@ -50,49 +50,6 @@ export class LivenessVerification {
     configureAmplify();
   }
 
-  // onFileSelected(event: any): void {
-  //   const file = event.target.files[0];
-  //   if (file) {
-  //     this.selectedFile = file;
-
-  //     // Create preview
-  //     const reader = new FileReader();
-  //     reader.onload = (e: any) => {
-  //       this.previewUrl = e.target.result;
-  //     };
-  //     reader.readAsDataURL(file);
-  //   }
-  // }
-
-  // uploadImage(): void {
-  //   if (!this.selectedFile) {
-  //     this.uploadMessage = 'Please select an image first';
-  //     return;
-  //   }
-
-  //   this.isUploading = true;
-  //   this.uploadMessage = '';
-
-  //   this.livenessService.uploadReferenceImage(this.selectedFile).subscribe({
-  //     next: (response) => {
-  //       this.referenceSessionId = response.sessionId;
-  //       this.uploadMessage = response.message;
-  //       this.uploadSuccess = response.success;
-  //       this.isUploading = false;
-
-  //       // Create liveness session after upload
-  //       if (this.useFaceLiveness && response.success) {
-  //         this.createLivenessSession();
-  //       }
-  //     },
-  //     error: (error) => {
-  //       this.uploadMessage = 'Error uploading image: ' + error.message;
-  //       this.uploadSuccess = false;
-  //       this.isUploading = false;
-  //     },
-  //   });
-  // }
-
   createLivenessSession(): void {
     this.isCreatingSession = true;
     this.uploadMessage += ' Creating liveness session...';
@@ -106,8 +63,7 @@ export class LivenessVerification {
         // this.startCamera();
       },
       error: (error) => {
-        this.uploadMessage =
-          'Error creating liveness session: ' + error.message;
+        this.uploadMessage = 'Error creating liveness session: ' + error.message;
         this.isCreatingSession = false;
       },
     });
@@ -153,8 +109,7 @@ export class LivenessVerification {
     console.log('Liveness analysis complete:', results);
     this.showLivenessDetector = false;
     this.isVerifying = true;
-    this.verificationMessage =
-      'Analysis complete! Verifying with reference image...';
+    this.verificationMessage = 'Analysis complete! Verifying with reference image...';
 
     // Now verify with face matching
     setTimeout(() => this.verifyWithFaceLiveness(), 500);
@@ -213,8 +168,7 @@ export class LivenessVerification {
         },
         error: (error) => {
           console.error('Verification error:', error);
-          this.verificationMessage =
-            'Error during verification: ' + error.message;
+          this.verificationMessage = 'Error during verification: ' + error.message;
           this.verificationResult = null;
           this.isVerifying = false;
         },
@@ -239,9 +193,7 @@ export class LivenessVerification {
       },
       error: (error) => {
         console.error('Face Liveness verification error:', error);
-        this.verificationMessage =
-          'Error during verification: ' +
-          (error.error?.message || error.message);
+        this.verificationMessage = 'Error during verification: ' + (error.error?.message || error.message);
         this.verificationResult = null;
         this.isVerifying = false;
       },

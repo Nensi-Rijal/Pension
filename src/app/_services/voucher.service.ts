@@ -9,12 +9,25 @@ export class VoucherService {
 
   constructor(private http: HttpClient) {}
 
+  getVoucherTaxAmount(subPNo: string, amount: number) {
+    const data = { pensionSubPNo: subPNo, amount: amount };
+    return this.http.post<any>(this.baseUrl + `/voucher-tax-calculation`, data);
+  }
+
   getApprovalPendingVouchers() {
     return this.http.get<any>(this.baseUrl + `/approval-pending-vouchers`);
   }
 
   backwardToDtco(id: number) {
     return this.http.get<any>(this.baseUrl + `/${id}/backward-to-dtco`);
+  }
+
+  deleteVoucherTransaction(id: number) {
+    return this.http.get<any>(this.baseUrl + `/${id}/delete`);
+  }
+
+  voidVoucherTransaction(id: number) {
+    return this.http.get<any>(this.baseUrl + `/${id}/void`);
   }
 
   getVoucherInfoById(id: number) {

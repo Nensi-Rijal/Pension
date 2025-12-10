@@ -29,8 +29,8 @@
               View
             </button>
           </div>
-          <div class="col-2 text-end mt-4">
-            @if (userRole == "PMO_CREATOR") {
+          <div class="col-2 mt-4" align="end">
+            @if (["PMO_CREATOR", "ROOT"].includes(userRole)) {
               <button mat-raised-button color="primary" (click)="addNewPension()"><mat-icon>add</mat-icon> Add New</button>
             }
           </div>
@@ -129,7 +129,7 @@
                     Details View<mat-icon style="color: violet">remove_red_eye</mat-icon>
                   </button> -->
 
-                  @if (userRole == "PMO_CREATOR") {
+                  @if (["PMO_CREATOR", "ROOT"].includes(userRole)) {
                     <button mat-menu-item (click)="openEdit(element.id)">
                       Edit<mat-icon style="color: green">edit</mat-icon>
                     </button>

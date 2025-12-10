@@ -28,7 +28,7 @@ export class BankAccountUpdate {
 
   dataSourceSub = new MatTableDataSource<any>();
   dataSourceMain = new MatTableDataSource<any>();
-  tableColumnNames = ['sn', 'id', 'updateDate', 'accountNo', 'status', 'stage', 'action'];
+  tableColumnNames = ['sn', 'id', 'updateDate', 'accountNo', 'status', 'action'];
   tableColumnNamesMain = [
     'sn',
     'pensionId',

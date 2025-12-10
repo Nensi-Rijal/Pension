@@ -24,20 +24,7 @@ export class LivenessService {
   private apiUrl = environment.apiUrl + '/liveness';
   constructor(private http: HttpClient) {}
 
-  uploadReferenceImage(file: File): Observable<UploadImageResponse> {
-    const formData = new FormData();
-    formData.append('image', file);
-
-    return this.http.post<UploadImageResponse>(
-      `${this.apiUrl}/upload-image`,
-      formData
-    );
-  }
-
-  verifyLiveness(
-    sessionId: string,
-    videoFrameBase64: string
-  ): Observable<LivenessVerificationResponse> {
+  verifyLiveness(sessionId: string, videoFrameBase64: string): Observable<LivenessVerificationResponse> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
     });
@@ -47,22 +34,11 @@ export class LivenessService {
       videoFrameBase64: videoFrameBase64,
     };
 
-    return this.http.post<LivenessVerificationResponse>(
-      `${this.apiUrl}/verify`,
-      body,
-      { headers }
-    );
-  }
-
-  checkHealth(): Observable<string> {
-    return this.http.get(`${this.apiUrl}/health`, { responseType: 'text' });
+    return this.http.post<LivenessVerificationResponse>(`${this.apiUrl}/verify`, body, { headers });
   }
 
   createLivenessSession(): Observable<{ sessionId: string; message: string }> {
-    return this.http.post<{ sessionId: string; message: string }>(
-      `${this.apiUrl}/create-liveness-session`,
-      {}
-    );
+    return this.http.post<{ sessionId: string; message: string }>(`${this.apiUrl}/create-liveness-session`, {});
   }
 
   getLivenessResults(sessionId: string): Observable<any> {
@@ -71,9 +47,6 @@ export class LivenessService {
 
   verifyWithLiveness(livenessSessionId: string) {
     const dateNep = sessionStorage.getItem('CURRENT_DATE_NEP');
-    return this.http.post<LivenessVerificationResponse>(
-      `${this.apiUrl}/verify-with-liveness`,
-      { livenessSessionId, dateNep }
-    );
+    return this.http.post<LivenessVerificationResponse>(`${this.apiUrl}/verify-with-liveness`, { livenessSessionId, dateNep });
   }
 }

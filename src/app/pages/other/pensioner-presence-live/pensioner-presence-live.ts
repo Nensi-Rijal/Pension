@@ -28,7 +28,7 @@ export class PensionerPresenceLive {
 
   dataSourceSub = new MatTableDataSource<any>();
   dataSourceMain = new MatTableDataSource<any>();
-  tableColumnNames = ['sn', 'id', 'presentDate', 'presentMode', 'document', 'remarks', 'status', 'stage', 'action'];
+  tableColumnNames = ['sn', 'id', 'presentDate', 'presentMode', 'document', 'remarks', 'status', 'action'];
   tableColumnNamesMain = [
     'sn',
     'pensionId',

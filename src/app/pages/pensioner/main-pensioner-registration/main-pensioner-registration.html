@@ -290,6 +290,17 @@
                 <input type="text" class="form-control" formControlName="citizenshipNo" />
               </div>
 
+              <div class="col-md-3">
+                <label class="form-label fw-semibold">* Other Type</label>
+                <ng-select
+                  appendTo="body"
+                  [items]="otherTypeList"
+                  bindLabel="name"
+                  bindValue="code"
+                  formControlName="otherTypeCode"
+                ></ng-select>
+              </div>
+
               <div class="col-md-2">
                 <label class="form-label fw-semibold">* National ID</label>
                 <input
@@ -354,17 +365,6 @@
           <div class="card-header bg-light text-dark"><i class="bi bi-calculator me-2"></i> Other additional informations</div>
           <div class="card-body">
             <div class="row g-2 mb-2">
-              <div class="col-md-3">
-                <label class="form-label fw-semibold">* Other Type</label>
-                <ng-select
-                  appendTo="body"
-                  [items]="otherTypeList"
-                  bindLabel="name"
-                  bindValue="code"
-                  formControlName="otherTypeCode"
-                ></ng-select>
-              </div>
-
               <div class="col-md-3">
                 <label class="form-label fw-semibold">* Festival Month</label>
                 <ng-select
@@ -461,7 +461,7 @@
 
           <button
             class="btn btn-primary px-4 position-relative"
-            [disabled]="!pensionerRegistrationForm.valid || isLoading || !isNidVerified"
+            [disabled]="!pensionerRegistrationForm.valid || isLoading || (otherTypeCode == '6' && !isNidVerified)"
             (click)="saveMainPensioner()"
           >
             <i class="bi bi-check-circle me-2"></i>

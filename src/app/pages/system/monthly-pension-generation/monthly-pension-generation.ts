@@ -28,9 +28,6 @@ export class MonthlyPensionGeneration implements OnInit {
   ];
 
   monthList = [
-    { id: 1, displayOrder: 10, name: '१ - वैशाख' },
-    { id: 2, displayOrder: 11, name: '२ - जेठ' },
-    { id: 3, displayOrder: 12, name: '३ - असार' },
     { id: 4, displayOrder: 1, name: '४ - श्रावण' },
     { id: 5, displayOrder: 2, name: '५ - भाद्र' },
     { id: 6, displayOrder: 3, name: '६ - असोज' },
@@ -40,6 +37,9 @@ export class MonthlyPensionGeneration implements OnInit {
     { id: 10, displayOrder: 7, name: '१० - माघ' },
     { id: 11, displayOrder: 8, name: '११ - फाल्गुन' },
     { id: 12, displayOrder: 9, name: '१२ - चैत्र' },
+    { id: 1, displayOrder: 10, name: '१ - वैशाख' },
+    { id: 2, displayOrder: 11, name: '२ - जेठ' },
+    { id: 3, displayOrder: 12, name: '३ - असार' },
   ];
 
   @ViewChild(MatSort)

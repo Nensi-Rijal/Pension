@@ -114,7 +114,7 @@ export class SubPensionerRegistrationDirect implements OnInit {
       const idParam = params.get('id');
       if (idParam) {
         this.isEdit = true;
-        this.isNidVerified = true;
+        // this.isNidVerified = true;
         this.editId = idParam;
         this.getById();
       }
@@ -153,7 +153,7 @@ export class SubPensionerRegistrationDirect implements OnInit {
       pensionEmail: ['', [Validators.required, Validators.email]],
       panNumber: [''],
       citizenshipNo: [''],
-      nationalId: ['', Validators.required],
+      nationalId: [''],
 
       mainBankCode: ['', Validators.required],
       pensionBankCode: ['', Validators.required],
@@ -329,6 +329,10 @@ export class SubPensionerRegistrationDirect implements OnInit {
     const cleanedDate = value?.match(/^\d{4}\/\d{2}\/\d{2}/)?.[0] || '';
     const parts = cleanedDate.split('/');
     return `${parts[0]}-${parts[1]}-${parts[2]}`;
+  }
+
+  get otherTypeCode() {
+    return this.subPensionFormDirect.get('otherTypeCode')?.value;
   }
 
   onMainBankChange() {

@@ -15,6 +15,7 @@ import { BackwardDialog } from '../../../../shared/backward-dialog/backward-dial
 import { ApproveDialog } from '../../../../shared/approve-dialog/approve-dialog';
 import { LetterPrintDialog } from '../letter-print-dialog/letter-print-dialog';
 import { ReportService } from '../../../../_services/report.service';
+import { ConfirmDialogComponent } from '../../../../shared/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-voucher-calculation-list',
@@ -33,7 +34,7 @@ export class VoucherCalculationList {
 
   dataSourceSub = new MatTableDataSource<any>();
   dataSourceMain = new MatTableDataSource<any>();
-  tableColumnNames = ['sn', 'pensionId', 'calculationType', 'startDate', 'endDate', 'stage', 'note', 'action'];
+  tableColumnNames = ['sn', 'pensionId', 'voucherNo', 'calculationType', 'startDate', 'endDate', 'stage', 'note', 'action'];
   tableColumnNamesMain = [
     'sn',
     'pensionId',
@@ -209,6 +210,56 @@ export class VoucherCalculationList {
       if (result == 'Save') {
         this.getAdjustmentVoucherTransactionsForPensioner();
         this.openLetterPrintDialog(id, subPNo);
+      }
+    });
+  }
+
+  showDeleteConfirmDialog(id: number) {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      ...defaultDialogConfig,
+      width: '400px',
+      data: { message: 'के तपाई विवरण Delete गर्न चाहनुहुन्छ ?' },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result == 'Yes') {
+        this.isLoading = true;
+        this.voucherService.deleteVoucherTransaction(id).subscribe({
+          next: (data) => {
+            this.utilsService.openSnackBar(data.message);
+            this.getAdjustmentVoucherTransactionsForPensioner();
+            this.isLoading = false;
+          },
+          error: (err) => {
+            this.utilsService.handleError(err);
+            this.isLoading = false;
+          },
+        });
+      }
+    });
+  }
+
+  showVoidConfirmDialog(id: number) {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      ...defaultDialogConfig,
+      width: '400px',
+      data: { message: 'के तपाई विवरण Void गर्न चाहनुहुन्छ ?' },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result == 'Yes') {
+        this.isLoading = true;
+        this.voucherService.voidVoucherTransaction(id).subscribe({
+          next: (data) => {
+            this.utilsService.openSnackBar(data.message);
+            this.getAdjustmentVoucherTransactionsForPensioner();
+            this.isLoading = false;
+          },
+          error: (err) => {
+            this.utilsService.handleError(err);
+            this.isLoading = false;
+          },
+        });
       }
     });
   }

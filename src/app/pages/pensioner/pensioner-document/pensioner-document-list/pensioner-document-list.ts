@@ -22,10 +22,10 @@ export class PensionerDocumentList {
   pensionerInfo: any;
   searchForm: FormGroup;
   dataSource = new MatTableDataSource<any>();
-    dataSourceMain = new MatTableDataSource<any>();
-  tableColumnNames = ['sn', 'fileName', 'fileType', 'Action'];
+  dataSourceMain = new MatTableDataSource<any>();
+  tableColumnNames = ['sn', 'docType', 'fileName', 'fileType', 'Action'];
 
-   tableColumnNamesMain = [
+  tableColumnNamesMain = [
     'sn',
     'pensionId',
     'nameNep',
@@ -36,9 +36,8 @@ export class PensionerDocumentList {
     'bank',
     'status',
     'stage',
-    "mainOrSub",
+    'mainOrSub',
     'action',
-    
   ];
 
   @ViewChild(MatSort)
@@ -50,7 +49,7 @@ export class PensionerDocumentList {
     private fb: FormBuilder,
     private pensionerRegistrationService: PensionerRegistrationService,
     private pensionerDocumentService: PensionerDocumentService,
-    private utilsService: UtilsService
+    private utilsService: UtilsService,
   ) {
     this.searchForm = this.fb.group({
       pensionId: ['', Validators.required],
@@ -69,32 +68,46 @@ export class PensionerDocumentList {
     const pensionNo = this.searchForm.get('pensionId')?.value;
     if (!pensionNo) return;
 
-    this.getDataForPensionId();
+    this.getPensionerInfoBySubPNo(pensionNo);
     this.getPensionerDocuments();
   }
 
- getDataForPensionId() {
-    this.dataSourceMain = new MatTableDataSource<any>();
-    const pensionId = this.searchForm.get('pensionId')?.value;
-    if (!pensionId) return;
-    this.getMainPensionerInfo(pensionId);
+  //  getDataForPensionId() {
+  //     this.dataSourceMain = new MatTableDataSource<any>();
+  //     const pensionId = this.searchForm.get('pensionId')?.value;
+  //     if (!pensionId) return;
+  //     this.getPensionerInfoBySubPNo(pensionId);
+  //   }
+
+  private getPensionerInfoBySubPNo(subPNo: string) {
+    this.isLoading = true;
+    this.pensionerRegistrationService.getPensionerInfoBySubPNo(subPNo).subscribe({
+      next: (data) => {
+        this.dataSourceMain = new MatTableDataSource<any>(data);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
-  private getMainPensionerInfo(pensionId: string) {
-    this.isLoading = true;
-    this.pensionerRegistrationService
-      .getDirectSubPensioner(pensionId)
-      .subscribe({
-        next: (data) => {
-          this.dataSourceMain = new MatTableDataSource<any>(data);
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
-  }
+  // private getMainPensionerInfo(pensionId: string) {
+  //   this.isLoading = true;
+  //   this.pensionerRegistrationService
+  //     .getDirectSubPensioner(pensionId)
+  //     .subscribe({
+  //       next: (data) => {
+  //         this.dataSourceMain = new MatTableDataSource<any>(data);
+  //         this.isLoading = false;
+  //       },
+  //       error: (err) => {
+  //         this.utilsService.handleError(err);
+  //         this.isLoading = false;
+  //       },
+  //     });
+  // }
 
   private getPensionerDocuments() {
     const subPNo = this.searchForm.get('pensionId')?.value;
@@ -129,17 +142,12 @@ export class PensionerDocumentList {
     });
   }
 
-  openSaveDialog(): void {
+  openSaveDialog(subPNo: string, nameNep: string): void {
     const titleText = 'Add Pensioner Document';
-    this.showDialogAdd(null, titleText, false);
+    this.showDialogAdd(null, titleText, false, subPNo, nameNep);
   }
 
-  private showDialogAdd(
-    id: number | null,
-    titleText: String,
-    isEdit: boolean
-  ): void {
-    const subPNo = this.searchForm.get('subPNo')?.value;
+  private showDialogAdd(id: number | null, titleText: String, isEdit: boolean, subPNo: string, nameNep: string): void {
     const dialogRef = this.dialog.open(AddPensionerDocument, {
       ...defaultDialogConfig,
       width: '60vw',
@@ -148,6 +156,7 @@ export class PensionerDocumentList {
         isEdit: isEdit,
         titleText: titleText,
         subPNo: subPNo,
+        nameNep,
       },
     });
 

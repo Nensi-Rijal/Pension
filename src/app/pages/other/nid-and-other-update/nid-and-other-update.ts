@@ -8,7 +8,6 @@ import { Router } from '@angular/router';
 import { defaultDialogConfig } from '../../../_configs/default_dialog_config';
 import { PensionerRegistrationService } from '../../../_services/pensioner-registration.service';
 import { UtilsService } from '../../../_services/utils.service';
-import { VertualPresenceRegister } from '../../pensioner/vertual-presence-register/vertual-presence-register';
 import { SharedModule } from '../../../shared/shared-module';
 import { AddNidAndOtherDetail } from './add-nid-and-other-detail/add-nid-and-other-detail';
 
@@ -28,17 +27,7 @@ export class NidAndOtherUpdate {
 
   dataSourceSub = new MatTableDataSource<any>();
   dataSourceMain = new MatTableDataSource<any>();
-  tableColumnNames = [
-    'sn',
-    'id',
-    'updateDate',
-    'nid',
-    'pan',
-    'other',
-    'status',
-    'stage',
-    'action',
-  ];
+  tableColumnNames = ['sn', 'id', 'updateDate', 'nid', 'pan', 'other', 'status', 'action'];
   tableColumnNamesMain = [
     'sn',
     'pensionId',
@@ -62,7 +51,7 @@ export class NidAndOtherUpdate {
     private liveAnnouncer: LiveAnnouncer,
     private pensionerRegistrationService: PensionerRegistrationService,
     private utilsService: UtilsService,
-    private router: Router
+    private router: Router,
   ) {
     this.searchForm = this.fb.group({ subPNo: ['', Validators.required] });
   }
@@ -94,18 +83,16 @@ export class NidAndOtherUpdate {
 
   private getPensionerInfoBySubPNo(subPNo: string) {
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .getPensionerInfoBySubPNo(subPNo)
-      .subscribe({
-        next: (data) => {
-          this.dataSourceMain = new MatTableDataSource<any>(data);
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.getPensionerInfoBySubPNo(subPNo).subscribe({
+      next: (data) => {
+        this.dataSourceMain = new MatTableDataSource<any>(data);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   private getPensionerNidAndOtherDetails() {
@@ -113,53 +100,33 @@ export class NidAndOtherUpdate {
     if (!subPNo) return;
 
     this.isLoading = true;
-    this.pensionerRegistrationService
-      .getPensionerNidAndOtherDetails(subPNo)
-      .subscribe({
-        next: (data) => {
-          this.dataSourceSub = new MatTableDataSource<any>(data);
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+    this.pensionerRegistrationService.getPensionerNidAndOtherDetails(subPNo).subscribe({
+      next: (data) => {
+        this.dataSourceSub = new MatTableDataSource<any>(data);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   openEdit(id: number, subPNo: string, nameNep: string) {
     this.editId = id;
     this.titleText = 'Update NID And Other Details';
     this.isEdit = true;
-    this.showDialogAdd(
-      this.editId,
-      this.titleText,
-      this.isEdit,
-      subPNo,
-      nameNep
-    );
+    this.showDialogAdd(this.editId, this.titleText, this.isEdit, subPNo, nameNep);
   }
 
   openSaveDialog(subPNo: string, nameNep: string): void {
     this.editId = '';
     this.titleText = 'Add NID And Other Details';
     this.isEdit = false;
-    this.showDialogAdd(
-      this.editId,
-      this.titleText,
-      this.isEdit,
-      subPNo,
-      nameNep
-    );
+    this.showDialogAdd(this.editId, this.titleText, this.isEdit, subPNo, nameNep);
   }
 
-  showDialogAdd(
-    id: string,
-    titleText: String,
-    isEdit: boolean,
-    subPNo: string,
-    nameNep: string
-  ): void {
+  showDialogAdd(id: string, titleText: String, isEdit: boolean, subPNo: string, nameNep: string): void {
     const dialogRef = this.dialog.open(AddNidAndOtherDetail, {
       ...defaultDialogConfig,
       width: '40vw',

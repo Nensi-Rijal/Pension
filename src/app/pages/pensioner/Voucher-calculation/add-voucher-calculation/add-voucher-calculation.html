@@ -15,6 +15,14 @@
   </div>
   <div class="card-body">
     <form [formGroup]="master">
+      @if (pensionerInfo && pensionerInfo.total_documents == 0) {
+        <div class="row">
+          <div class="col-9 text-danger">Note: Please upload docuemnt for this pensioner to save voucher calculation</div>
+          <div class="col-3">
+            <button mat-raised-button color="primary" (click)="showDocumentUploadDialog()">Upload Documents</button>
+          </div>
+        </div>
+      }
       <div class="row">
         <div class="col-4">
           <label>Pension Id</label>
@@ -53,6 +61,7 @@
               bindLabel="name"
               bindValue="code"
               formControlName="schemeCode"
+              (change)="onSchemeChange()"
             ></ng-select>
           </div>
 
@@ -108,15 +117,10 @@
             Reset
           </button>
 
-          <button
-            type="submit"
-            class="btn btn-primary px-4 position-relative"
-            [disabled]="!entryForm.valid || isProcessing"
-            (click)="calculate()"
-          >
+          <button type="submit" class="btn btn-primary px-4 position-relative" [disabled]="isLoading" (click)="calculate()">
             <i class="bi bi-calculator me-2"></i>
             Calculate
-            <span *ngIf="isCalculating" class="spinner-border spinner-border-sm ms-2"></span>
+            <span *ngIf="isLoading" class="spinner-border spinner-border-sm ms-2"></span>
           </button>
         </div>
       }
@@ -396,8 +400,15 @@
             </div>
 
             <div class="col-md-12">
-              <label class="form-label fw-semibold">Tax</label>
-              <input type="number" class="form-control" formControlName="tax" readonly />
+              <div class="row">
+                <div class="col-8">
+                  <label class="form-label fw-semibold">Tax *</label>
+                  <input class="form-control" formControlName="tax" readonly />
+                </div>
+                <div class="col-4 mt-4">
+                  <button mat-raised-button color="primary" (click)="calculateTax()">Calculate</button>
+                </div>
+              </div>
             </div>
 
             <div class="col-md-12">
@@ -460,7 +471,7 @@
       <button
         type="submit"
         class="btn btn-primary px-4 position-relative"
-        [disabled]="!entryForm.valid || isProcessing || !transactionInfo"
+        [disabled]="!entryForm.valid || isLoading || !transactionInfo || !pensionerInfo || pensionerInfo.total_documents == 0"
         (click)="saveTransaction()"
       >
         <i class="bi bi-save-circle me-2"></i>

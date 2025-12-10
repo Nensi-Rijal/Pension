@@ -127,7 +127,7 @@
       </ng-container>
 
       <tr style="font-weight: bold; height: inherit" mat-header-row *matHeaderRowDef="tableColumnNames; sticky: true"></tr>
-      <tr mat-row *matRowDef="let row; columns: tableColumnNames"></tr>
+      <tr mat-row [class]="backwardDataStyle(row.forward_id)" *matRowDef="let row; columns: tableColumnNames"></tr>
       <tr class="mat-row" *matNoDataRow>
         <td class="mat-cell" colspan="9"></td>
       </tr>

@@ -17,6 +17,7 @@ export class AddPensionerDocument implements OnInit {
   selectedFile: File | null = null;
   entryForm: FormGroup;
   subPNo: string | undefined = undefined;
+  nameNep: string | undefined = undefined;
   documentTypes: any[] = [];
   titleText: string = '';
 
@@ -26,7 +27,7 @@ export class AddPensionerDocument implements OnInit {
     @Inject(MAT_DIALOG_DATA) public dialogData: any,
     private pensionerDocumentService: PensionerDocumentService,
     private commonService: CommonService,
-    private utilsService: UtilsService
+    private utilsService: UtilsService,
   ) {
     this.entryForm = this.fb.group({
       pensionSubPNo: ['', Validators.required],
@@ -36,8 +37,9 @@ export class AddPensionerDocument implements OnInit {
     });
 
     this.subPNo = dialogData.subPNo;
+    this.nameNep = dialogData.nameNep;
     this.entryForm.get('pensionSubPNo')?.setValue(dialogData.subPNo);
-    this.titleText=dialogData.titleText;
+    this.titleText = dialogData.titleText;
   }
 
   ngOnInit(): void {
@@ -67,27 +69,35 @@ export class AddPensionerDocument implements OnInit {
     }
   }
 
-  save() {
-    this.add();
+  saveAndClose() {
+    this.add(true);
   }
 
-  private add() {
+  saveAndNext() {
+    this.add(false);
+  }
+
+  private add(shouldClose = false) {
     if (!this.subPNo || !this.selectedFile) return;
 
     this.isLoading = true;
-    this.pensionerDocumentService
-      .addPensionerDocument(this.selectedFile, this.entryForm.value)
-      .subscribe({
-        next: (data) => {
-          this.utilsService.openSnackBar(data.message);
-          this.isLoading = false;
+    this.pensionerDocumentService.addPensionerDocument(this.selectedFile, this.entryForm.value).subscribe({
+      next: (data) => {
+        this.utilsService.openSnackBar(data.message);
+        this.isLoading = false;
+        if (shouldClose) {
           this.dialogRef.close('Save');
-        },
-        error: (err) => {
-          this.utilsService.handleError(err);
-          this.isLoading = false;
-        },
-      });
+        } else {
+          this.entryForm.reset();
+          this.entryForm.get('pensionSubPNo')?.setValue(this.subPNo);
+          this.selectedFile = null;
+        }
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   closeDialog() {

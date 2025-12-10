@@ -18,11 +18,7 @@
       <div class="row">
         <div class="col-12">
           <label>Pension Id</label>
-          <input
-            class="form-control-plaintext"
-            formControlName="pensionSubPNo"
-            readonly
-          />
+          <input class="form-control-plaintext" formControlName="pensionSubPNo" readonly />
         </div>
 
         <!-- <div class="col-6">
@@ -36,57 +32,35 @@
             class="form-control"
             formControlName="registrationDate"
             placeholder="YYYY-MM-DD"
+            #registrationDate
+            (keydown)="utilsService.dateInput(registrationDate, $event)"
+            (blur)="utilsService.validateNepaliDate(registrationDate)"
           />
         </div>
 
-        <div class="col-8">
+        <div class="col-12">
           <label>Account No.</label>
           <input class="form-control" formControlName="accountNo" />
         </div>
- <div class="col-2 d-flex align-items-end">
-        <button
-        mat-raised-button
-        color="accent"
-        [disabled]="isLoading"
-        cdkFocusInitial
-      >
-        Verify
-      </button>
-</div>
+        <!-- <div class="col-2 d-flex align-items-end">
+          <button mat-raised-button color="accent" [disabled]="isLoading" cdkFocusInitial>Verify</button>
+        </div> -->
 
         <div class="col-12">
           <label appendTo="body">Status</label>
-          <ng-select
-            [items]="statusList"
-            bindLabel="name"
-            bindValue="id"
-            formControlName="status"
-          >
-          </ng-select>
+          <ng-select [items]="statusList" bindLabel="name" bindValue="id" formControlName="status"> </ng-select>
         </div>
       </div>
     </form>
   </div>
   <div class="card-footer">
     <div mat-dialog-actions class="mt-1" align="end">
-      <button
-        mat-raised-button
-        color="primary"
-        class="me-1"
-        [disabled]="isLoading || !entryForm.valid"
-        (click)="save()"
-      >
+      <button mat-raised-button color="primary" class="me-1" [disabled]="isLoading || !entryForm.valid" (click)="save()">
         <mat-icon>save</mat-icon>
         Save
       </button>
 
-      <button
-        mat-raised-button
-        color="warn"
-        [disabled]="isLoading"
-        (click)="closeDialog()"
-        cdkFocusInitial
-      >
+      <button mat-raised-button color="warn" [disabled]="isLoading" (click)="closeDialog()" cdkFocusInitial>
         Close <mat-icon>close</mat-icon>
       </button>
     </div>

@@ -3,13 +3,10 @@ import { SharedModule } from '../../../../shared/shared-module';
 import { MatTableDataSource } from '@angular/material/table';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatSort, Sort } from '@angular/material/sort';
-import { MonthlyPensionCalculationService } from '../../../../_services/monthly-pension-calculation.service';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilsService } from '../../../../_services/utils.service';
-import { PaymentService } from '../../../../_services/payment.service';
 import { VoucherService } from '../../../../_services/voucher.service';
-import { CommonService } from '../../../../_services/common.service';
 import { OfficeService } from '../../../../_services/offices.service';
 
 @Component({
@@ -64,12 +61,12 @@ export class AddDuesPayment {
       statementDate: ['', Validators.required],
       voucherType: [4, Validators.required],
       mainBankCode: ['', Validators.required],
-      startDate: ['', Validators.required],
-      endDate: ['', Validators.required],
+      // startDate: ['', Validators.required],
+      // endDate: ['', Validators.required],
     });
 
     this.entryForm.get('statementDate')?.setValue(sessionStorage.getItem('CURRENT_DATE_NEP'));
-    this.entryForm.get('endDate')?.setValue(sessionStorage.getItem('CURRENT_DATE_NEP'));
+    // this.entryForm.get('endDate')?.setValue(sessionStorage.getItem('CURRENT_DATE_NEP'));
   }
 
   announceSortChange(sortState: Sort) {

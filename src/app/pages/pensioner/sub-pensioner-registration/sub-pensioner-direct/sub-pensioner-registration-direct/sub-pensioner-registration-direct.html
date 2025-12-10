@@ -311,6 +311,17 @@
                         <input type="text" class="form-control" formControlName="citizenshipNo" />
                       </div>
 
+                      <div class="col-md-3">
+                        <label class="form-label fw-semibold">* Other Type</label>
+                        <ng-select
+                          appendTo="body"
+                          [items]="otherTypeList"
+                          bindLabel="name"
+                          bindValue="code"
+                          formControlName="otherTypeCode"
+                        ></ng-select>
+                      </div>
+
                       <div class="col-md-2">
                         <label class="form-label fw-semibold">* National ID</label>
                         <input
@@ -380,17 +391,6 @@
                   </div>
                   <div class="card-body">
                     <div class="row g-2 mb-2">
-                      <div class="col-md-3">
-                        <label class="form-label fw-semibold">* Other Type</label>
-                        <ng-select
-                          appendTo="body"
-                          [items]="otherTypeList"
-                          bindLabel="name"
-                          bindValue="code"
-                          formControlName="otherTypeCode"
-                        ></ng-select>
-                      </div>
-
                       <div class="col-md-3">
                         <label class="form-label fw-semibold">* Festival Month</label>
                         <ng-select
@@ -498,7 +498,7 @@
                   <button
                     type="submit"
                     class="btn btn-primary px-4 position-relative"
-                    [disabled]="!subPensionFormDirect.valid || isLoading || !isNidVerified"
+                    [disabled]="!subPensionFormDirect.valid || isLoading || (otherTypeCode == '6' && !isNidVerified)"
                     (click)="saveSubPensioner()"
                   >
                     <i class="bi bi-save me-2"></i>

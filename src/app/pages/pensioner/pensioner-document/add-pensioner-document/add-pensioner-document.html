@@ -14,60 +14,70 @@
     </div>
   </div>
 
-    <div class="card-header">
-      <div class="row g-1">
-        <div class="col-3">
-          <label>Pension ID *</label>
-        </div>
-        <div class="col-9">
-          <label>Pensioner Name *</label>
-        </div>
+  <div class="card-header">
+    <div class="row g-1">
+      <div class="col-3">
+        <label>Pension ID *</label>
+        <input class="form-control-plaintext" [value]="subPNo" readonly />
+      </div>
+      <div class="col-9">
+        <label>Pensioner Name *</label>
+        <input class="form-control-plaintext" [value]="nameNep" readonly />
       </div>
     </div>
-
-    <div class="card-body">
-
-      <div class="container-fluid dialog-pading p-3">
-        <form [formGroup]="entryForm">
-          <div class="row g-1">
-            <div class="col-6">
-              <label>प्रकार (Document Type) *</label>
-              <ng-select appendTo="body" [items]="documentTypes" bindLabel="name" bindValue="id"
-                formControlName="documentTypeId">
-              </ng-select>
-            </div>
-
-            <div class="col-6">
-              <label>कागजात नं (Document No)</label>
-              <input class="form-control" formControlName="documentNo" />
-            </div>
-
-             <div class="col-12">
-               <label>कागजात</label>
-              <input type="file" class="form-control" (change)="onFileSelected($event)" />
-            </div>
-            
-            <div class="col-12">
-              <label>कैफियत</label>
-              <input class="form-control" formControlName="description" />
-            </div>
-
-           
-          </div>
-        </form>
-         </div>
-        <mat-divider class="mt-2"></mat-divider>
-
-        <div mat-dialog-actions class="mt-1" align="end">
-          <button mat-flat-button color="primary" [disabled]="isLoading || !selectedFile || !entryForm.valid"
-            (click)="save()" cdkFocusInitial>
-            Upload
-          </button>
-
-          <button mat-flat-button color="warn" class="ms-2" (click)="closeDialog()" cdkFocusInitial>
-            Close
-          </button>
-        </div>
-      </div>
-   
   </div>
+
+  <div class="card-body">
+    <div class="container-fluid dialog-pading p-3">
+      <form [formGroup]="entryForm">
+        <div class="row g-1">
+          <div class="col-6">
+            <label>प्रकार (Document Type) *</label>
+            <ng-select appendTo="body" [items]="documentTypes" bindLabel="name" bindValue="id" formControlName="documentTypeId">
+            </ng-select>
+          </div>
+
+          <div class="col-6">
+            <label>कागजात नं (Document No)</label>
+            <input class="form-control" formControlName="documentNo" />
+          </div>
+
+          <div class="col-12">
+            <label>कागजात</label>
+            <input type="file" class="form-control" (change)="onFileSelected($event)" />
+          </div>
+
+          <div class="col-12">
+            <label>कैफियत</label>
+            <input class="form-control" formControlName="description" />
+          </div>
+        </div>
+      </form>
+    </div>
+    <mat-divider class="mt-2"></mat-divider>
+
+    <div mat-dialog-actions class="mt-1" align="end">
+      <button
+        mat-flat-button
+        color="primary"
+        [disabled]="isLoading || !selectedFile || !entryForm.valid"
+        (click)="saveAndNext()"
+        cdkFocusInitial
+      >
+        Upload And Next
+      </button>
+
+      <button
+        mat-flat-button
+        color="primary"
+        [disabled]="isLoading || !selectedFile || !entryForm.valid"
+        (click)="saveAndClose()"
+        cdkFocusInitial
+      >
+        Upload And Close
+      </button>
+
+      <button mat-flat-button color="warn" class="ms-2" (click)="closeDialog()" cdkFocusInitial>Close</button>
+    </div>
+  </div>
+</div>

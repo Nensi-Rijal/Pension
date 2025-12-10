@@ -126,12 +126,12 @@ export class PensionerRegistrationService {
     return this.http.get<any>(this.apiUrl + `/pensioner-registration/pension-presence/${id}`);
   }
 
-  savePensionPresence(file: File, data: any) {
+  savePensionPresence(file: File | null, data: any) {
     const formData: FormData = new FormData();
     Object.keys(data).forEach((key) => {
       formData.append(key, data[key]);
     });
-    formData.append('file', file);
+    if (file) formData.append('file', file);
 
     return this.http.post<any>(this.apiUrl + `/pensioner-registration/pension-presence/save`, formData);
   }

@@ -107,6 +107,10 @@ export class SubPensionerRegistration implements OnInit {
     });
   }
 
+  get otherTypeCode() {
+    return this.subPensionForm.get('otherTypeCode')?.value;
+  }
+
   private initializeForm(): void {
     this.subPensionForm = this.fb.group({
       id: [''],
@@ -127,7 +131,7 @@ export class SubPensionerRegistration implements OnInit {
       pensionEmail: ['', [Validators.required, Validators.email]],
       panNumber: [''],
       citizenshipNo: [''],
-      nationalId: ['', Validators.required],
+      nationalId: [''],
       otherTypeCode: ['6', Validators.required],
       festivalMonth: [6, Validators.required],
       isIncrement: [1, Validators.required],
@@ -160,7 +164,7 @@ export class SubPensionerRegistration implements OnInit {
         this.getMainPensionerInfo(pensionIdParam);
       } else if (idParam) {
         this.isEdit = true;
-        this.isNidVerified = true;
+        // this.isNidVerified = true;
         this.editId = idParam;
         this.getById();
       } else {
@@ -198,7 +202,7 @@ export class SubPensionerRegistration implements OnInit {
         this.utilsService.patchFormValues(this.subPensionForm, data);
         this.getMainPensionerInfo(data.pensionNo);
         this.getBankBranchesByMainBank(data.mainBankCode);
-        this.isNidVerified = true;
+        // this.isNidVerified = true;
         this.isLoading = false;
       },
       error: (err) => {

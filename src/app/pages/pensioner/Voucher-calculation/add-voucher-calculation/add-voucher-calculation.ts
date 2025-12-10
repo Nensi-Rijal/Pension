@@ -10,6 +10,9 @@ import { SharedModule } from '../../../../shared/shared-module';
 import { PensionerSchemeService } from '../../../../_services/pensioner-scheme.service';
 import { ReportService } from '../../../../_services/report.service';
 import { MatTableDataSource } from '@angular/material/table';
+import { AddPensionerDocument } from '../../pensioner-document/add-pensioner-document/add-pensioner-document';
+import { defaultDialogConfig } from '../../../../_configs/default_dialog_config';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-add-voucher-calculation',
@@ -18,20 +21,9 @@ import { MatTableDataSource } from '@angular/material/table';
   styleUrl: './add-voucher-calculation.css',
 })
 export class AddVoucherCalculation {
-  // UI State
-  isCalculating = false;
-  isProcessing = false;
-
   pensionerNotFound = false;
   calculationResult: any = null;
   transactionData: any[] = []; // For the transaction history table
-  calculatedAmounts = {
-    // For readonly final amount fields
-    calculationAmount: 0,
-    totalAdjustmentAmt: 0,
-    totalPaymentAmt: 0,
-    statementAmount: 0,
-  };
 
   isLoading = false;
   entryForm: FormGroup;
@@ -59,6 +51,7 @@ export class AddVoucherCalculation {
   ];
 
   constructor(
+    private dialog: MatDialog,
     private route: ActivatedRoute,
     private router: Router,
     private fb: FormBuilder,
@@ -83,6 +76,7 @@ export class AddVoucherCalculation {
         endDate: ['', Validators.required],
         status: [1, Validators.required],
         stage: [1, Validators.required],
+        fiscalYear: [],
         note: [null],
         forwardId: [null],
         userIds: [''],
@@ -99,7 +93,7 @@ export class AddVoucherCalculation {
         calculationAmount: [''],
         totalAdjustmentAmt: [''],
         totalPaymentAmt: [''],
-        tax: [''],
+        tax: [null, Validators.required],
         statementAmount: [''],
         transferToGovtAdj: [0],
         paymentFromBankAc: [0],
@@ -177,6 +171,7 @@ export class AddVoucherCalculation {
         this.pensionerInfo = data[0];
         this.master.get('pensionAmount')?.setValue(this.pensionerInfo.pension_amount_per_month);
         this.master.get('startDate')?.setValue(this.pensionerInfo.pension_date_nep);
+        this.master.get('schemeCode')?.setValue(this.pensionerInfo.pension_scheme_code);
         this.isLoading = false;
       },
       error: (err) => {
@@ -204,6 +199,15 @@ export class AddVoucherCalculation {
         this.isLoading = false;
       },
     });
+  }
+
+  onSchemeChange() {
+    let pensionAmount = Number(this.master.get('pensionAmount')?.value);
+
+    const currentSchemeCode = this.master.get('schemeCode')?.value;
+    const currentScheme = this.schemeTypes.filter((x) => x.code == currentSchemeCode)[0];
+    const newAmount = pensionAmount + (pensionAmount * currentScheme.increment_percent) / 100;
+    this.master.get('pensionAmount')?.setValue(Number(newAmount.toFixed(2)));
   }
 
   calculate() {
@@ -245,6 +249,7 @@ export class AddVoucherCalculation {
       id: new FormControl(item.id),
       pensionSubPNo: new FormControl(item.pensionSubPNo),
       masterId: new FormControl(item.masterId),
+      fiscalYear: new FormControl(item.fiscalYear),
       startDate: new FormControl(item.startDate),
       endDate: new FormControl(item.endDate),
       period: new FormControl(item.period),
@@ -288,10 +293,31 @@ export class AddVoucherCalculation {
     this.master.get('totalPaymentAmt')?.setValue(paymentAmt);
 
     const tax = Number(this.master.get('tax')?.value ?? '0');
-    this.master.get('tax')?.setValue(tax);
+    this.master.get('tax')?.setValue(null);
+    // this.master.get('tax')?.setValue(tax);
 
     const additionalPayAmount = paymentAmt - tax;
     this.master.get('additionalPayAmount')?.setValue(additionalPayAmount);
+  }
+
+  calculateTax() {
+    const totalPaymentAmt = Number(this.master.get('totalPaymentAmt')?.value ?? '0');
+
+    this.isLoading = true;
+    this.voucherService.getVoucherTaxAmount(this.subPNo!, totalPaymentAmt).subscribe({
+      next: (data) => {
+        const taxAmt = data.taxAmount;
+        this.master.get('tax')?.setValue(taxAmt);
+        const additionalPayAmount = totalPaymentAmt - taxAmt;
+        this.master.get('additionalPayAmount')?.setValue(additionalPayAmount);
+
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.utilsService.handleError(err);
+        this.isLoading = false;
+      },
+    });
   }
 
   onStatementAmtChange() {
@@ -379,16 +405,30 @@ export class AddVoucherCalculation {
   }
 
   onReset(): void {
-    this.pensionerInfo = true;
-    this.pensionerNotFound = false;
+    // this.pensionerInfo = true;
+    // this.pensionerNotFound = false;
     this.calculationResult = null;
     this.transactionData = [];
-    this.isCalculating = false;
-    this.isProcessing = false;
+    this.isLoading = false;
   }
 
-  // --- Download Voucher Statement as PDF ---
-  onDownloadStatement(): void {
-    if (!this.calculationResult?.voucherId) return;
+  showDocumentUploadDialog(): void {
+    if (!this.pensionerInfo) return;
+
+    const dialogRef = this.dialog.open(AddPensionerDocument, {
+      ...defaultDialogConfig,
+      width: '60vw',
+      data: {
+        id: null,
+        isEdit: false,
+        titleText: 'Upload Pensioner Document',
+        subPNo: this.pensionerInfo.pension_subpno,
+        nameNep: this.pensionerInfo.name_nep,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      this.getPensionerInfoBySubPNo(this.subPNo!);
+    });
   }
 }
