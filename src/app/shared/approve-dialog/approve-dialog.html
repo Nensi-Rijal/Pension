@@ -1,3 +1,8 @@
+<div class="v2-loading-shade" *ngIf="isLoading">
+  <mat-spinner *ngIf="isLoading"></mat-spinner>
+  <span class="loading-text">Loading...</span>
+</div>
+
 <div class="dialog-title">सन्देश</div>
 <div class="container-fluid dialog-content">
   <div class="row mt-2" style="font-size: medium; color: red; justify-content: center; font-weight: bold">
@@ -6,11 +11,13 @@
   <mat-divider class="mt-4 mb-4"> </mat-divider>
   <div class="row g-2">
     <div class="col-md-6 col-6">
-      <button mat-stroked-button color="warn" class="form-control" (click)="closeDialog()">No <mat-icon>close</mat-icon></button>
+      <button mat-stroked-button color="warn" class="form-control" [disabled]="isLoading" (click)="closeDialog()">
+        No <mat-icon>close</mat-icon>
+      </button>
     </div>
 
     <div class="col-md-6 col-6">
-      <button mat-stroked-button color="primary" class="me-1 form-control" (click)="approve()">
+      <button mat-stroked-button color="primary" class="me-1 form-control" [disabled]="isLoading" (click)="approve()">
         Yes <mat-icon>check</mat-icon>
       </button>
     </div>
